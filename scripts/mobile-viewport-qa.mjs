@@ -64,6 +64,21 @@ try {
     await page.getByText("Home", { exact: true }).last().click();
     await page.waitForTimeout(120);
 
+    // Compatibility role controls must follow the selected English language.
+    const englishMatch = page.getByText("Kundli Matching", { exact: true }).last();
+    if (await englishMatch.count()) {
+      await englishMatch.click();
+      await page.waitForTimeout(180);
+      for (const label of ["Person 1 as groom", "Person 1 as bride"]) {
+        if (!(await page.getByText(label, { exact: true }).count())) failures.push(size.name + " English compatibility role option missing: " + label);
+      }
+      if (await page.getByText("पहला व्यक्ति वर के रूप में", { exact: true }).count() || await page.getByText("पहला व्यक्ति वधू के रूप में", { exact: true }).count()) failures.push(size.name + " Hindi compatibility role leaked into English mode");
+      if (!(await page.getByText("Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.", { exact: true }).count())) failures.push(size.name + " English feature disclaimer missing on compatibility");
+      await checkOverflow("compatibility-feature-en");
+      await page.getByText("← Back to home", { exact: true }).last().click();
+      await page.waitForTimeout(120);
+    } else failures.push(size.name + " English compatibility card missing");
+
     const hindiToggle = page.getByText("हिंदी", { exact: true }).last();
     await hindiToggle.click();
     await page.waitForTimeout(250);
