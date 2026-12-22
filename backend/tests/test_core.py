@@ -10,7 +10,7 @@ import swisseph as swe
 
 from app.vedic import build_chart, _birth_local_datetime
 from app.reports import create_kundli_pdf
-from app.report_ai import generate_report_pages
+from app.report_ai import generate_report_pages, _fact
 
 SAMPLE = {
     "name": "Preview User",
@@ -141,3 +141,21 @@ def test_hindi_report_narratives_and_pdf_use_hindi_text():
     extracted = " ".join(page.extract_text() or "" for page in PdfReader(BytesIO(pdf)).pages)
     assert "नक्षत्र" in extracted or "कुंडली" in extracted
     assert "Reading focus" not in extracted
+
+
+def test_hindi_report_uses_natural_house_ordinal_and_false_retrograde():
+    chart = {
+        "planets": {
+            "Sun": {
+                "sign": "Aries",
+                "whole_sign_house": 1,
+                "nakshatra": "Ashwini",
+                "navamsa": {"sign": "Leo"},
+                "retrograde": False,
+            }
+        }
+    }
+    fact = _fact(chart, "Sun", hindi=True)
+    assert "पहले भाव" in fact
+    assert "वक्री: नहीं।" in fact
+    assert "नहीं/उपलब्ध नहीं" not in fact
