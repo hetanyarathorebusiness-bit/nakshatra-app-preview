@@ -91,30 +91,38 @@ def test_kundli_endpoint_rejects_invalid_chart_signature(monkeypatch):
         raise AssertionError("Invalid chart signature was accepted")
 
 
-def test_hindi_kundli_pdf_contains_devanagari_and_no_english_sign_labels(monkeypatch):
+def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
     monkeypatch.setenv("NAKSHATRA_SIGNING_SECRET", "test-secret-that-is-long-enough-for-hmac")
     chart = _chart()
-    payload = ReportInput(
-        name="Test User",
-        birth_date="2000-01-01",
-        birth_time="12:00:00",
-        place="Jaipur, Rajasthan, India",
-        latitude=26.9124,
-        longitude=75.7873,
-        timezone="Asia/Kolkata",
-        chart=chart,
-        chart_signature=sign_chart(chart),
-        pages=15,
-        language="hi",
-    )
-    response = asyncio.run(kundli_pdf(payload))
-    async def read_body():
-        return b"".join([part async for part in response.body_iterator])
-    pdf_bytes = asyncio.run(read_body())
-    reader = PdfReader(BytesIO(pdf_bytes))
-    assert len(reader.pages) == 15
-    text = "\\n".join(page.extract_text() or "" for page in reader.pages)
-    assert "नक्षत्र" in text
-    assert "मेष" in text
-    assert "Aries" not in text
-    assert "Sun" not in text
+
+    for page_count in (50, 200):
+        payload = ReportInput(
+            name="Test User",
+            birth_date="2000-01-01",
+            birth_time="12:00:00",
+            place="Jaipur, Rajasthan, India",
+            latitude=26.9124,
+            longitude=75.7873,
+            timezone="Asia/Kolkata",
+            chart=chart,
+            chart_signature=sign_chart(chart),
+            pages=page_count,
+            language="hi",
+        )
+        response = asyncio.run(kundli_pdf(payload))
+
+        async def read_body():
+            return b"".join([part async for part in response.body_iterator])
+
+        pdf_bytes = asyncio.run(read_body())
+        assert response.media_type == "application/pdf"
+        reader = PdfReader(BytesIO(pdf_bytes))
+        assert len(reader.pages) == page_count
+        extracted = [page.extract_text() or "" for page in reader.pages]
+        assert all(len(page.strip()) >= 100 for page in extracted)
+        assert len(set(extracted[1:])) == page_count - 1
+        full_text = "\\n".join(extracted)
+        assert "नक्षत्र" in full_text
+        assert "मेष" in full_text
+        assert "Aries" not in full_text
+        assert "Sun" not in full_text
