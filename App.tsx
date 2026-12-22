@@ -226,7 +226,7 @@ export default function App() {
             <View style={s.status}><Text style={s.statusText}>{t.status}</Text></View>
             {apiBusy && <Text style={s.hint}>Calculating your sidereal birth chart…</Text>}
             {chartData && <>
-              <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.chart?.lagna_details?.sign} • Moon: {chartData.chart?.planets?.Moon?.sign} • Nakshatra: {chartData.chart?.planets?.Moon?.nakshatra}</Text><Text style={s.noteText}>Navamsa Lagna: {chartData.chart?.lagna_navamsa?.sign} • Mahadasha at birth: {chartData.chart?.vimshottari_dasha?.mahadasha_at_birth}</Text></View>
+              <View style={s.status}><Text style={s.statusText}>CALCULATED • VALIDATION IN PROGRESS</Text><Text style={s.noteText}>Lagna: {chartData.chart?.lagna_details?.sign} • Moon: {chartData.chart?.planets?.Moon?.sign} • Nakshatra: {chartData.chart?.planets?.Moon?.nakshatra}</Text><Text style={s.noteText}>Navamsa Lagna: {chartData.chart?.lagna_navamsa?.sign} • Mahadasha at birth: {chartData.chart?.vimshottari_dasha?.mahadasha_at_birth}</Text><Text style={s.noteText}>Ephemeris: {(chartData.chart?.system?.ephemeris_modes || []).join(', ') || 'mode not reported'} • Independent validation is still in progress.</Text></View>
               <View style={s.profileSection}>
                 <Text style={s.inputLabel}>PLANETARY POSITIONS • D1 / D9</Text>
                 {Object.entries(chartData.chart?.planets || {}).map(([planet, placement]: [string, any]) => <View style={s.reviewRow} key={planet}>
