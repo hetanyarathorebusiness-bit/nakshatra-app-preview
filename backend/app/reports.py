@@ -23,6 +23,19 @@ def _font_name():
             pass
     return "Helvetica"
 
+def _hi_digits(value):
+    return str(value).translate(str.maketrans("0123456789","०१२३४५६७८९"))
+
+def _hi_sign(value):
+    signs=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
+    hindi=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"]
+    return hindi[signs.index(value)] if value in signs else value
+
+def _hi_nak(value):
+    names=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"]
+    hindi=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]
+    return hindi[names.index(value)] if value in names else value
+
 def create_kundli_pdf(data):
     pages=int(data["pages"]); chart=data["chart"]; hindi=data.get("language")=="hi"
     buf=BytesIO()
@@ -33,7 +46,7 @@ def create_kundli_pdf(data):
     heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=13,leading=18,spaceAfter=8)
     body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=9,leading=14,spaceAfter=7)
     if hindi:
-        cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र • लाहिड़ी अयनांश • स्विस एपhemeris • पूर्ण राशि भाव"
+        cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र • लाहिड़ी अयनांश • स्विस इफेमेरिस • पूर्ण राशि भाव"
         disclaimer="यह पारंपरिक ज्योतिषीय व्याख्या है, वैज्ञानिक निश्चितता नहीं। यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है और भविष्य की घटनाओं की गारंटी नहीं देती।"
         asc_label="गणना किया गया लग्न"; moon_label="गणना किया गया चंद्रमा"; body_header="ग्रह"; sign_header="राशि"; nak_header="नक्षत्र"; house_header="भाव"; d9_header="नवांश"
         method_note="पद्धति टिप्पणी: व्याख्या केवल उपलब्ध गणना किए गए कुंडली तथ्यों पर आधारित है। जिन तकनीकों की गणना नहीं हुई, उन्हें मानकर नहीं चला गया है।"
@@ -49,8 +62,8 @@ def create_kundli_pdf(data):
     place=escape(str(data.get("place",birth_data.get("place",""))))
     story=[Spacer(1,25*mm),Paragraph("नक्षत्र" if hindi else "NAKSHATRA",title),Paragraph(cover_sub,heading),Spacer(1,8*mm),
       Paragraph(f"{prepared}: {name}",body),
-      Paragraph(f"{birth}: {data['birth_date']} • {data['birth_time']} • {place}",body),
-      Paragraph(f"{requested}: {pages}",body),Paragraph(method,body),Spacer(1,15*mm),Paragraph(disclaimer,body),PageBreak()]
+      Paragraph(f"{birth}: {(_hi_digits(data['birth_date'][8:10]+'/'+data['birth_date'][5:7]+'/'+data['birth_date'][:4]) if hindi and len(data['birth_date'])>=10 else data['birth_date'])} • {(data['birth_time'].replace('AM','पूर्वाह्न').replace('PM','अपराह्न') if hindi else data['birth_time'])} • {place}",body),
+      Paragraph(f"{requested}: {_hi_digits(pages) if hindi else pages}",body),Paragraph(method,body),Spacer(1,15*mm),Paragraph(disclaimer,body),PageBreak()]
     planets=chart.get("planets",{}); generated=data.get("generated_pages",[])
     for page_no in range(2,pages+1):
         idx=page_no-2
@@ -60,17 +73,17 @@ def create_kundli_pdf(data):
         story.append(Paragraph(f"{page_no-1}. {page_title}",heading))
         if page_no==2:
             asc=chart.get("lagna_details",{})
-            text=f"{asc_label}: {asc.get('sign',unavailable)} • {asc.get('degrees_in_sign','—')}° • {asc.get('nakshatra','—')}. नवांश: {chart.get('lagna_navamsa',{}).get('sign',unavailable)}." if hindi else f"{asc_label}: {asc.get('sign',unavailable)} at {asc.get('degrees_in_sign','—')}°; Nakshatra {asc.get('nakshatra','—')}; Navamsa {chart.get('lagna_navamsa',{}).get('sign',unavailable)}."
+            text=f"{asc_label}: {_hi_sign(asc.get('sign',unavailable))} • {_hi_digits(asc.get('degrees_in_sign','—'))}° • {_hi_nak(asc.get('nakshatra','—'))}. नवांश: {_hi_sign(chart.get('lagna_navamsa',{}).get('sign',unavailable))}." if hindi else f"{asc_label}: {asc.get('sign',unavailable)} at {asc.get('degrees_in_sign','—')}°; Nakshatra {asc.get('nakshatra','—')}; Navamsa {chart.get('lagna_navamsa',{}).get('sign',unavailable)}."
             story.append(Paragraph(escape(text),body))
         elif page_no==3:
             moon=planets.get("Moon",{})
-            text=f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • पाद {moon.get('pada','—')}. जन्म के समय महादशा: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}।" if hindi else f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • pada {moon.get('pada','—')}. Mahadasha at birth: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}."
+            text=f"{moon_label}: {_hi_sign(moon.get('sign',unavailable))} • {_hi_nak(moon.get('nakshatra','—'))} • पाद {_hi_digits(moon.get('pada','—'))}. जन्म के समय महादशा: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}।" if hindi else f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • pada {moon.get('pada','—')}. Mahadasha at birth: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}."
             story.append(Paragraph(escape(text),body))
         elif page_no==4:
             rows=[[body_header,sign_header,"अंश°" if hindi else "Longitude°",nak_header,house_header,d9_header]]
             for pname,p in planets.items():
                 label={"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}.get(pname,pname) if hindi else pname
-                rows.append([label,p.get("sign","—"),str(p.get("longitude","—")),p.get("nakshatra","—"),str(p.get("whole_sign_house","—")),(p.get("navamsa") or {}).get("sign","—")])
+                rows.append([label,_hi_sign(p.get("sign","—")) if hindi else p.get("sign","—"),_hi_digits(p.get("longitude","—")) if hindi else str(p.get("longitude","—")),_hi_nak(p.get("nakshatra","—")) if hindi else p.get("nakshatra","—"),_hi_digits(p.get("whole_sign_house","—")) if hindi else str(p.get("whole_sign_house","—")),_hi_sign((p.get("navamsa") or {}).get("sign","—")) if hindi else (p.get("navamsa") or {}).get("sign","—")])
             table=Table(rows,repeatRows=1,colWidths=[20*mm,25*mm,25*mm,35*mm,17*mm,18*mm])
             table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),6.5),("FONTNAME",(0,0),(-1,-1),font),("PADDING",(0,0),(-1,-1),3)]))
             story.append(table)
@@ -79,5 +92,13 @@ def create_kundli_pdf(data):
             if cleaned: story.append(Paragraph(cleaned,body))
         if page_no%5==0: story.append(Paragraph(method_note,body))
         if page_no<pages: story.append(PageBreak())
-    doc.build(story)
+    def footer(canvas, document):
+        canvas.saveState()
+        canvas.setFont(font, 8)
+        page_label = "पृष्ठ " if hindi else "Page "
+        page_number = _hi_digits(document.page) if hindi else str(document.page)
+        canvas.setFillColor(colors.HexColor("#806D68"))
+        canvas.drawCentredString(A4[0] / 2, 9 * mm, page_label + page_number)
+        canvas.restoreState()
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return buf.getvalue()
