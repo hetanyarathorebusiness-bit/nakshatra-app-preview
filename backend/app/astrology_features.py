@@ -47,14 +47,9 @@ YONI_MATRIX = [
 [2,2,3,0,2,2,2,3,2,2,2,2,4,2],
 [1,0,1,2,1,2,1,1,3,2,2,2,2,4]
 ]
-NADI = [
- "Adi","Madhya","Antya","Madhya","Adi","Madhya","Adi","Adi","Antya",
- "Antya","Manushya","Manushya","Adi","Antya","Adi","Antya","Adi","Antya",
- "Antya","Madhya","Madhya","Adi","Antya","Antya","Madhya","Madhya","Adi"
-]
 # Correct traditional Nadi group sequence, explicitly enumerated by star.
 NADI = [
- "Adi","Madhya","Antya","Madhya","Madhya","Adi","Adi","Adi","Antya",
+ "Adi","Madhya","Antya","Antya","Madhya","Adi","Adi","Madhya","Antya",
  "Antya","Madhya","Adi","Adi","Madhya","Antya","Antya","Madhya","Adi",
  "Adi","Madhya","Antya","Antya","Madhya","Adi","Adi","Madhya","Antya"
 ]
