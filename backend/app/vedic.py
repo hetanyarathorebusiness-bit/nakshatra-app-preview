@@ -13,6 +13,16 @@ def detail(longitude):
     nak=int(lon/NAK_SIZE)
     return {"longitude":round(lon,6),"sign":SIGNS[int(lon//30)],"degrees_in_sign":round(lon%30,6),"nakshatra":NAKSHATRAS[nak],"pada":int((lon%NAK_SIZE)/(NAK_SIZE/4))+1}
 
+from .dasha import vimshottari
+
+def navamsa(longitude):
+    lon=longitude%360
+    sign=int(lon//30)
+    part=int((lon%30)/(30/9))
+    modality=sign%3
+    start=sign if modality==0 else (sign+8)%12 if modality==1 else (sign+4)%12
+    return {"sign":SIGNS[(start+part)%12],"segment_1_based":part+1,"degrees_in_segment":round((lon% (30/9)) ,6)}
+
 def build_chart(data):
     try:
         local=datetime.combine(data["birth_date"],data["birth_time"]).replace(tzinfo=ZoneInfo(data["timezone"]))
@@ -43,5 +53,5 @@ def build_chart(data):
         p["whole_sign_house"]=((int(p["longitude"]//30)-asc_sign)%12)+1
     return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris":"Swiss Ephemeris","calculation_version":"0.2.0","node":"Mean lunar node"},
       "birth":{"name":data["name"],"local_datetime":local.isoformat(),"utc_datetime":utc.isoformat(),"place":data["place"],"latitude":data["latitude"],"longitude":data["longitude"],"timezone":data["timezone"]},
-      "lagna":asc_lon,"lagna_details":asc,"planets":planets,"houses":houses,
+      "lagna":asc_lon,"lagna_details":asc,"lagna_navamsa":navamsa(asc_lon),"planets":planets,"houses":houses,\n      "vimshottari_dasha":vimshottari(planets["Moon"]["longitude"],local),
       "calculation_notes":["Planetary longitudes and ascendant are calculated using Swiss Ephemeris with Lahiri sidereal mode.","Whole-sign houses are derived from the sidereal ascendant sign.","Rahu uses the mean lunar node; Ketu is exactly opposite.","Vimshottari Dasha balance, divisional charts and strength calculations are not yet included and must not be inferred by Rishi."]}
