@@ -160,10 +160,12 @@ const features = (t: typeof copy.en, lang: Lang) => [
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
   const [tab, setTab] = useState<Tab>('home');
+  const scrollRef = useRef<ScrollView | null>(null);
   const screenOpacity = useRef(new Animated.Value(0)).current;
   const screenOffset = useRef(new Animated.Value(10)).current;
   const orbitRotation = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
     screenOpacity.setValue(0);
     screenOffset.setValue(10);
     Animated.parallel([
@@ -292,7 +294,7 @@ export default function App() {
         <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'अंग्रेज़ी'}</Text></TouchableOpacity>
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
+      <ScrollView ref={scrollRef} contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
         <Animated.View style={{ opacity: screenOpacity, transform: [{ translateY: screenOffset }] }}>
         {tab === 'home' ? <>
           <View style={s.hero}>
