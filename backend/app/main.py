@@ -85,6 +85,10 @@ class PanchangInput(BaseModel):
     timezone: str = Field(min_length=3, max_length=80)
     place: str = Field(min_length=2, max_length=160)
 
+class PanchangPlaceInput(BaseModel):
+    day: date
+    place: str = Field(min_length=2, max_length=160)
+
 class ChartFeatureInput(BaseModel):
     chart: dict
     chart_signature: str = Field(min_length=64, max_length=64)
@@ -166,6 +170,24 @@ def panchang(payload: PanchangInput):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Panchang calculation failed. Check server logs.") from exc
+
+@app.post("/api/panchang/from-place")
+def panchang_from_place(payload: PanchangPlaceInput):
+    try:
+        geocoder = Nominatim(user_agent="nakshatra-panchang/0.1")
+        location = geocoder.geocode(payload.place, exactly_one=True, timeout=12)
+        if not location:
+            raise HTTPException(status_code=422, detail="Place could not be found. Add city, state and country.")
+        timezone_name = TimezoneFinder().timezone_at(lat=location.latitude, lng=location.longitude)
+        if not timezone_name:
+            raise HTTPException(status_code=422, detail="Timezone could not be resolved for this place.")
+        return calculate_panchang(payload.day, location.latitude, location.longitude, timezone_name, location.address)
+    except HTTPException:
+        raise
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Place lookup or Panchang calculation failed. Please retry.") from exc
 
 @app.post("/api/horoscope")
 def chart_horoscope(payload: ChartFeatureInput):
