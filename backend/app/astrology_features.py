@@ -277,6 +277,62 @@ def remedies(chart):
     fallback_used = not candidates
     if fallback_used: candidates=[("Saturn",None),("Moon",None)]
     out=[]
+    options_en_by_planet = {
+        "Sun": [
+            ("Daily habit", "Set a steady morning routine and write down the three most important tasks for the day."),
+            ("Weekly review", "Review your goals and responsibilities once a week; adjust them to fit your actual capacity."),
+            ("Service", "Offer practical help to a student or share a useful skill without expecting anything in return."),
+            ("Reflection", "When taking the lead, practise listening carefully and sharing credit with others."),
+        ],
+        "Moon": [
+            ("Daily habit", "Keep sleep and meal times as regular as your circumstances allow."),
+            ("Weekly check-in", "Make time for a calm conversation with a trusted friend or family member."),
+            ("Breathwork", "If comfortable, spend five minutes noticing a slow, natural breath; stop if it feels uncomfortable."),
+            ("Reflection", "Name the feeling you are experiencing before deciding how to respond."),
+        ],
+        "Mars": [
+            ("Safe movement", "Choose regular physical activity that is appropriate for your health and ability."),
+            ("Weekly practice", "Complete one postponed task through steady effort rather than rushing."),
+            ("Service", "Help with a practical household or community task."),
+            ("Pause before reacting", "Take a short pause before responding when frustrated or angry."),
+        ],
+        "Mercury": [
+            ("Daily study", "Read about one useful topic and write down the main points in your own words."),
+            ("Weekly learning", "Offer a student a little free help with a subject you understand."),
+            ("Clear communication", "State important requests clearly and respectfully, and check that they were understood."),
+            ("Information check", "Verify a message or claim before forwarding it to someone else."),
+        ],
+        "Jupiter": [
+            ("Daily learning", "Set aside a little time for study, curiosity or a skill you want to develop."),
+            ("Weekly teaching", "Share something useful you have learned with someone who wants to learn it."),
+            ("Education service", "Support a learning activity, book exchange or library effort if practical."),
+            ("Thoughtful advice", "Understand another person's circumstances before offering guidance."),
+        ],
+        "Venus": [
+            ("Space and care", "Keep one part of your living or working space clean and pleasant."),
+            ("Creative practice", "Make time for music, art or another creative activity you enjoy."),
+            ("Relationships", "Prioritise respect, consent and clear communication in close relationships."),
+            ("Spending reflection", "Review discretionary spending and choose what is genuinely useful to you."),
+        ],
+        "Saturn": [
+            ("Consistent routine", "Choose one small task and complete it regularly at a realistic pace."),
+            ("Weekly responsibility", "List pending responsibilities and finish them one at a time."),
+            ("Practical service", "Offer respectful, practical help to an older person or someone who requests support."),
+            ("Progress review", "Measure consistency and learning, not only speed or immediate results."),
+        ],
+        "Rahu": [
+            ("Daily priorities", "Write down the few tasks that matter most before starting the day."),
+            ("Decision check", "Before a major decision, compare the facts, risks and available alternatives."),
+            ("Digital boundaries", "Set a reasonable limit for unnecessary scrolling or impulse purchases."),
+            ("Fact-checking", "Avoid decisions driven by rumours, fear or pressure; verify important claims first."),
+        ],
+        "Ketu": [
+            ("Quiet practice", "If it suits you, spend a few minutes in silence, meditation or focused study."),
+            ("Weekly service", "Complete one helpful task without needing public recognition."),
+            ("Simplify commitments", "Review possessions and commitments, and let go of what is no longer useful."),
+            ("Stay connected", "If you feel withdrawn, consider reaching out to someone you trust."),
+        ],
+    }
     for name,house in candidates[:4]:
         deity,practice=REMEDY_BY_PLANET[name]
         options_by_planet = {
@@ -291,7 +347,7 @@ def remedies(chart):
           "Ketu":[("दैनिक आदत","कुछ मिनट मौन, ध्यान या एकाग्र अध्ययन करें।"),("साप्ताहिक अभ्यास","किसी काम को बिना प्रशंसा की अपेक्षा के पूरा करें।"),("सरलीकरण","अनावश्यक वस्तुओं और प्रतिबद्धताओं की समीक्षा करें।"),("आत्मचिंतन","अलगाव महसूस हो तो भरोसेमंद व्यक्ति से संवाद करें।")]
         }
         options=options_by_planet.get(name,[])
-        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"practice_hi":PRACTICE_HI[name],"options":[{"title":"Practical step","detail":practice},{"title":"Reflection","detail":"Choose one small, measurable habit related to this area and review it regularly."},{"title":"Service","detail":"Consider one voluntary act of help that fits your time and means; no purchase or ritual is required."}],"options_hi":[{"title":t,"detail":d} for t,d in options]})
+        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"practice_hi":PRACTICE_HI[name],"options":[{"title":t,"detail":d} for t,d in options_en_by_planet.get(name,[])],"options_hi":[{"title":t,"detail":d} for t,d in options]})
     return {"items":out,
       "safety":"These are optional cultural and reflective practices, not proven treatments or guaranteed remedies. No costly gemstones, rituals, fasting, medication changes or financial decisions are prescribed.",
       "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इन्हें प्रमाणित उपचार न मानें। इनके परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास या दवा में बदलाव सुझाए नहीं जाते।",
