@@ -8,7 +8,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NAKSHATRA_SIGNING_SECRET
-        sync: false
+        generateValue: true
       - key: OPENAI_MODEL
         value: gpt-5.4-mini
       - key: CORS_ORIGINS
