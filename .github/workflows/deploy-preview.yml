@@ -69,6 +69,7 @@ jobs:
           const ephemerisModes = chartResult.chart?.system?.ephemeris_modes;
           if (!Array.isArray(ephemerisModes) || ephemerisModes.length === 0) throw new Error('Chart response did not disclose its ephemeris mode.');
           console.log('Chart ephemeris mode(s):', ephemerisModes.join(', '));
+          console.log('Per-body ephemeris modes:', JSON.stringify(chartResult.chart.system.ephemeris_mode_by_body));
           const rishiResponse = await fetch(`${base}/api/rishi`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
