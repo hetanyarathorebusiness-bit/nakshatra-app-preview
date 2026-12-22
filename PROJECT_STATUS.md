@@ -325,3 +325,22 @@ Do not begin final release audit item 5 or Nakshatra Shop. Continue these three 
 - Continue closing the remaining achievable Hindi string/PDF editorial audit and calculation-reference gaps without claiming unsupported accuracy.
 - Keep the three missions in order. Do not start final release audit item 5 or Nakshatra Shop.
 - Once the three missions are complete, the next planned feature is the palm scanner / palm reader.
+
+
+## Continuation checkpoint — 2026-12-23 (02:55 IST)
+
+### CI investigation and Hindi Panchang fix
+- Inspected GitHub Actions run `51172648584`: the build job failed only at the expanded mobile viewport QA step; TypeScript, live backend readiness, chart/Rishi API smoke tests, Panchang/horoscope/compatibility/remedies smoke tests and web export passed. The deployment job was skipped, so this run did not publish a new Pages build.
+- The failing assertion was reproduced from the workflow logs at all three viewport sizes (320×640, 360×800 and 412×915): the Hindi Panchang screen did not contain its expected Hindi calculation disclaimer.
+- Source inspection found the root cause: the disclaimer was hardcoded in English in `FeatureHub.tsx`, bypassing the existing Hindi translation dictionary. The same Panchang screen also contained hardcoded English labels for city, date, timezone/sunrise convention, result heading, moonrise/moonset and end-of-day values.
+- Fixed the disclaimer and these Panchang labels/empty states with explicit language-aware rendering. Commit: `bcf96a04a9ca36ce0241dbea91741a08224822ab` ("Fix Hindi Panchang disclaimer and result labels").
+- New preview workflow `51173733377` was created for this commit and was pending/queued at the time of this checkpoint. Do not mark the fix verified or claim a new deployment until its build, mobile QA and Pages deployment jobs reach terminal success.
+
+### Current mission status
+1. Hindi localisation: this concrete Panchang leak is fixed in source; the full regression workflow is pending. Remaining broad dynamic-string and 200-page PDF editorial review remains open.
+2. Calculation/Rishi validation: the latest documented backend suite remains 82 passing tests (1 warning). Existing independent reference coverage and known limits remain as documented above; do not claim full independent validation or generative Rishi.
+3. Android-first QA: run `51172648584` exposed a Hindi Panchang assertion failure, now addressed in source. Await the new viewport run. Browser emulation is not physical Android testing; device keyboard, APK installation and native PDF open/share/download still require a real device.
+
+### Deployment and scope guard
+- No new frontend deployment has been verified from this continuation yet. The previously verified Pages preview remains the last known deployed version until workflow `51173733377` succeeds.
+- Keep the three missions in order. Do not begin the final release audit or Nakshatra Shop. Palm reading remains after these missions.
