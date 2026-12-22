@@ -199,16 +199,29 @@ jobs:
           if (remedy.items.some(item => item.options.some(option => /[ऀ-ॿ]/.test(option.title + option.detail)))) {
             throw new Error('English remedy options contain Devanagari text.');
           }
-          const pdfResponse = await fetch(base + '/api/reports/kundli.pdf', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+          const requestPdf = async language => {
+            const payload = {
               name: 'Smoke Test', birth_date: '2000-01-01',
               birth_time: '12:00:00', place: 'Jaipur, Rajasthan, India',
               latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata',
               chart: signed.chart, chart_signature: signed.signature,
-              pages: 50, language: 'hi'
-            })
-          });
+              pages: 50, language
+            };
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const response = await fetch(base + '/api/reports/kundli.pdf', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              if (response.status !== 429 || attempt === 3) return response;
+              const retryAfter = Number(response.headers.get('retry-after'));
+              const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+                ? Math.min(retryAfter * 1000, 90000)
+                : Math.min(30000 * (attempt + 1), 90000);
+              console.log('PDF smoke test rate-limited; retrying in', delayMs, 'ms.');
+              await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+          };
+          const pdfResponse = await requestPdf('hi');
           if (!pdfResponse.ok) throw new Error('Live Hindi PDF generation failed: ' + await pdfResponse.text());
           if (!pdfResponse.headers.get('content-type')?.includes('application/pdf')) {
             throw new Error('Live PDF endpoint returned a non-PDF content type.');
@@ -221,16 +234,7 @@ jobs:
             throw new Error('Live Hindi 50-page PDF response is missing a valid PDF header or sufficient content.');
           }
           console.log('Live Hindi 50-page PDF generation smoke test passed:', pdfBytes.length, 'bytes.');
-          const englishPdfResponse = await fetch(base + '/api/reports/kundli.pdf', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: 'Smoke Test', birth_date: '2000-01-01',
-              birth_time: '12:00:00', place: 'Jaipur, Rajasthan, India',
-              latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata',
-              chart: signed.chart, chart_signature: signed.signature,
-              pages: 50, language: 'en'
-            })
-          });
+          const englishPdfResponse = await requestPdf('en');
           if (!englishPdfResponse.ok) throw new Error('Live English PDF generation failed: ' + await englishPdfResponse.text());
           if (!englishPdfResponse.headers.get('content-type')?.includes('application/pdf') ||
               !englishPdfResponse.headers.get('content-disposition')?.includes('50-pages.pdf')) {
