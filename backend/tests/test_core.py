@@ -187,6 +187,8 @@ def test_longitude_wraparound_and_sign_boundary_are_stable():
     assert detail(360)["longitude"] == 0
     assert detail(360)["sign"] == "Aries"
     assert detail(360)["nakshatra"] == "Ashwini"
+    assert detail(-360) == detail(0)
+    assert detail(720) == detail(0)
     assert detail(360 - 1e-7)["sign"] == "Pisces"
     assert detail(30 - 1e-7)["sign"] == "Aries"
     assert detail(30)["sign"] == "Taurus"
@@ -199,3 +201,25 @@ def test_navamsa_boundaries_follow_sign_modality_mapping():
     assert at_boundary["sign"] == "Taurus"
     assert navamsa(30)["sign"] == "Capricorn"
     assert navamsa(360)["sign"] == "Aries"
+
+
+
+@pytest.mark.parametrize(
+    "longitude,expected_sign",
+    [
+        (0, "Aries"),
+        (30, "Capricorn"),
+        (60, "Libra"),
+        (90, "Cancer"),
+        (120, "Aries"),
+        (150, "Capricorn"),
+        (180, "Libra"),
+        (210, "Cancer"),
+        (240, "Aries"),
+        (270, "Capricorn"),
+        (300, "Libra"),
+        (330, "Cancer"),
+    ],
+)
+def test_navamsa_first_segment_mapping_for_all_twelve_signs(longitude, expected_sign):
+    assert navamsa(longitude)["sign"] == expected_sign
