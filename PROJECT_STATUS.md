@@ -122,3 +122,45 @@ Nakshatra Shop was explicitly deferred until the main priorities above are compl
 3. **Android-first QA — in progress:** Automated viewport screenshots reviewed. Still test keyboard behavior, form submission, language switching, scrolling, chart/Rishi flows and PDF opening/downloading on a real Android device when available. Clearly disclose if physical-device testing is unavailable.
 4. Update this file again with final mission outcomes. Do not begin final release audit item 5 or Nakshatra Shop until these missions are complete.
 
+
+
+## Live verification checkpoint — 2026-12-23 (01:45 IST)
+
+### Source and deployed services
+- Active app repository: https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview
+- Private product/source repository: https://github.com/hetanyarathorebusiness-bit/project-nakshatra
+- Verified GitHub Pages preview URL: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+- Backend URL: https://nakshatra-api-kj7c.onrender.com
+- Latest frontend workflow `51157147614` on commit `87f5aedc094fc11d3f1ff3e49b9ad8558bf515cf`: **success**. Type-check, configured backend health check, English/Hindi Rishi smoke tests, Panchang/horoscope/compatibility/remedies API smoke tests, web export, mobile viewport QA, artifact upload and GitHub Pages deployment all completed successfully.
+- Latest backend workflow `51156810239` on commit `6770d638872bea2ab76dff686767859a03780add`: **61 passed, 1 warning**.
+- Render deployment `dep-dclddsifngtc73acr4kg` is **live** on backend commit `4afde506147f795373c2cf0b34fe7fa75604243a`. This contains the English planet-specific remedy options. Later backend commits in this checkpoint changed tests/documentation, not runtime backend code.
+- Render logs from the post-deploy live smoke test show HTTP 200 for `POST /api/chart`, both `POST /api/rishi` language requests, `POST /api/panchang`, `POST /api/horoscope`, `POST /api/compatibility` and `POST /api/remedies`, plus repeated `GET /health` 200 responses. This is stronger evidence than health-only checking.
+- The root README was corrected: it now distinguishes the web preview from an Android APK and documents implemented features and limitations.
+
+### Changes completed in this continuation
+- Added four planet-specific English remedy options to match the four Hindi options for every returned remedy item.
+- Fixed the Devanagari-detection regression assertion to check Unicode code points, not a literal escaped string.
+- Fixed the Hindi report prose leakage test's word-boundary regular expression so it actually detects ASCII words.
+- Added boundary regression tests for Nakshatra/Pada transitions, 0°/360° wraparound, zodiac sign boundaries, and Navamsa segment mapping across all twelve sign starts.
+- Documented the actual Moshier fallback in CI: the JPL Mars fixture now checks the ephemeris mode and applies mode-specific tolerance (Swiss files: 0.00002°, Moshier fallback: 0.00005°). The observed CI fallback difference is approximately 0.0000433° in longitude and 0.0000112° in latitude. The test remains a single-body, single-epoch reference fixture.
+- Updated `backend/README.md` to match the implemented API, calculation scope, AI fallback, temporary rate limits and production limitations.
+- Fixed Rishi API error rendering to use the Hindi-safe error localiser.
+- Strengthened the live frontend smoke tests to check Hindi Rishi, Hindi Panchang fields, four English/four Hindi remedy options, and absence of Devanagari in English remedy options.
+- Fixed the duplicated heredoc terminator and corrected the live smoke-test Devanagari regex to use the actual Unicode block range.
+
+### Mission status
+1. **Hindi localisation — substantially improved; final audit still open.** The main UI and FeatureHub dictionaries cover visible static labels; backend Rishi/Panchang/remedies return Hindi fields; English remedy options now exist; Rishi API errors use the safe Hindi fallback. Live English/Hindi smoke tests pass. Still inspect the full report text and editorial quality of the generated 50/200-page PDFs; this checkpoint does not claim every possible string has been exhaustively audited.
+2. **Calculation and Rishi validation — in progress.** Backend suite passes 61 tests. Boundary invariants, timezone cases, D9 mapping, dasha structure, Ashtakoota structure and one Mars/JPL fixture are covered. Jaipur Panchang has one independent spot-check. There is still no independent multi-body/multi-epoch comparison for all planets, ascendant, D9, dasha or every Panchang boundary. Brahma Muhurta discrepancy and selected convention are documented in `CALCULATION_ENGINE.md`. Rishi remains rule-based unless a model key is configured; do not promise unrestricted AI.
+3. **Android-first QA — automated browser QA passed; physical-device QA remains.** The latest frontend run completed viewport checks at 320×640, 360×800 and 412×915, switching English/Hindi and opening Home, Kundli, Rishi, Reports, Profile and Panchang. This is Chromium mobile emulation, not a physical Android phone. Real keyboard interaction, real-device PDF opening/downloading and native Android release testing remain outstanding.
+
+### PDF inspection carried forward
+- English and Hindi sample reports at 50 and 200 pages were generated and structurally checked: exact page counts, no blank pages and non-empty extracted text on each page.
+- Selected covers and interior/final pages were visually inspected; Devanagari rendered and no obvious clipping was found.
+- These generated samples are deterministic chart-personalised reports in the no-model path, not proof of 200 pages of expert-authored or unrestricted AI interpretation. Content density and commercial editorial quality still need a full review.
+
+### Exact next steps
+1. Continue Mission 1 by reviewing complete English/Hindi report text, error states and any remaining mixed-script strings. Do not market the PDFs as expert AI reports without a configured model and content-quality validation.
+2. Continue Mission 2 with additional independent multi-body/multi-epoch reference fixtures, ascendant and D9 validation, dasha boundary cases, and more regional Panchang comparisons. Keep every convention and discrepancy explicit.
+3. Continue Mission 3 with real Android testing when a device is available; verify keyboard behavior, form entry, language switching, chart/Rishi workflows and native PDF open/share/download.
+4. Only after these three missions are genuinely complete, perform the final release audit and then return to the deferred Nakshatra Shop plan.
+
