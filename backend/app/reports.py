@@ -93,15 +93,15 @@ def create_kundli_pdf(data):
         page_title=escape(str(page.get("title","व्यक्तिगत कुंडली विश्लेषण" if hindi else "Personal chart interpretation") if page else ("सीमाएँ और उपलब्ध तथ्य" if hindi else "Limits and available facts")))
         content=str(page.get("content","") if page else (method_note))
         story.append(Paragraph(f"{_hi_digits(page_no-1) if hindi else page_no-1}. {page_title}",heading))
-        if page_no==2:
+        if page and page.get("topic_key") == "Ascendant":
             asc=chart.get("lagna_details",{})
             text=f"{asc_label}: {_hi_sign(asc.get('sign',unavailable))} • {_hi_digits(asc.get('degrees_in_sign','—'))}° • {_hi_nak(asc.get('nakshatra','—'))}. नवांश: {_hi_sign(chart.get('lagna_navamsa',{}).get('sign',unavailable))}." if hindi else f"{asc_label}: {asc.get('sign',unavailable)} at {asc.get('degrees_in_sign','—')}°; Nakshatra {asc.get('nakshatra','—')}; Navamsa {chart.get('lagna_navamsa',{}).get('sign',unavailable)}."
             story.append(Paragraph(escape(text),body))
-        elif page_no==3:
+        elif page and page.get("topic_key") == "Moon and Nakshatra":
             moon=planets.get("Moon",{})
             text=f"{moon_label}: {_hi_sign(moon.get('sign',unavailable))} • {_hi_nak(moon.get('nakshatra','—'))} • पाद {_hi_digits(moon.get('pada','—'))}. जन्म के समय महादशा: {PLANETS_HI.get(chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth'),unavailable)}।" if hindi else f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • pada {moon.get('pada','—')}. Mahadasha at birth: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}."
             story.append(Paragraph(escape(text),body))
-        elif page_no==4:
+        elif page and page.get("topic_key") == "Planetary map":
             rows=[[body_header,sign_header,"अंश°" if hindi else "Longitude°",nak_header,house_header,d9_header]]
             for pname,p in planets.items():
                 label={"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}.get(pname,pname) if hindi else pname
