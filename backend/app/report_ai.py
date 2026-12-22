@@ -5,6 +5,17 @@ large language model and never invents uncalculated yogas or divisional charts.
 """
 SIGNS_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"]
 NAK_HI = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]
+NAK_EN = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"]
+SIGN_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
+ANGLE_HI = ["मुख्य ग्रह स्थिति","नक्षत्र का संदर्भ","नवांश का संदर्भ","भाव का संदर्भ","संतुलित व्याख्या","दैनिक जीवन में उपयोग","संबंधों का संदर्भ","आत्मचिंतन"]
+def _hi_digits(value):
+    return str(value).translate(str.maketrans("0123456789","०१२३४५६७८९"))
+def _hi_sign(value):
+    return SIGNS_HI[SIGN_EN.index(value)] if value in SIGN_EN else (value or "उपलब्ध नहीं")
+def _hi_nak(value, index=None):
+    if index is not None and str(index).isdigit() and 1 <= int(index) <= 27:
+        return NAK_HI[int(index)-1]
+    return NAK_HI[NAK_EN.index(value)] if value in NAK_EN else (value or "उपलब्ध नहीं")
 PLANETS_HI = {"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}
 PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"]
 ANGLES = [
@@ -41,16 +52,13 @@ def _fact(chart, planet, hindi=False):
     sign = p.get("sign")
     if hindi and sign in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]:
         sign = SIGNS_HI[["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"].index(sign)]
-    nak = p.get("nakshatra","not calculated")
-    if hindi and p.get("nakshatra_index") and 1 <= int(p["nakshatra_index"]) <= 27:
-        nak = NAK_HI[int(p["nakshatra_index"])-1]
+    nak = _hi_nak(p.get("nakshatra"), p.get("nakshatra_index")) if hindi else p.get("nakshatra","not calculated")
     nav = (p.get("navamsa") or {}).get("sign","not calculated")
-    if hindi and nav in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]:
-        nav = SIGNS_HI[["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"].index(nav)]
+    if hindi: nav = _hi_sign(nav)
     if not p:
         return f"{name}: placement not supplied." if not hindi else f"{name}: इस ग्रह की गणना उपलब्ध नहीं है।"
     if hindi:
-        return f"{name} {sign or 'उपलब्ध नहीं'} राशि में, {p.get('whole_sign_house','अज्ञात')}वें भाव में है। नक्षत्र: {nak}; नवांश: {nav}; वक्री: {'हाँ' if p.get('retrograde') else 'नहीं/उपलब्ध नहीं'}।"
+        return f"{name} {sign or 'उपलब्ध नहीं'} राशि में, {_hi_digits(p.get('whole_sign_house','अज्ञात'))}वें भाव में है। नक्षत्र: {nak}; नवांश: {nav}; वक्री: {'हाँ' if p.get('retrograde') else 'नहीं/उपलब्ध नहीं'}।"
     return f"{name} is in {sign or 'an unreported sign'}, house {p.get('whole_sign_house','not supplied')}; Nakshatra {nak}; Navamsa {nav}; retrograde flag {p.get('retrograde','not supplied')}."
 
 def _page_text(data, page_no, topic, planet, angle, variant):
@@ -119,13 +127,16 @@ def _page_text(data, page_no, topic, planet, angle, variant):
     }
     house_key = int(house) if str(house).isdigit() else None
     house_theme = (house_meanings_hi if hindi else house_meanings_en).get(house_key, "भाव का विवरण उपलब्ध नहीं" if hindi else "house theme not calculated")
-    nak = p.get("nakshatra", "उपलब्ध नहीं" if hindi else "not calculated")
-    nav = (p.get("navamsa") or {}).get("sign", "उपलब्ध नहीं" if hindi else "not calculated")
+    nak = _hi_nak(p.get("nakshatra"), p.get("nakshatra_index")) if hindi else p.get("nakshatra", "not calculated")
+    nav = (p.get("navamsa") or {}).get("sign", "not calculated")
+    if hindi: nav = _hi_sign(nav)
+    sign_display = _hi_sign(p.get("sign")) if hindi else p.get("sign", "not reported")
+    house_display = _hi_digits(house) if hindi and house is not None else (house if house is not None else ("अज्ञात" if hindi else "not reported"))
     retro = p.get("retrograde")
     if hindi:
         detail = [
-          f"भाव-संदर्भ: {planet_name} {house if house is not None else 'अज्ञात'}वें भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
-          f"राशि और नक्षत्र: उपलब्ध गणना में राशि {p.get('sign','उपलब्ध नहीं')} और नक्षत्र {nak} दर्ज है। राशि ग्रह की अभिव्यक्ति का पारंपरिक स्वभाव बताती है, जबकि नक्षत्र सूक्ष्म प्रतीकात्मक संदर्भ देता है। दोनों को अलग-अलग निर्णायक नियम मानने के बजाय साथ पढ़ना चाहिए।",
+          f"भाव-संदर्भ: {planet_name} {house_display}वें भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
+          f"राशि और नक्षत्र: उपलब्ध गणना में राशि {sign_display} और नक्षत्र {nak} दर्ज है। राशि ग्रह की अभिव्यक्ति का पारंपरिक स्वभाव बताती है, जबकि नक्षत्र सूक्ष्म प्रतीकात्मक संदर्भ देता है। दोनों को अलग-अलग निर्णायक नियम मानने के बजाय साथ पढ़ना चाहिए।",
           f"विभागीय संदर्भ: उपलब्ध नवांश स्थिति {nav} है। नवांश को मुख्य जन्म-कुंडली के विकल्प की तरह नहीं, बल्कि अतिरिक्त पारंपरिक संदर्भ की तरह देखना चाहिए। यहाँ कोई ऐसा वर्ग या बल-गणना शामिल नहीं है जो स्रोत चार्ट में उपलब्ध नहीं है।",
           f"संतुलित उपयोग: इस विषय में अपनी वास्तविक परिस्थितियों, कौशल, संबंधों और निर्णयों का निरीक्षण करें। यदि स्थिति चुनौतीपूर्ण लगती है तो उसे भय या भाग्य का फैसला न मानें। छोटे, मापने योग्य कदम और समय के साथ समीक्षा अधिक उपयोगी हैं।",
           f"जाँच के प्रश्न: इस भाव से जुड़े क्षेत्र में आपकी सबसे मजबूत आदत कौन-सी है? कहाँ जानकारी अधूरी है? किस निर्णय को आप तथ्यों और अनुभव के आधार पर बेहतर बना सकते हैं? इन प्रश्नों के उत्तर कुंडली के प्रतीकात्मक संकेतों को व्यावहारिक आत्ममंथन में बदलते हैं।"
@@ -151,7 +162,7 @@ async def generate_report_pages(data):
         angle=ANGLES[(offset // len(PLANETS)) % len(ANGLES)]
         variant=(offset // (len(PLANETS)*len(ANGLES))) % 3
         pname=PLANETS_HI[planet] if hindi else planet
-        title=(f"{topic[1]} — {pname}: {angle[0]} ({page_no-1})" if hindi else f"{topic[2]} — {planet}: {angle[0]} ({page_no-1})")
+        title=(f"{topic[1]} — {pname}: {ANGLE_HI[ANGLES.index(angle)]} ({_hi_digits(page_no-1)})" if hindi else f"{topic[2]} — {planet}: {angle[0]} ({page_no-1})")
         content=_page_text(data,page_no,topic,planet,angle,variant)
         result.append({"page":page_no,"title":title,"content":content})
     return result
