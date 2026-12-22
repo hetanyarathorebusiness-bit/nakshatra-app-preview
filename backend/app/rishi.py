@@ -96,7 +96,11 @@ def _offline_answer(data):
             active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and datetime.fromisoformat(md["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(md["end"]).astimezone(timezone.utc)),None)
             lines.append(f"जन्म के समय महादशा: {dasha.get('mahadasha_at_birth','उपलब्ध नहीं')}।" + (f" उपलब्ध दशा-सारणी के अनुसार वर्तमान महादशा {active_md.get('lord')} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।"))
         if followup and previous_answer:
-            lines.append("आपके पिछले प्रश्न को आगे बढ़ाते हुए: पहले बताए गए संकेत का अर्थ यही है कि हमें संबंधित भाव और उसमें स्थित ग्रह को साथ पढ़ना चाहिए।")
+            prior_topic=topic_hi.get(_topic(previous_user),"आपकी कुंडली")
+            lines.append(f"हमारी पिछली बातचीत {prior_topic} के बारे में थी। उसी संदर्भ को आगे बढ़ाते हुए, संबंधित भाव और उसमें स्थित ग्रह को साथ पढ़ना उपयोगी होगा।")
+        elif previous_user:
+            prior_topic=topic_hi.get(_topic(previous_user),"आपकी कुंडली")
+            lines.append(f"आपने पहले {prior_topic} के बारे में भी पूछा था। चाहें तो हम दोनों विषयों के संकेतों को साथ समझ सकते हैं।")
         lines.append("मैं इसे निश्चित भविष्यवाणी नहीं, पारंपरिक ज्योतिषीय संकेत मानता हूँ। अब एक बात स्पष्ट कीजिए: इस विषय में आपकी सबसे बड़ी चिंता या सामने मौजूद निर्णय क्या है?")
     else:
         lines=[f"Namaste. You asked: “{question}”. I’m answering from your calculated birth chart, not a generic sign forecast.",
@@ -111,7 +115,10 @@ def _offline_answer(data):
             from datetime import datetime, timezone
             now=datetime.now(timezone.utc)
             active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and datetime.fromisoformat(md["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(md["end"]).astimezone(timezone.utc)),None)
-            lines.append(f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}." + (f" The supplied timeline places you in {active_md.get('lord')} Mahadasha." if active_md else " The current running Mahadasha cannot be confirmed from the supplied timeline."))
+            active_ad=next((ad for ad in (active_md or {}).get("antardashas",[]) if ad.get("start") and ad.get("end") and datetime.fromisoformat(ad["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(ad["end"]).astimezone(timezone.utc)),None)
+            md_name=pname(active_md.get("lord")) if active_md else ("उपलब्ध नहीं" if hindi else "not supplied")
+            ad_name=pname(active_ad.get("lord")) if active_ad else ("उपलब्ध नहीं" if hindi else "not supplied")
+            lines.append((f"जन्म के समय महादशा: {pname(dasha.get('mahadasha_at_birth','उपलब्ध नहीं'))}।" + (f" उपलब्ध समय-सारणी के अनुसार वर्तमान महादशा {md_name} और अंतर्दशा {ad_name} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।")) if hindi else (f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}." + (f" The supplied timeline places you in {md_name} Mahadasha and {ad_name} Antardasha." if active_md else " The current running Mahadasha cannot be confirmed from the supplied timeline.")))
         if followup and previous_answer:
             lines.append("Following up on our previous exchange: the earlier point should be read through the relevant house and the planet placed there, rather than as a stand-alone prediction.")
         lines.append("Treat this as a traditional astrological interpretation, not certainty. Tell me the specific situation or decision you are facing, and I’ll narrow the reading to it.")
