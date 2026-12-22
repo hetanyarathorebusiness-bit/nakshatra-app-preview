@@ -133,7 +133,7 @@ Nakshatra Shop was explicitly deferred until the main priorities above are compl
 - Backend URL: https://nakshatra-api-kj7c.onrender.com
 - Latest frontend workflow `51157147614` on commit `87f5aedc094fc11d3f1ff3e49b9ad8558bf515cf`: **success**. Type-check, configured backend health check, English/Hindi Rishi smoke tests, Panchang/horoscope/compatibility/remedies API smoke tests, web export, mobile viewport QA, artifact upload and GitHub Pages deployment all completed successfully.
 - Latest backend workflow `51156810239` on commit `6770d638872bea2ab76dff686767859a03780add`: **61 passed, 1 warning**.
-- Render deployment `dep-dclddsifngtc73acr4kg` is **live** on backend commit `4afde506147f795373c2cf0b34fe7fa75604243a`. This contains the English planet-specific remedy options. Later backend commits in this checkpoint changed tests/documentation, not runtime backend code.
+- Render deployment `dep-dclddsifngtc73acr4kg` is **live** on backend commit `4afde506147f795373c2cf0b34fe7fa75604243a`. This contains the English planet-specific remedy options. Backend runtime commit `1818c10585a41c44952610be97b2f7e52e582d79` adds per-body ephemeris mode disclosure; it is included in live Render deployment `dep-dcldhqt9fdbs73f0l530` on commit `6232930d11040670ff239874c6804e3031b6a763`.
 - Render logs from the post-deploy live smoke test show HTTP 200 for `POST /api/chart`, both `POST /api/rishi` language requests, `POST /api/panchang`, `POST /api/horoscope`, `POST /api/compatibility` and `POST /api/remedies`, plus repeated `GET /health` 200 responses. This is stronger evidence than health-only checking.
 - The root README was corrected: it now distinguishes the web preview from an Android APK and documents implemented features and limitations.
 
@@ -164,3 +164,15 @@ Nakshatra Shop was explicitly deferred until the main priorities above are compl
 3. Continue Mission 3 with real Android testing when a device is available; verify keyboard behavior, form entry, language switching, chart/Rishi workflows and native PDF open/share/download.
 4. Only after these three missions are genuinely complete, perform the final release audit and then return to the deferred Nakshatra Shop plan.
 
+
+
+## Follow-on live verification — 2026-12-23 (01:55 IST)
+
+- Backend runtime now exposes `system.ephemeris_mode_by_body` for all nine chart bodies. Ketu is explicitly labelled `Derived from mean Rahu node`; the other bodies report Swiss Ephemeris files, Moshier fallback or an unidentified mode.
+- Backend test run `51157659658` on commit `3db4aa3887075a0b11320a46eff35ddf4caad69b`: **61 passed, 1 warning**, including the per-body ephemeris disclosure assertions.
+- Render deploy `dep-dcldhqt9fdbs73f0l530` is **live** on commit `6232930d11040670ff239874c6804e3031b6a763`, which includes runtime commit `1818c10585a41c44952610be97b2f7e52e582d79`.
+- The latest frontend workflow `51158009573` on commit `8b8b177f0a767c0f479208e926f6a12153a0e530`: **success**. Its live API smoke test asserts that the per-body ephemeris map contains all nine bodies and the derived Ketu label. English/Hindi Rishi, Panchang, horoscope, compatibility, bilingual remedies, web export, 320×640 / 360×800 / 412×915 viewport QA and GitHub Pages deployment all passed.
+- Render request logs after the new backend deploy show HTTP 200 for chart, both Rishi language requests, Panchang, horoscope, compatibility and remedies. The frontend smoke test's per-body assertion passed against this newly deployed backend.
+- Latest verified preview: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+
+The mission boundaries remain unchanged: calculation validation is still partial and physical Android-device QA remains outstanding. Do not call the app production-certified or claim that browser emulation replaces a real device test.
