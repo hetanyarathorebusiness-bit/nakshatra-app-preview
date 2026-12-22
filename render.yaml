@@ -7,8 +7,6 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: OPENAI_API_KEY
-        sync: false
       - key: NAKSHATRA_SIGNING_SECRET
         sync: false
       - key: OPENAI_MODEL
