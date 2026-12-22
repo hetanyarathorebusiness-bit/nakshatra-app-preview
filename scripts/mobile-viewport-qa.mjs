@@ -147,6 +147,48 @@ try {
       failures.push(size.name + " Panchang card missing");
     }
 
+    const backHome = async () => {
+      const back = page.getByText("← होम पर जाएँ", { exact: true });
+      if (await back.count()) await back.last().click();
+      await page.waitForTimeout(160);
+    };
+    await backHome();
+
+    // Exercise the other chart-driven feature screens without sending requests.
+    const horoscopeCard = page.getByText("दैनिक राशिफल", { exact: true }).last();
+    if (await horoscopeCard.count()) {
+      await horoscopeCard.click();
+      await page.waitForTimeout(180);
+      if (!(await page.getByText("अभी गणना करें →", { exact: true }).count())) failures.push(size.name + " Hindi horoscope calculate action missing");
+      await checkOverflow("horoscope-feature");
+      await page.screenshot({ path: path.join(output, size.name + "-horoscope.png"), fullPage: true });
+      await backHome();
+    } else failures.push(size.name + " Hindi horoscope card missing");
+
+    const matchCard = page.getByText("कुंडली मिलान", { exact: true }).last();
+    if (await matchCard.count()) {
+      await matchCard.click();
+      await page.waitForTimeout(180);
+      for (const label of ["पहला व्यक्ति वर के रूप में", "पहला व्यक्ति वधू के रूप में"]) {
+        if (!(await page.getByText(label, { exact: true }).count())) failures.push(size.name + " Hindi compatibility role option missing: " + label);
+      }
+      const secondName = page.getByPlaceholder("पूरा नाम");
+      if (!(await secondName.count()) || !(await secondName.isVisible())) failures.push(size.name + " Hindi second-person compatibility form missing");
+      await checkOverflow("compatibility-feature");
+      await page.screenshot({ path: path.join(output, size.name + "-compatibility.png"), fullPage: true });
+      await backHome();
+    } else failures.push(size.name + " Hindi compatibility card missing");
+
+    const remediesCard = page.getByText("उपाय और मार्गदर्शन", { exact: true }).last();
+    if (await remediesCard.count()) {
+      await remediesCard.click();
+      await page.waitForTimeout(180);
+      if (!(await page.getByText("अभी गणना करें →", { exact: true }).count())) failures.push(size.name + " Hindi remedies calculate action missing");
+      await checkOverflow("remedies-feature");
+      await page.screenshot({ path: path.join(output, size.name + "-remedies.png"), fullPage: true });
+      await backHome();
+    } else failures.push(size.name + " Hindi remedies card missing");
+
     await page.close();
   }
 } finally {
