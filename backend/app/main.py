@@ -18,6 +18,8 @@ from .reports import create_kundli_pdf
 from .rishi import answer_with_rishi
 from .security import sign_chart, verify_chart
 from .report_ai import generate_report_pages
+from .panchang import calculate_panchang
+from .astrology_features import horoscope, compatibility, remedies
 
 app = FastAPI(title="Nakshatra Services", version="0.2.0")
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081").split(",") if x.strip()]
@@ -31,6 +33,10 @@ RATE_LIMITS = {
     "/api/chart/from-place": (10, 60),
     "/api/rishi": (10, 60),
     "/api/reports/kundli.pdf": (1, 900),
+    "/api/panchang": (30, 60),
+    "/api/horoscope": (20, 60),
+    "/api/compatibility": (10, 60),
+    "/api/remedies": (20, 60),
 }
 _rate_events = defaultdict(deque)
 _rate_lock = Lock()
@@ -71,6 +77,23 @@ class PlaceBirthInput(BaseModel):
     birth_date: date
     birth_time: time
     place: str = Field(min_length=2, max_length=160)
+
+class PanchangInput(BaseModel):
+    day: date
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    timezone: str = Field(min_length=3, max_length=80)
+    place: str = Field(min_length=2, max_length=160)
+
+class ChartFeatureInput(BaseModel):
+    chart: dict
+    chart_signature: str = Field(min_length=64, max_length=64)
+
+class CompatibilityInput(BaseModel):
+    chart_a: dict
+    signature_a: str = Field(min_length=64, max_length=64)
+    chart_b: dict
+    signature_b: str = Field(min_length=64, max_length=64)
 
 class ChatInput(BaseModel):
     question: str = Field(min_length=2, max_length=6000)
@@ -134,6 +157,33 @@ def chart_from_place(payload: PlaceBirthInput):
         raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Birthplace lookup or chart calculation failed. Please retry.") from exc
+
+@app.post("/api/panchang")
+def panchang(payload: PanchangInput):
+    try:
+        return calculate_panchang(payload.day, payload.latitude, payload.longitude, payload.timezone, payload.place)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Panchang calculation failed. Check server logs.") from exc
+
+@app.post("/api/horoscope")
+def chart_horoscope(payload: ChartFeatureInput):
+    if not verify_chart(payload.chart, payload.chart_signature):
+        raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
+    return horoscope(payload.chart)
+
+@app.post("/api/compatibility")
+def chart_compatibility(payload: CompatibilityInput):
+    if not verify_chart(payload.chart_a, payload.signature_a) or not verify_chart(payload.chart_b, payload.signature_b):
+        raise HTTPException(status_code=400, detail="One or both chart signatures are invalid. Recalculate both birth charts.")
+    return compatibility(payload.chart_a, payload.chart_b)
+
+@app.post("/api/remedies")
+def chart_remedies(payload: ChartFeatureInput):
+    if not verify_chart(payload.chart, payload.chart_signature):
+        raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
+    return remedies(payload.chart)
 
 @app.post("/api/rishi")
 async def rishi(payload: ChatInput):
