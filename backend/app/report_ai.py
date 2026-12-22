@@ -98,7 +98,7 @@ def _page_text(data, page_no, topic, planet, angle, variant):
           f"Reading focus {page_no-1}: {planet_name} should be read in the context of the whole chart, not in isolation. {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
         ]
         middle=[
-          f"The lens for this page is {angle[0].lower()}: {angle[1]}. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
+          f"The lens for this page is {angle[0].lower()}: this section examines the calculated placement through its sign, house and available chart context. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
           "Use this placement as a prompt for reflection: which habits support this area, and where might patience, skill-building or clearer communication help? A chart can suggest themes; it cannot determine outcomes.",
           "A balanced reading considers sign, house and Nakshatra together. No uncalculated yoga, planetary aspect, strength score or additional divisional chart is assumed here."
         ]
