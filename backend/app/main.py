@@ -45,7 +45,7 @@ class ChatInput(BaseModel):
 class ReportInput(BirthInput):
     chart: dict
     chart_signature: str = Field(min_length=64, max_length=64)
-    pages: int = Field(ge=15, le=100)
+    pages: int = Field(ge=15, le=200)
     language: Literal["en", "hi"] = "en"
 
 def _signed(chart_data):
