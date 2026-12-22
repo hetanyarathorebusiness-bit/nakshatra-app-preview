@@ -81,6 +81,46 @@ def test_mars_position_matches_independent_jpl_horizons_fixture():
     assert abs(position[1] - (-2.0525054)) < tolerance
 
 
+
+def test_venus_position_matches_astronomical_almanac_reference():
+    # Swiss Ephemeris Appendix D, printed Astronomical Almanac example:
+    # 17 Apr 2016 12:01:07.997 TT (JD 2457496.000787), Venus apparent
+    # geocentric RA 00h55m53.8912s, Dec +04d23m25.333s.
+    jd_tt = 2457496.000787
+    jd_ut = jd_tt
+    for _ in range(4):
+        jd_ut = jd_tt - swe.deltat(jd_ut)
+    position, used_flags = swe.calc_ut(
+        jd_ut, swe.VENUS,
+        swe.FLG_SWIEPH | swe.FLG_EQUATORIAL | swe.FLG_SPEED
+    )
+    assert used_flags & (swe.FLG_SWIEPH | swe.FLG_MOSEPH)
+    expected_ra_deg = 13.97454625
+    expected_dec_deg = 4.39037014
+    # 0.001 degree = 3.6 arcsec; intentionally wider than the JPL-file
+    # agreement because this CI image currently uses the Moshier fallback.
+    assert abs(position[0] - expected_ra_deg) < 0.001
+    assert abs(position[1] - expected_dec_deg) < 0.001
+
+
+def test_mars_position_matches_published_jpl_reference_at_1800_epoch():
+    # Swiss Ephemeris Appendix C, JPL Horizons apparent geocentric ecliptic
+    # position for Mars at 25 Oct 1800 00:00 TT (JD 2378793.5).
+    # This adds a second epoch but is a coarse Moshier-era regression guard;
+    # it is not a claim of modern sub-arcsecond accuracy in 1800.
+    jd_tt = 2378793.5
+    jd_ut = jd_tt
+    for _ in range(4):
+        jd_ut = jd_tt - swe.deltat(jd_ut)
+    position, used_flags = swe.calc_ut(
+        jd_ut, swe.MARS, swe.FLG_SWIEPH | swe.FLG_SPEED
+    )
+    assert used_flags & (swe.FLG_SWIEPH | swe.FLG_MOSEPH)
+    tolerance = 0.00002 if used_flags & swe.FLG_SWIEPH else 0.01
+    assert abs(position[0] - 51.5928231) < tolerance
+    assert abs(position[1] - (-0.9812193)) < tolerance
+
+
 def test_birth_timezone_rejects_nonexistent_daylight_saving_time():
     with pytest.raises(ValueError, match="does not exist"):
         _birth_local_datetime(date(2024, 3, 10), time(2, 30), "America/New_York")
