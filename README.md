@@ -28,6 +28,7 @@ This repository contains the current Expo / React Native application and its bac
 - The preview does not yet provide customer sign-in, persistent cloud profiles, saved report history, payment verification or a production billing flow.
 - Prices visible in the preview are not a live checkout; do not enter payment details.
 - Rishi is not guaranteed to be generative AI. Without a configured model key it uses deterministic rule-based responses.
+- PDF narrative text is deterministic, chart-grounded template content in this version; the 50/200-page length is not evidence of AI-generated or expert-authored interpretation.
 - The calculation engine is provisional and only partially independently validated. Panchang and compatibility conventions vary by tradition; the app discloses selected methods and known limitations.
 - Comprehensive divisional charts beyond D9, Shadbala, Ashtakavarga, full transit-aspect rules, festival/vrata observance and regional Muhurta logic are not implemented.
 - Browser viewport QA is automated; physical Android-device testing and Play Store release checks remain outstanding.
