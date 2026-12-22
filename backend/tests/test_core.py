@@ -8,7 +8,7 @@ import pytest
 
 import swisseph as swe
 
-from app.vedic import build_chart, _birth_local_datetime
+from app.vedic import build_chart, _birth_local_datetime, detail, navamsa
 from app.reports import create_kundli_pdf
 from app.report_ai import generate_report_pages, _fact
 
@@ -140,7 +140,7 @@ def test_hindi_report_narratives_and_pdf_use_hindi_text():
     assert len(generated) == 14
     all_narrative = " ".join(page["title"] + " " + page["content"] for page in generated)
     assert "कुंडली" in all_narrative or "ग्रह" in all_narrative
-    assert not re.search(r"\\b[A-Za-z]{3,}\\b", all_narrative)
+    assert not re.search(r"\b[A-Za-z]{3,}\b", all_narrative)
     pdf = create_kundli_pdf({**payload, "generated_pages": generated})
     extracted = " ".join(page.extract_text() or "" for page in PdfReader(BytesIO(pdf)).pages)
     assert "नक्षत्र" in extracted or "कुंडली" in extracted
@@ -163,3 +163,39 @@ def test_hindi_report_uses_natural_house_ordinal_and_false_retrograde():
     assert "पहले भाव" in fact
     assert "वक्री: नहीं।" in fact
     assert "नहीं/उपलब्ध नहीं" not in fact
+
+
+
+def test_nakshatra_and_pada_boundaries_are_assigned_consistently():
+    nak_size = 360 / 27
+    pada_size = nak_size / 4
+    just_before = detail(nak_size - 1e-7)
+    at_boundary = detail(nak_size)
+    assert just_before["nakshatra"] == "Ashwini"
+    assert just_before["pada"] == 4
+    assert at_boundary["nakshatra"] == "Bharani"
+    assert at_boundary["nakshatra_index"] == 2
+    assert at_boundary["pada"] == 1
+
+    pada_before = detail(pada_size - 1e-7)
+    pada_at = detail(pada_size)
+    assert pada_before["pada"] == 1
+    assert pada_at["pada"] == 2
+
+
+def test_longitude_wraparound_and_sign_boundary_are_stable():
+    assert detail(360)["longitude"] == 0
+    assert detail(360)["sign"] == "Aries"
+    assert detail(360)["nakshatra"] == "Ashwini"
+    assert detail(360 - 1e-7)["sign"] == "Pisces"
+    assert detail(30 - 1e-7)["sign"] == "Aries"
+    assert detail(30)["sign"] == "Taurus"
+
+
+def test_navamsa_boundaries_follow_sign_modality_mapping():
+    just_before = navamsa((30 / 9) - 1e-7)
+    at_boundary = navamsa(30 / 9)
+    assert just_before["sign"] == "Aries"
+    assert at_boundary["sign"] == "Taurus"
+    assert navamsa(30)["sign"] == "Capricorn"
+    assert navamsa(360)["sign"] == "Aries"
