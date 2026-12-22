@@ -27,7 +27,7 @@ def _sun_moon(jd):
     return sun, moon
 
 def _rise(jd, lat, lon, body, tz):
-    result, times = swe.rise_trans(jd, body, swe.CALC_RISE, (lon, lat, 0.0), 0.0, 15.0, swe.FLG_SWIEPH | swe.BIT_HINDU_RISING)
+    result, times = swe.rise_trans(jd, body, swe.CALC_RISE | swe.BIT_HINDU_RISING, (lon, lat, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
     if result < 0:
         raise ValueError("Sunrise or sunset could not be calculated for this location and date.")
     return datetime.fromtimestamp((times[0] - 2440587.5) * 86400, timezone.utc).astimezone(tz)
@@ -66,7 +66,7 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
     local_midnight = datetime.combine(day, datetime.min.time(), tzinfo=tz)
     sunrise = _rise(_jd(local_midnight), latitude, longitude, swe.SUN, tz)
     # Search sunset from the morning instant; rise_trans with CALC_SET gives the same local solar day.
-    result, times = swe.rise_trans(_jd(sunrise), swe.SUN, swe.CALC_SET, (longitude, latitude, 0.0), 0.0, 15.0, swe.FLG_SWIEPH | swe.BIT_HINDU_RISING)
+    result, times = swe.rise_trans(_jd(sunrise), swe.SUN, swe.CALC_SET | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION, (longitude, latitude, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
     if result < 0: raise ValueError("Sunset could not be calculated.")
     sunset = datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
     next_sunrise = _rise(_jd(local_midnight + timedelta(days=1)), latitude, longitude, swe.SUN, tz)
