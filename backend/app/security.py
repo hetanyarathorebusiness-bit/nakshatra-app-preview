@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
 
 
 def _secret():
@@ -11,27 +12,34 @@ def _secret():
     return value.encode("utf-8")
 
 
+def _canonical_number(value):
+    """Use a fixed decimal representation shared by Python and browser JSON numbers."""
+    try:
+        number = Decimal(str(value)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_EVEN)
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("Chart contains an invalid numeric value.") from exc
+    if not number.is_finite():
+        raise ValueError("Chart contains a non-finite numeric value.")
+    normalized = format(number, "f").rstrip("0").rstrip(".")
+    return normalized or "0"
+
+
 def _json_safe(value):
-    """Normalize JSON values so browser JSON.parse/stringify round-trips preserve signatures."""
+    """Normalize JSON values, including JS/Python number formatting differences."""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return value
+    if isinstance(value, (int, float, Decimal)):
+        return {"$number": _canonical_number(value)}
     if isinstance(value, dict):
         return {str(key): _json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_safe(item) for item in value]
-    if isinstance(value, float):
-        rounded = round(value, 8)
-        return int(rounded) if rounded.is_integer() else rounded
-    return value
+    raise ValueError(f"Unsupported chart value type: {type(value).__name__}")
 
 
 def _canonical_chart(chart):
     normalized = _json_safe(chart)
-    return json.dumps(
-        normalized,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-        allow_nan=False,
-    ).encode("utf-8")
+    return json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
 def sign_chart(chart):
