@@ -23,6 +23,8 @@ def _font_name():
             pass
     return "Helvetica"
 
+PLANETS_HI = {"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}
+
 def _hi_digits(value):
     return str(value).translate(str.maketrans("0123456789","०१२३४५६७८९"))
 
