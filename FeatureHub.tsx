@@ -30,8 +30,8 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const isPanchang = featureName.toLowerCase().includes('panchang');
-  const isMatch = featureName.toLowerCase().includes('matching');
+  const isPanchang = featureName.toLowerCase().includes('panchang') || featureName.includes('पंचांग');
+  const isMatch = featureName.toLowerCase().includes('matching') || featureName.includes('मिलान');
   const call = async (path: string, body: any) => {
     const response = await fetch(apiBaseUrl.replace(/\/$/, '') + path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data = await response.json();
@@ -58,7 +58,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         const other = await call('/api/chart/from-place',birthPayload(second));
         data = await call('/api/compatibility',{chart_a:chartData.chart,signature_a:chartData.signature,chart_b:other.chart,signature_b:other.signature,person_a_role:personARole});
       } else {
-        const path = featureName.toLowerCase().includes('horoscope') ? '/api/horoscope' : '/api/remedies';
+        const path = (featureName.toLowerCase().includes('horoscope') || featureName.includes('राशिफल')) ? '/api/horoscope' : '/api/remedies';
         data = await call(path,{chart:chartData.chart,chart_signature:chartData.signature});
       }
       setResult(data);
