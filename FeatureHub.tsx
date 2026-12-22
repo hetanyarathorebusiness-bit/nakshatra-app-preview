@@ -120,13 +120,13 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   return <View style={{backgroundColor:'#FFFCF7',borderRadius:20,padding:20,borderWidth:1,borderColor:'#EBD8C5'}}>
     <Text style={{fontSize:10,letterSpacing:2,fontWeight:'800',color:'#A64B25'}}>NAKSHATRA • VEDIC TOOLS</Text>
     <Text style={{fontSize:24,fontWeight:'800',color:'#57182B',marginTop:10}}>{featureName}</Text>
-    <Text style={{fontSize:12,color:'#806D68',lineHeight:18,marginVertical:10}}>Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.</Text>
+    <Text style={{fontSize:12,color:'#806D68',lineHeight:18,marginVertical:10}}>{lang==='hi'?'गणनाएँ और पारंपरिक व्याख्याएँ अलग-अलग दिखाई जाती हैं। परिणाम निश्चित भविष्यवाणी नहीं हैं।':'Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.'}</Text>
     {isPanchang ? <>
-      <Text style={{fontWeight:'700',color:'#57182B'}}>City / place</Text>
+      <Text style={{fontWeight:'700',color:'#57182B'}}>{lang==='hi'?'शहर / स्थान':'City / place'}</Text>
       <TextInput value={lang==='hi' && place==='Ajmer, Rajasthan, India'?'अजमेर, राजस्थान, भारत':place} onChangeText={setPlace} placeholder={lang==='hi'?'शहर, राज्य, देश':'City, State, Country'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
-      <Text style={{fontWeight:'700',color:'#57182B',marginTop:8}}>Date (YYYY-MM-DD)</Text>
+      <Text style={{fontWeight:'700',color:'#57182B',marginTop:8}}>{lang==='hi'?'तिथि (वर्ष-महीना-दिन)':'Date (YYYY-MM-DD)'}</Text>
       <TextInput value={panchangDate} onChangeText={setPanchangDate} placeholder={lang==='hi'?'वर्ष-महीना-दिन':'2026-12-22'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
-      <Text style={{fontSize:10,color:'#806D68'}}>Uses the selected city's timezone and Hindu sunrise convention.</Text>
+      <Text style={{fontSize:10,color:'#806D68'}}>{lang==='hi'?'चुने गए शहर के स्थानीय समय और हिंदू सूर्योदय पद्धति का उपयोग होता है।':"Uses the selected city's timezone and Hindu sunrise convention."}</Text>
     </> : isMatch ? <>
       <Text style={{fontSize:12,color:'#806D68'}}>Person 1: {submitted?.name || 'Your saved chart'}. Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:10}}>
@@ -143,10 +143,10 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     </TouchableOpacity>
     {result ? <View style={{marginTop:18}}>
       {result.limbs ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Panchang • {dateAt(result.date)}</Text>
-        {line('PLACE',result.place)}{line('WEEKDAY',lang==='hi'?result.weekday_hi:result.weekday)}{line('SUNRISE',timeAt(result.sunrise))}{line('SUNSET',timeAt(result.sunset))}{line('MOONRISE',result.moonrise?timeAt(result.moonrise):'Not occurring in this local date')}{line('MOONSET',result.moonset?timeAt(result.moonset):'Not occurring in this local date')}
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>{lang==='hi'?'पंचांग • ':'Panchang • '}{dateAt(result.date)}</Text>
+        {line(lang==='hi'?'स्थान':'PLACE',result.place)}{line(lang==='hi'?'वार':'WEEKDAY',lang==='hi'?result.weekday_hi:result.weekday)}{line(lang==='hi'?'सूर्योदय':'SUNRISE',timeAt(result.sunrise))}{line(lang==='hi'?'सूर्यास्त':'SUNSET',timeAt(result.sunset))}{line(lang==='hi'?'चंद्रोदय':'MOONRISE',result.moonrise?timeAt(result.moonrise):(lang==='hi'?'इस स्थानीय तिथि में नहीं':'Not occurring in this local date'))}{line(lang==='hi'?'चंद्रास्त':'MOONSET',result.moonset?timeAt(result.moonset):(lang==='hi'?'इस स्थानीय तिथि में नहीं':'Not occurring in this local date'))}
         {Object.entries(lang==='hi'?(result.limbs_hi||result.limbs):result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=><View key={k}>{line(k.toUpperCase(),v)}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
-        {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?timeAt(String(v)):'After this Panchang day'))}
+        {Object.entries(result.ends_at||{}).map(([k,v])=>line(lang==='hi'?translateHi(k.toUpperCase()+' ENDS'):k.toUpperCase()+' ENDS',v?timeAt(String(v)):(lang==='hi'?'इस पंचांग दिवस के बाद':'After this Panchang day')))}
         {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=><View key={k}>{line(k.replaceAll('_',' ').toUpperCase(),timeAt(v.start)+' – '+timeAt(v.end))}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.sunrise_convention_hi:result.sunrise_convention}</Text>
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.calculation_note_hi:result.calculation_note}</Text>
