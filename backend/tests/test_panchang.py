@@ -55,3 +55,10 @@ def test_abhijit_is_suppressed_on_wednesday():
     # 23 Dec 2026 is Wednesday.
     result = calculate_panchang(date(2026, 12, 23), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
     assert result["daily_timings"]["abhijit_muhurta"] is None
+
+def test_panchang_includes_explanations_for_all_five_limbs_and_daily_windows():
+    result = calculate_panchang(date(2026, 12, 22), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
+    explanations = result["explanations"]
+    for key in ("tithi", "nakshatra", "yoga", "karana", "rahu_kaal", "yamaganda", "gulika_kaal", "abhijit_muhurta", "brahma_muhurta"):
+        assert explanations[key]["en"]
+        assert explanations[key]["hi"]
