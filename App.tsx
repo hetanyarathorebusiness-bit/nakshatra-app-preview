@@ -312,8 +312,8 @@ export default function App() {
           </> : <>
             {field('name', t.name, t.nameHint, 'e.g. Aanya Sharma')}
             {field('date', t.date, t.dateHint, '24/04/2007', 'numbers-and-punctuation')}
-            {field('time', t.time, t.timeHint, '10:21 PM', 'numbers-and-punctuation')}
-            {field('place', t.place, t.placeHint, 'Jaipur, Rajasthan, India')}
+            {field('time', t.time, t.timeHint, lang==='hi'?'22:21':'10:21 PM', 'numbers-and-punctuation')}
+            {field('place', t.place, t.placeHint, lang==='hi'?'जयपुर, राजस्थान, भारत':'Jaipur, Rajasthan, India')}
             {error !== '' && <Text style={s.error}>{error}</Text>}
             <TouchableOpacity style={s.primary} onPress={submit}><Text style={s.primaryText}>{t.continue} →</Text></TouchableOpacity>
           </>}
