@@ -82,6 +82,48 @@ jobs:
           if (!reading.answer || !reading.grounded_in_chart) throw new Error('Rishi did not return a chart-grounded answer.');
           console.log('Rishi smoke test passed. Mode:', reading.model, 'Answer length:', reading.answer.length);
           NODE
+      - name: Smoke-test Panchang, horoscope, compatibility and remedies
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.EXPO_PUBLIC_API_URL.replace(/\\/$/, '');
+          const chartResponse = await fetch(`${base}/api/chart`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'Nakshatra Feature Test', birth_date: '1995-05-17',
+              birth_time: '12:00:00', place: 'Jaipur, Rajasthan, India',
+              latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata'
+            })
+          });
+          const signed = await chartResponse.json();
+          if (!chartResponse.ok) throw new Error('Feature test chart failed: ' + JSON.stringify(signed));
+          const post = async (path, body) => {
+            const response = await fetch(base + path, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(path + ' failed: ' + JSON.stringify(data));
+            return data;
+          };
+          const panchang = await post('/api/panchang', {
+            day: '2026-12-22', latitude: 26.9124, longitude: 75.7873,
+            timezone: 'Asia/Kolkata', place: 'Jaipur, Rajasthan, India'
+          });
+          if (!panchang.limbs?.tithi || !panchang.daily_timings?.rahu_kaal) throw new Error('Panchang response incomplete.');
+          const chart = { chart: signed.chart, chart_signature: signed.signature };
+          const reading = await post('/api/horoscope', chart);
+          if (!reading.current_transits?.Jupiter || !reading.running_dasha) throw new Error('Horoscope response incomplete.');
+          const match = await post('/api/compatibility', {
+            chart_a: signed.chart, signature_a: signed.signature,
+            chart_b: signed.chart, signature_b: signed.signature, person_a_role: 'groom'
+          });
+          if (match.maximum !== 36 || match.factors?.length !== 8) throw new Error('Ashtakoota response is not a complete 36-point scorecard.');
+          const remedy = await post('/api/remedies', chart);
+          if (!Array.isArray(remedy.items) || !remedy.safety) throw new Error('Remedies response incomplete.');
+          console.log('All four astrology feature APIs passed smoke tests.');
+          NODE
       - name: Export web app
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
