@@ -105,6 +105,28 @@ def test_venus_position_matches_astronomical_almanac_reference():
     assert abs(position[1] - expected_dec_deg) < 0.001
 
 
+def test_jupiter_position_matches_independent_jpl_horizons_fixture():
+    # Swiss Ephemeris Appendix C, JPL Horizons observer-table output:
+    # geocentric apparent Jupiter position at 2016-10-25 00:00 TT.
+    # Horizons reports 189.7497503 / +1.1132116 degrees. The published
+    # comparison is for Jupiter's center of body; Swiss Ephemeris' ordinary
+    # Jupiter calculation is the system barycenter, differing by only about
+    # 0.02 arcsec for this example. CI uses the Moshier fallback, whose
+    # observed difference is about 0.118 arcsec in longitude and 0.030 arcsec
+    # in latitude. Keep explicit mode-aware tolerances below 0.2 arcsec.
+    jd_tt = 2457686.5
+    jd_ut = jd_tt
+    for _ in range(4):
+        jd_ut = jd_tt - swe.deltat(jd_ut)
+    position, used_flags = swe.calc_ut(
+        jd_ut, swe.JUPITER, swe.FLG_SWIEPH | swe.FLG_SPEED
+    )
+    assert used_flags & (swe.FLG_SWIEPH | swe.FLG_MOSEPH)
+    tolerance = 0.00002 if used_flags & swe.FLG_SWIEPH else 0.00005
+    assert abs(position[0] - 189.7497503) < tolerance
+    assert abs(position[1] - 1.1132116) < tolerance
+
+
 def test_mars_position_matches_published_jpl_reference_at_1800_epoch():
     # Swiss Ephemeris Appendix C, JPL Horizons apparent geocentric ecliptic
     # position for Mars at 25 Oct 1800 00:00 TT (JD 2378793.5).
