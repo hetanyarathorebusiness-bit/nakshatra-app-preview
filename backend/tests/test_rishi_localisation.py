@@ -36,8 +36,8 @@ def test_rishi_hindi_localises_chart_terms():
     chart = {
         "lagna_details": {"sign": "Aries"},
         "planets": {
-            "Moon": {"sign": "Taurus", "nakshatra": "Rohini", "whole_sign_house": 2},
-            "Sun": {"sign": "Leo", "whole_sign_house": 5},
+            "Moon": {"sign": "Taurus", "nakshatra": "Rohini", "whole_sign_house": 5},
+            "Sun": {"sign": "Leo", "whole_sign_house": 2},
         },
         "vimshottari_dasha": {"mahadasha_at_birth": "Moon", "mahadashas": []},
     }
