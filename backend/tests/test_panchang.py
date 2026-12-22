@@ -78,3 +78,25 @@ def test_panchang_includes_explanations_for_all_five_limbs_and_daily_windows():
     for key in ("tithi", "nakshatra", "yoga", "karana", "rahu_kaal", "yamaganda", "gulika_kaal", "abhijit_muhurta", "brahma_muhurta"):
         assert explanations[key]["en"]
         assert explanations[key]["hi"]
+
+
+def test_panchang_spot_check_against_published_jaipur_reference():
+    # Independent spot-check: YogaPanchang's Jaipur Panchang for 22 Dec 2026.
+    # Its published sunrise uses a conventional refraction-aware definition;
+    # this engine uses Swiss Ephemeris Hindu center-of-disc rising, so compare
+    # the lunar limbs and boundary times rather than requiring identical sunrise.
+    result = calculate_panchang(
+        date(2026, 12, 22), 26.92, 75.82, "Asia/Kolkata", "Jaipur, Rajasthan, India"
+    )
+    assert result["limbs"]["tithi"] == "Shukla Trayodashi"
+    assert result["limbs"]["nakshatra"] == "Krittika"
+    assert result["limbs"]["yoga"] == "Sadhya"
+    tz = ZoneInfo("Asia/Kolkata")
+    expected = {
+        "tithi": datetime(2026, 12, 22, 14, 24, tzinfo=tz),
+        "nakshatra": datetime(2026, 12, 22, 10, 45, tzinfo=tz),
+        "yoga": datetime(2026, 12, 22, 21, 32, tzinfo=tz),
+    }
+    for limb, reference_time in expected.items():
+        actual = datetime.fromisoformat(result["ends_at"][limb])
+        assert abs((actual - reference_time).total_seconds()) <= 15 * 60
