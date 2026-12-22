@@ -1,4 +1,5 @@
 from datetime import date, time, datetime
+from zoneinfo import ZoneInfo
 import asyncio
 import re
 import math
@@ -435,3 +436,35 @@ def test_vimshottari_nakshatra_boundaries_and_antardasha_partition():
     assert [item["lord"] for item in first["antardashas"]] == expected_antardasha_lords
     assert first["end"] == at_bharani_start["mahadashas"][1]["full_start"]
     assert at_bharani_start["year_length_days"] == pytest.approx(365.2425)
+
+
+def test_true_lahiri_ayanamsa_matches_indian_astronomical_ephemeris_reference():
+    # Swiss Ephemeris documentation, IAE 1985 standard Lahiri value:
+    # 23°15'00.658" at 21 March 1956, 00:00 TDT.
+    jd_tt = swe.julday(1956, 3, 21, 0.0)
+    jd_ut = jd_tt
+    for _ in range(4):
+        jd_ut = jd_tt - swe.deltat(jd_ut)
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    _, actual = swe.get_ayanamsa_ex_ut(jd_ut, swe.FLG_SWIEPH)
+    expected = 23 + 15 / 60 + 0.658 / 3600
+    assert abs(actual - expected) < 0.0001  # 0.36 arcsec
+
+
+def test_ascendant_uses_same_true_lahiri_ayanamsa_as_sidereal_planets():
+    local = _birth_local_datetime(
+        SAMPLE["birth_date"], SAMPLE["birth_time"], SAMPLE["timezone"]
+    )
+    utc = local.astimezone(ZoneInfo("UTC"))
+    jd = swe.julday(
+        utc.year, utc.month, utc.day,
+        utc.hour + utc.minute / 60 + utc.second / 3600
+    )
+    _, ascmc = swe.houses_ex(jd, SAMPLE["latitude"], SAMPLE["longitude"], b"P")
+    _, true_ayanamsa = swe.get_ayanamsa_ex_ut(jd, swe.FLG_SWIEPH)
+    mean_ayanamsa = swe.get_ayanamsa_ut(jd)
+    chart = build_chart(SAMPLE)
+    expected_lagna = (ascmc[0] - true_ayanamsa) % 360
+    difference = abs((chart["lagna"] - expected_lagna + 180) % 360 - 180)
+    assert difference < 1e-9
+    assert abs(true_ayanamsa - mean_ayanamsa) > 0.0001
