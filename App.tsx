@@ -3,7 +3,7 @@ import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, Touch
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
-type Tab = 'home' | 'charts' | 'reports' | 'profile';
+type Tab = 'home' | 'charts' | 'rishi' | 'reports' | 'profile';
 type BirthDetails = { name: string; date: string; time: string; place: string };
 type ReportPlan = 'short' | 'detailed';
 type PayMethod = 'UPI' | 'Card' | 'Netbanking';
@@ -76,6 +76,8 @@ export default function App() {
   const [selectedPlan, setSelectedPlan] = useState<ReportPlan | null>(null);
   const [payMethod, setPayMethod] = useState<PayMethod>('UPI');
   const [checkoutMessage, setCheckoutMessage] = useState('');
+  const [rishiInput, setRishiInput] = useState('');
+  const [rishiMessages, setRishiMessages] = useState<string[]>(['Namaste. I’m Rishi, your Vedic astrology guide. Start by sharing your birth date, exact birth time and birthplace in the Kundli section, then tell me what you would like to explore. I will clearly distinguish verified chart data from interpretation.']);
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const update = (key: keyof BirthDetails, value: string) => {
@@ -153,6 +155,16 @@ export default function App() {
             {error !== '' && <Text style={s.error}>{error}</Text>}
             <TouchableOpacity style={s.primary} onPress={submit}><Text style={s.primaryText}>{t.continue} →</Text></TouchableOpacity>
           </>}
+        </View> : tab === 'rishi' ? <View style={s.panel}>
+          <Text style={s.panelEyebrow}>YOUR PERSONAL VEDIC GUIDE</Text>
+          <Text style={s.panelTitle}>Meet Rishi</Text>
+          <Text style={s.panelSub}>Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.</Text>
+          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>Preview mode: Rishi’s conversation interface is ready to explore. Live AI responses and verified chart calculations still need a secure backend and astrology engine.</Text></View>
+          {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
+          <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
+          <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder="e.g. What does my 10th house say about career?" placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
+          <TouchableOpacity style={s.primary} onPress={() => { if (rishiInput.trim()) { setRishiMessages(current => [...current, rishiInput.trim(), 'I’ve got your question. To give a genuinely personalised reading, I need your verified birth chart first. Add your birth details in Kundli; live chart analysis will be connected in the next build.']); setRishiInput(''); } }}><Text style={s.primaryText}>Send to Rishi →</Text></TouchableOpacity>
+          <TouchableOpacity style={s.secondary} onPress={() => setTab('charts')}><Text style={s.secondaryText}>Add birth details for your Kundli</Text></TouchableOpacity>
         </View> : tab === 'reports' ? <View>
           <View style={s.panel}>
             <Text style={s.panelEyebrow}>NAKSHATRA • PREMIUM</Text>
@@ -191,7 +203,7 @@ export default function App() {
         {notice !== '' && <TouchableOpacity style={s.notice} onPress={() => setNotice('')}><Text style={s.noticeText}>{notice} ×</Text></TouchableOpacity>}
       </ScrollView>
       <View style={s.nav}>
-        {([['home', '⌂', t.home], ['charts', '✧', t.charts], ['reports', '▤', t.reportsTab], ['profile', '◯', t.profile]] as [Tab, string, string][]).map(([id, icon, label]) =>
+        {([['home', '⌂', t.home], ['charts', '✧', t.charts], ['rishi', '✦', 'Rishi'], ['reports', '▤', t.reportsTab], ['profile', '◯', t.profile]] as [Tab, string, string][]).map(([id, icon, label]) =>
           <TouchableOpacity key={id} style={s.navItem} onPress={() => { setTab(id); setNotice(''); }}>
             <Text style={[s.navIcon, tab === id && s.active]}>{icon}</Text><Text style={[s.navLabel, tab === id && s.active]}>{label}</Text>
           </TouchableOpacity>
@@ -234,6 +246,13 @@ const s = StyleSheet.create({
   note: { backgroundColor: '#F7E6D2', padding: 16, borderRadius: 14, marginTop: 10 },
   noteTitle: { fontWeight: '800', fontSize: 13, color: C.ink },
   noteText: { fontSize: 11, color: '#80645B', lineHeight: 17, marginTop: 6 },
+  rishiNotice: { backgroundColor: '#F7E6D2', borderRadius: 12, padding: 12, marginTop: 8, marginBottom: 14 },
+  rishiNoticeText: { color: '#80645B', fontSize: 11, lineHeight: 17 },
+  rishiBubble: { borderRadius: 14, padding: 13, marginTop: 9, maxWidth: '92%' },
+  rishiReply: { backgroundColor: '#FFF5E8', alignSelf: 'flex-start' },
+  rishiUser: { backgroundColor: '#F4DFC6', alignSelf: 'flex-end' },
+  rishiMessage: { color: C.ink, fontSize: 12, lineHeight: 18 },
+  rishiInput: { minHeight: 74, textAlignVertical: 'top', borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 10, marginTop: 8 },
   nav: { height: 68, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
   navItem: { alignItems: 'center', flex: 1 },
   navIcon: { fontSize: 19, color: C.muted },
