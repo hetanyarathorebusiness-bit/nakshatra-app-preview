@@ -178,9 +178,9 @@ def _page_text(data, page_no, topic, planet, angle, variant):
         ]
     else:
         openings=[
-          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: {planet_name}। गणना किया गया लग्न is {sign} and your Moon sign is {moon_sign}. {anchor}",
-          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: यह सामान्य राशि-फल के बजाय आपकी गणना की गई कुंडली पर आधारित है। {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
-          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: {planet_name} को पूरी कुंडली के संदर्भ में पढ़ना चाहिए, अलग-थलग नहीं। {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
+          f"Additional planetary lens {page_no-1}: {planet_name}. Your calculated ascendant is {sign} and your Moon sign is {moon_sign}. {anchor}",
+          f"Additional planetary lens {page_no-1}: this is based on your calculated chart rather than a generic sun-sign forecast. {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
+          f"Additional planetary lens {page_no-1}: {planet_name} should be read in the context of the whole chart, not in isolation. {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
         ]
         middle=[
           f"The lens for this page is {angle[0].lower()}: this section examines the calculated placement through its sign, house and available chart context. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
