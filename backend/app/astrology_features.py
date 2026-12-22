@@ -273,7 +273,8 @@ def remedies(chart):
     for name in ("Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"):
         p=planets.get(name,{})
         if p.get("whole_sign_house") in (6,8,12): candidates.append((name,p.get("whole_sign_house")))
-    if not candidates: candidates=[("Saturn",None),("Moon",None)]
+    fallback_used = not candidates
+    if fallback_used: candidates=[("Saturn",None),("Moon",None)]
     out=[]
     for name,house in candidates[:4]:
         deity,practice=REMEDY_BY_PLANET[name]
@@ -293,5 +294,5 @@ def remedies(chart):
     return {"items":out,
       "safety":"These are optional cultural and reflective practices, not proven treatments or guaranteed remedies. No costly gemstones, rituals, fasting, medication changes or financial decisions are prescribed.",
       "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इन्हें प्रमाणित उपचार न मानें। इनके परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास या दवा में बदलाव सुझाए नहीं जाते।",
-      "basis":"Suggestions are linked only to available placements in houses 6, 8 and 12. This is not a full Shadbala, dosha or remedy-strength assessment.",
-      "basis_hi":"ये संकेत केवल उपलब्ध कुंडली में छठे, आठवें और बारहवें भाव की ग्रह-स्थितियों से जुड़े हैं; यह पूर्ण षड्बल, दोष या उपाय-क्षमता का आकलन नहीं है।"}
+      "basis":("No planets were found in houses 6, 8 or 12, so the listed items are general low-risk reflective practices rather than chart-specific remedies." if fallback_used else "Suggestions are linked only to available placements in houses 6, 8 and 12. This is not a full Shadbala, dosha or remedy-strength assessment."),
+      "basis_hi":("कुंडली में छठे, आठवें या बारहवें भाव में कोई ग्रह नहीं मिला; इसलिए ये सामान्य, कम जोखिम वाले आत्मचिंतन अभ्यास हैं, कुंडली-विशिष्ट उपाय नहीं।" if fallback_used else "ये संकेत केवल उपलब्ध कुंडली में छठे, आठवें और बारहवें भाव की ग्रह-स्थितियों से जुड़े हैं; यह पूर्ण षड्बल, दोष या उपाय-क्षमता का आकलन नहीं है।")}
