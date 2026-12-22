@@ -59,8 +59,8 @@ def test_horoscope_returns_current_transits_and_dasha_fields():
 def test_remedies_are_non_prescriptive():
     result = remedies(chart("Taurus", 4))
     assert result["items"]
-    assert "वैज्ञानिक प्रमाण" in result["safety"]
-    assert "गारंटी नहीं" in result["safety"]
+    assert "not proven treatments" in result["safety"]
+    assert "प्रमाणित उपचार" in result["safety_hi"]
 
 def test_all_eight_koota_factors_include_plain_language_explanations():
     result = compatibility(chart("Taurus", 4), chart("Taurus", 4, pada=2))
