@@ -72,20 +72,22 @@ def _house_summary(chart, house_numbers, hindi=False):
     for number in house_numbers:
         item = houses.get(number, {})
         sign = item.get("sign")
+        if not sign:
+            lagna_sign = (chart.get("lagna_details") or {}).get("sign")
+            if lagna_sign in SIGN_EN:
+                sign = SIGN_EN[(SIGN_EN.index(lagna_sign) + number - 1) % 12]
         if hindi:
-            sign = _hi_sign(sign) if sign else "उपलब्ध नहीं"
-        else:
-            sign = sign or "not calculated"
+            sign = _hi_sign(sign) if sign in SIGN_EN else "उपलब्ध नहीं"
             label = HOUSE_ORDINALS_HI.get(number, "अज्ञात")
             occupants = [PLANETS_HI.get(name, name) for name, placement in planets.items() if placement.get("whole_sign_house") == number]
             names = "، ".join(occupants) if occupants else "कोई गणना किया गया ग्रह दर्ज नहीं है"
             parts.append(f"{label} भाव: राशि {sign}; स्थित ग्रह: {names}।")
         else:
+            sign = sign or "not calculated"
             occupants = [name for name, placement in planets.items() if placement.get("whole_sign_house") == number]
             names = ", ".join(occupants) if occupants else "no calculated planet recorded"
             parts.append(f"House {number}: {sign}; calculated occupants: {names}.")
     return " ".join(parts)
-
 
 def _topic_context(chart, topic_key, hindi=False):
     planets = chart.get("planets") or {}
