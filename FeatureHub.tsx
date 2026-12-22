@@ -90,7 +90,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         {line('LAGNA',result.lagna)}{line('MOON SIGN',result.moon_sign)}{line('JANMA NAKSHATRA',result.moon_nakshatra)}
         {result.themes.map((p:any)=>line(p.planet,p.sign+' • House '+p.house+' • '+p.nakshatra))}
         <Text style={{fontWeight:'800',color:'#57182B',marginTop:12}}>Current sidereal transits</Text>
-        {Object.entries(result.current_transits||{}).map(([name,v]:[string,any])=>line(name,v.sign+(v.retrograde?' • Retrograde':'')))}
+        {Object.entries(result.current_transits||{}).map(([name,v]:[string,any])=>line(name,v.sign+' • '+v.house_from_lagna+'H from Lagna'+(v.retrograde?' • Retrograde':'')))}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{result.interpretation}</Text>
       </> : null}
       {result.items ? <>
