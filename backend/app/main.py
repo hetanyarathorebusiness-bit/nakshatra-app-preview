@@ -34,6 +34,7 @@ RATE_LIMITS = {
     "/api/rishi": (10, 60),
     "/api/reports/kundli.pdf": (1, 900),
     "/api/panchang": (30, 60),
+    "/api/panchang/from-place": (10, 60),
     "/api/horoscope": (20, 60),
     "/api/compatibility": (10, 60),
     "/api/remedies": (20, 60),
@@ -194,19 +195,28 @@ def panchang_from_place(payload: PanchangPlaceInput):
 def chart_horoscope(payload: ChartFeatureInput):
     if not verify_chart(payload.chart, payload.chart_signature):
         raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
-    return horoscope(payload.chart)
+    try:
+        return horoscope(payload.chart)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail="Chart is missing required planetary data.") from exc
 
 @app.post("/api/compatibility")
 def chart_compatibility(payload: CompatibilityInput):
     if not verify_chart(payload.chart_a, payload.signature_a) or not verify_chart(payload.chart_b, payload.signature_b):
         raise HTTPException(status_code=400, detail="One or both chart signatures are invalid. Recalculate both birth charts.")
-    return compatibility(payload.chart_a, payload.chart_b, payload.person_a_role)
+    try:
+        return compatibility(payload.chart_a, payload.chart_b, payload.person_a_role)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 @app.post("/api/remedies")
 def chart_remedies(payload: ChartFeatureInput):
     if not verify_chart(payload.chart, payload.chart_signature):
         raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
-    return remedies(payload.chart)
+    try:
+        return remedies(payload.chart)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail="Chart is missing required planetary data.") from exc
 
 @app.post("/api/rishi")
 async def rishi(payload: ChatInput):
