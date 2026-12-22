@@ -64,7 +64,7 @@ def create_kundli_pdf(data):
     place=escape(str(data.get("place",birth_data.get("place",""))))
     story=[Spacer(1,25*mm),Paragraph("नक्षत्र" if hindi else "NAKSHATRA",title),Paragraph(cover_sub,heading),Spacer(1,8*mm),
       Paragraph(f"{prepared}: {name}",body),
-      Paragraph(f"{birth}: {(_hi_digits(data['birth_date'][8:10]+'/'+data['birth_date'][5:7]+'/'+data['birth_date'][:4]) if hindi and len(data['birth_date'])>=10 else data['birth_date'])} • {(data['birth_time'].replace('AM','पूर्वाह्न').replace('PM','अपराह्न') if hindi else data['birth_time'])} • {place}",body),
+      Paragraph(f"{birth}: {(_hi_digits(str(data['birth_date'])[8:10]+'/'+str(data['birth_date'])[5:7]+'/'+str(data['birth_date'])[:4]) if hindi and len(str(data['birth_date']))>=10 else str(data['birth_date']))} • {(str(data['birth_time']).replace('AM','पूर्वाह्न').replace('PM','अपराह्न') if hindi else data['birth_time'])} • {place}",body),
       Paragraph(f"{requested}: {_hi_digits(pages) if hindi else pages}",body),Paragraph(method,body),Spacer(1,15*mm),Paragraph(disclaimer,body),PageBreak()]
     planets=chart.get("planets",{}); generated=data.get("generated_pages",[])
     for page_no in range(2,pages+1):
