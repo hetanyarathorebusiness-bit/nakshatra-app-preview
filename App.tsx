@@ -5,7 +5,8 @@ const C = { ink: '#101426', navy: '#171E38', gold: '#D7B56D', cream: '#F7F4EC', 
 type Lang = 'en' | 'hi';
 type Tab = 'home' | 'charts' | 'reports' | 'profile';
 type BirthDetails = { name: string; date: string; time: string; place: string };
-type ReportPlan = 'short' | 'detailed';\ntype PayMethod = 'UPI' | 'Card' | 'Netbanking';
+type ReportPlan = 'short' | 'detailed';
+type PayMethod = 'UPI' | 'Card' | 'Netbanking';
 
 const copy = {
   en: {
@@ -71,7 +72,9 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [details, setDetails] = useState<BirthDetails>({ name: '', date: '', time: '', place: '' });
   const [submitted, setSubmitted] = useState<BirthDetails | null>(null);
-  const [error, setError] = useState('');\n  const [selectedPlan, setSelectedPlan] = useState<ReportPlan | null>(null);\n  const [payMethod, setPayMethod] = useState<PayMethod>('UPI');\n  const [checkoutMessage, setCheckoutMessage] = useState('');
+  const [error, setError] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState<ReportPlan | null>(null);
+  const [payMethod, setPayMethod] = useState<PayMethod>('UPI');\n  const [checkoutMessage, setCheckoutMessage] = useState('');
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const update = (key: keyof BirthDetails, value: string) => {
