@@ -65,6 +65,87 @@ def _fact(chart, planet, hindi=False):
         return f"{name} {sign or 'उपलब्ध नहीं'} राशि में, {house_label} भाव में है। नक्षत्र: {nak}; नवांश: {nav}; वक्री: {retrograde}।"
     return f"{name} is in {sign or 'an unreported sign'}, house {p.get('whole_sign_house','not supplied')}; Nakshatra {nak}; Navamsa {nav}; retrograde flag {p.get('retrograde','not supplied')}."
 
+def _house_summary(chart, house_numbers, hindi=False):
+    houses = {int(item.get("house")): item for item in chart.get("houses", []) if str(item.get("house", "")).isdigit()}
+    planets = chart.get("planets") or {}
+    parts = []
+    for number in house_numbers:
+        item = houses.get(number, {})
+        sign = item.get("sign", "not calculated")
+        if hindi:
+            sign = _hi_sign(sign)
+            label = HOUSE_ORDINALS_HI.get(number, "अज्ञात")
+            occupants = [PLANETS_HI.get(name, name) for name, placement in planets.items() if placement.get("whole_sign_house") == number]
+            names = "، ".join(occupants) if occupants else "कोई गणना किया गया ग्रह दर्ज नहीं है"
+            parts.append(f"{label} भाव: राशि {sign}; स्थित ग्रह: {names}।")
+        else:
+            occupants = [name for name, placement in planets.items() if placement.get("whole_sign_house") == number]
+            names = ", ".join(occupants) if occupants else "no calculated planet recorded"
+            parts.append(f"House {number}: {sign}; calculated occupants: {names}.")
+    return " ".join(parts)
+
+
+def _topic_context(chart, topic_key, hindi=False):
+    planets = chart.get("planets") or {}
+    dasha = chart.get("vimshottari_dasha") or {}
+    system = chart.get("system") or {}
+    if topic_key == "Chart foundations":
+        if hindi:
+            modes = {"Swiss Ephemeris files": "स्विस इफेमेरिस फ़ाइलें", "Moshier analytical fallback": "मोशियर विश्लेषणात्मक विकल्प", "Unidentified ephemeris mode": "अज्ञात गणना मोड"}
+            mode_text = "، ".join(modes.get(mode, "अज्ञात गणना मोड") for mode in system.get("ephemeris_modes", [])) or "गणना मोड उपलब्ध नहीं"
+            return f"गणना का आधार: निरयन राशि चक्र, लाहिड़ी अयनांश और पूर्ण राशि भाव। ग्रह-गणना में दर्ज मोड: {mode_text}। राहु के लिए औसत चंद्र नोड और केतु के लिए राहु से ठीक 180° विपरीत स्थिति उपयोग की गई है।"
+        mode_text = ", ".join(system.get("ephemeris_modes", [])) or "not reported"
+        return f"Calculation basis: {system.get('zodiac', 'not reported')} zodiac, {system.get('ayanamsa', 'not reported')} ayanamsa and {system.get('house_system', 'not reported')}. Reported ephemeris modes: {mode_text}. Rahu uses the mean lunar node; Ketu is derived 180° opposite."
+    if topic_key == "Ascendant":
+        asc = chart.get("lagna_details") or {}
+        nav = chart.get("lagna_navamsa") or {}
+        if hindi:
+            return f"लग्न का गणना किया गया स्थान: राशि {_hi_sign(asc.get('sign'))}, अंश {_hi_digits(asc.get('degrees_in_sign', '—'))}°, नक्षत्र {_hi_nak(asc.get('nakshatra'), asc.get('nakshatra_index'))}, पाद {_hi_digits(asc.get('pada', '—'))}; लग्न नवांश {_hi_sign(nav.get('sign'))}। {_house_summary(chart, [1], True)}"
+        return f"Calculated ascendant: {asc.get('sign', 'not reported')} at {asc.get('degrees_in_sign', '—')}°, Nakshatra {asc.get('nakshatra', 'not reported')}, pada {asc.get('pada', '—')}; ascendant Navamsa {nav.get('sign', 'not reported')}. {_house_summary(chart, [1])}"
+    if topic_key == "Moon and Nakshatra":
+        moon = planets.get("Moon") or {}
+        if hindi:
+            return f"चंद्रमा की स्थिति: राशि {_hi_sign(moon.get('sign'))}, नक्षत्र {_hi_nak(moon.get('nakshatra'), moon.get('nakshatra_index'))}, पाद {_hi_digits(moon.get('pada', '—'))}, नवांश {_hi_sign((moon.get('navamsa') or {}).get('sign'))}। जन्म के समय महादशा: {PLANETS_HI.get(dasha.get('mahadasha_at_birth'), 'उपलब्ध नहीं')}।"
+        return f"Moon placement: {moon.get('sign', 'not reported')}, Nakshatra {moon.get('nakshatra', 'not reported')}, pada {moon.get('pada', '—')}, Navamsa {(moon.get('navamsa') or {}).get('sign', 'not reported')}. Mahadasha at birth: {dasha.get('mahadasha_at_birth', 'not reported')}."
+    if topic_key == "Sun":
+        return _fact(chart, "Sun", hindi)
+    if topic_key == "Planetary map":
+        return ("ग्रह-स्थिति सारांश: " if hindi else "Planetary placement summary: ") + " ".join(_fact(chart, name, hindi) for name in PLANETS if name in planets)
+    if topic_key == "House themes":
+        return ("बारह भावों की गणना की गई राशि और ग्रह-स्थिति: " if hindi else "Calculated signs and occupants across all twelve houses: ") + _house_summary(chart, range(1, 13), hindi)
+    if topic_key == "Rahu–Ketu":
+        if hindi:
+            return f"{_fact(chart, 'Rahu', True)} {_fact(chart, 'Ketu', True)} राहु औसत चंद्र नोड है और केतु इसकी ठीक विपरीत स्थिति से निकाला गया है।"
+        return f"{_fact(chart, 'Rahu')} {_fact(chart, 'Ketu')} Rahu is the mean lunar node and Ketu is derived at the exact opposite longitude."
+    if topic_key == "Career":
+        return (_house_summary(chart, [10, 6, 11], hindi) + (" यह केवल भाव-राशि और स्थित ग्रहों का विवरण है; दशमेश, दृष्टि या करियर-योग की गणना शामिल नहीं है।" if hindi else " This lists house signs and occupants only; the 10th lord, aspects and career yogas are not calculated."))
+    if topic_key == "Education":
+        return (_house_summary(chart, [4, 5, 9], hindi) + (" यह शैक्षिक परिणाम की भविष्यवाणी नहीं है।" if hindi else " This is not a prediction of educational outcomes."))
+    if topic_key == "Relationships":
+        venus = _fact(chart, "Venus", hindi)
+        return _house_summary(chart, [7, 2, 5], hindi) + (" शुक्र की स्थिति: " if hindi else " Venus placement: ") + venus
+    if topic_key == "Resources":
+        return _house_summary(chart, [2, 11, 8], hindi) + (" यह वित्तीय सलाह या धन-लाभ की गारंटी नहीं है।" if hindi else " This is not financial advice or a guarantee of financial gain."))
+    if topic_key == "Family":
+        return _house_summary(chart, [2, 4], hindi) + (" चंद्रमा की स्थिति: " if hindi else " Moon placement: ") + _fact(chart, "Moon", hindi)
+    if topic_key == "Wellbeing":
+        return _house_summary(chart, [1, 6, 12], hindi) + (" यह स्वास्थ्य-निदान या उपचार संबंधी सलाह नहीं है।" if hindi else " This is not a health diagnosis or treatment advice."))
+    if topic_key == "Dasha":
+        periods = dasha.get("mahadashas") or []
+        if hindi:
+            lord = PLANETS_HI.get(dasha.get("mahadasha_at_birth"), "उपलब्ध नहीं")
+            balance = _hi_digits(dasha.get("balance_at_birth_years", "—"))
+            timeline = " ".join(f"{PLANETS_HI.get(item.get('lord'), 'उपलब्ध नहीं')}: {_hi_digits(item.get('start', '—'))} से {_hi_digits(item.get('end', '—'))}" for item in periods[:3])
+            return f"जन्म के समय विंशोत्तरी महादशा: {lord}; शेष अवधि लगभग {_hi_digits(balance)} वर्ष। जन्म के बाद उपलब्ध महादशा क्रम: {timeline}। यह गणना जन्म-समय की चंद्र स्थिति पर आधारित है।"
+        timeline = " ".join(f"{item.get('lord')}: {item.get('start')} to {item.get('end')}" for item in periods[:3])
+        return f"Vimshottari Mahadasha at birth: {dasha.get('mahadasha_at_birth', 'not reported')}; remaining balance about {dasha.get('balance_at_birth_years', 'not reported')} years. First available periods: {timeline}. This sequence is derived from the Moon's birth longitude."
+    if topic_key == "Methodology":
+        if hindi:
+            return f"गणना में लाहिड़ी अयनांश, पूर्ण राशि भाव और औसत चंद्र नोड का उपयोग है। नवांश और विंशोत्तरी दशा उपलब्ध गणना के अनुसार दिखाई जाती है। जो वर्ग-कुंडली, बल, योग या दृष्टि गणना उपलब्ध नहीं है, उसे इस रिपोर्ट में मानकर नहीं चला गया है।"
+        return f"Calculations use Lahiri ayanamsa, whole-sign houses and the mean lunar node. Navamsa and Vimshottari periods are shown only where supplied by the calculation engine. Divisional charts, strengths, yogas and aspects not calculated by the engine are not inferred."
+    return "विषय से जुड़े उपलब्ध गणना तथ्य नीचे दिए गए हैं।" if hindi else "The calculated facts relevant to this topic are listed below."
+
+
 def _page_text(data, page_no, topic, planet, angle, variant):
     chart=data["chart"]; hindi=data.get("language")=="hi"
     p=(chart.get("planets") or {}).get(planet,{})
@@ -97,9 +178,9 @@ def _page_text(data, page_no, topic, planet, angle, variant):
         ]
     else:
         openings=[
-          f"Reading focus {page_no-1}: {planet_name}. Your calculated ascendant is {sign} and your Moon sign is {moon_sign}. {anchor}",
-          f"Reading focus {page_no-1}: this is based on your calculated chart rather than a generic sun-sign forecast. {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
-          f"Reading focus {page_no-1}: {planet_name} should be read in the context of the whole chart, not in isolation. {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
+          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: {planet_name}। गणना किया गया लग्न is {sign} and your Moon sign is {moon_sign}. {anchor}",
+          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: यह सामान्य राशि-फल के बजाय आपकी गणना की गई कुंडली पर आधारित है। {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
+          f"अतिरिक्त ग्रह-संदर्भ {page_no-1}: {planet_name} को पूरी कुंडली के संदर्भ में पढ़ना चाहिए, अलग-थलग नहीं। {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
         ]
         middle=[
           f"The lens for this page is {angle[0].lower()}: this section examines the calculated placement through its sign, house and available chart context. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
@@ -153,7 +234,8 @@ def _page_text(data, page_no, topic, planet, angle, variant):
           f"Balanced application: compare this theme with your actual circumstances, skills, relationships and choices. If a placement sounds difficult, do not treat it as fear, fate or a fixed outcome. Small measurable actions and periodic review are more useful than fatalistic conclusions.",
           f"Questions for reflection: what is already working well in this life area? Which habit would improve it? What information is still missing? Which decision can be improved through evidence, discussion and lived experience? These questions turn symbolic interpretation into practical self-reflection."
         ]
-    return "\n\n".join([openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
+    topic_context = _topic_context(chart, topic[0], hindi)
+    return "\n\n".join([topic_context, openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
 
 async def generate_report_pages(data):
     """Generate distinct, chart-grounded pages locally; no API key or network call."""
@@ -166,7 +248,7 @@ async def generate_report_pages(data):
         angle=ANGLES[(offset // len(PLANETS)) % len(ANGLES)]
         variant=(offset // (len(PLANETS)*len(ANGLES))) % 3
         pname=PLANETS_HI[planet] if hindi else planet
-        title=(f"{topic[1]} — {pname}: {ANGLE_HI[ANGLES.index(angle)]} ({_hi_digits(page_no-1)})" if hindi else f"{topic[2]} — {planet}: {angle[0]} ({page_no-1})")
+        title=(f"{topic[1]} — {ANGLE_HI[ANGLES.index(angle)]} ({_hi_digits(page_no-1)})" if hindi else f"{topic[2]} — {angle[0]} ({page_no-1})")
         content=_page_text(data,page_no,topic,planet,angle,variant)
-        result.append({"page":page_no,"title":title,"content":content})
+        result.append({"page":page_no,"topic_key":topic[0],"title":title,"content":content})
     return result
