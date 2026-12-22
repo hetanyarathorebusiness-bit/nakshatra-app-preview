@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FeatureHub from './FeatureHub';
-import { Animated, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text as NativeText, TextInput, TouchableOpacity, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text as NativeText, TextInput, TouchableOpacity, View } from 'react-native';
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
@@ -115,6 +115,26 @@ const HI: Record<string,string> = {
 
 
 
+,
+
+'Your personal space for birth details, saved readings and report preferences.':'जन्म विवरण, सहेजे गए विश्लेषण और रिपोर्ट की पसंद के लिए आपका निजी स्थान।',
+'View or edit birth details':'जन्म विवरण देखें या बदलें',
+'No birth details added yet. Add them to prepare your personal Kundli.':'अभी जन्म विवरण नहीं जोड़े गए हैं। अपनी कुंडली तैयार करने के लिए विवरण जोड़ें।',
+'Add birth details →':'जन्म विवरण जोड़ें →',
+'Continue exploring your questions':'अपने सवालों पर आगे बढ़ें',
+'My Kundli Reports':'मेरी कुंडली रिपोर्ट',
+'50-page, 200-page and custom reports':'५० पृष्ठ, २०० पृष्ठ और अपनी पसंद की रिपोर्ट',
+'Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.':'नमूना खाता: प्रोफ़ाइल का विवरण अभी इसी सत्र में रहता है। सुरक्षित साइन-इन, ऑनलाइन समन्वय और रिपोर्ट इतिहास बाद में जोड़े जाएँगे।',
+'e.g. Aanya Sharma':'जैसे, आन्या शर्मा',
+'The server returned an invalid PDF file.':'सर्वर से मिली पीडीएफ सही प्रारूप में नहीं है।',
+'Please open the Nakshatra web preview in your browser to download the PDF.':'पीडीएफ डाउनलोड करने के लिए नक्षत्र का वेब प्रीव्यू ब्राउज़र में खोलें।',
+'PDF generation failed.':'पीडीएफ तैयार नहीं हो सकी।',
+'Chart calculation failed.':'कुंडली की गणना नहीं हो सकी।',
+'Could not reach Nakshatra services.':'नक्षत्र सेवा से संपर्क नहीं हो सका।',
+'Could not calculate this feature.':'इस सुविधा की गणना नहीं हो सकी।',
+'Too many requests. Please wait before trying again.':'बहुत अधिक अनुरोध किए गए हैं। कृपया दोबारा प्रयास करने से पहले प्रतीक्षा करें।',
+'DAILY VIEW':'दैनिक जानकारी',
+'← Back':'← पीछे जाएँ',
 
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
@@ -264,7 +284,8 @@ export default function App() {
         <View><Text style={s.brand}>✦ {lang === 'hi' ? 'नक्षत्र' : 'NAKSHATRA'}</Text><Text style={s.tag}>{t.greeting}</Text></View>
         <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'अंग्रेज़ी'}</Text></TouchableOpacity>
       </View>
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
         <Animated.View style={{ opacity: screenOpacity, transform: [{ translateY: screenOffset }] }}>
         {tab === 'home' ? <>
           <View style={s.hero}>
@@ -305,7 +326,7 @@ export default function App() {
             <Text style={s.noteText}>{API_BASE_URL ? 'Birth details are sent to the configured Nakshatra backend for calculation.' : t.note}</Text>
             <TouchableOpacity style={s.secondary} onPress={() => setSubmitted(null)}><Text style={s.secondaryText}>{t.edit}</Text></TouchableOpacity>
           </> : <>
-            {field('name', t.name, t.nameHint, 'e.g. Aanya Sharma')}
+            {field('name', t.name, t.nameHint, lang === 'hi' ? 'जैसे, आन्या शर्मा' : 'e.g. Aanya Sharma')}
             {field('date', t.date, t.dateHint, '24/04/2007', 'numbers-and-punctuation')}
             {field('time', t.time, t.timeHint, lang==='hi'?'22:21':'10:21 PM', 'numbers-and-punctuation')}
             {field('place', t.place, t.placeHint, lang==='hi'?'जयपुर, राजस्थान, भारत':'Jaipur, Rajasthan, India')}
@@ -427,6 +448,7 @@ export default function App() {
         </Animated.View>
         {notice !== '' && <TouchableOpacity style={s.notice} onPress={() => setNotice('')}><Text style={s.noticeText}>{notice} ×</Text></TouchableOpacity>}
       </ScrollView>
+      </KeyboardAvoidingView>
       <View style={s.nav}>
         {([['home', '⌂', t.home], ['charts', '✧', t.charts], ['rishi', '✦', 'Rishi'], ['reports', '▤', t.reportsTab], ['profile', '◯', t.profile]] as [Tab, string, string][]).map(([id, icon, label]) =>
           <TouchableOpacity key={id} style={s.navItem} onPress={() => { setTab(id); setNotice(''); }}>
