@@ -54,6 +54,9 @@ def test_horoscope_returns_current_transits_and_dasha_fields():
     assert set(result["current_transits"]) == {"Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"}
     assert "running_dasha" in result
     assert result["transit_as_of_utc"].endswith("+00:00")
+    assert len(result["transit_interpretations"]) == 9
+    assert all(item["explanation_hi"] for item in result["transit_interpretations"])
+    assert all(not any(name in item["explanation_hi"] for name in ("Sun","Moon","Mars","Jupiter","Saturn")) for item in result["transit_interpretations"])
 
 
 def test_remedies_are_non_prescriptive():
