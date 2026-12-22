@@ -4,6 +4,9 @@ The selected scoring tables follow the Muhurta Chintamani / Bharatiya Jyotish
 variant documented in the source notes. Regional traditions differ; scores
 are cultural indicators, not a relationship verdict.
 """
+from datetime import datetime, timezone
+import swisseph as swe
+
 SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
 SIGN_LORDS = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"]
 VARNA = ["Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin"]
