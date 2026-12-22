@@ -17,8 +17,9 @@ def _json_safe(value):
         return {str(key): _json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_safe(item) for item in value]
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
+    if isinstance(value, float):
+        rounded = round(value, 8)
+        return int(rounded) if rounded.is_integer() else rounded
     return value
 
 
