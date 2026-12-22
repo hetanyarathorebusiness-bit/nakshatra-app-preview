@@ -29,6 +29,8 @@ jobs:
       - name: Type-check the app
         run: npm run typecheck
       - name: Export web app
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
         run: npx expo export --platform web
       - name: Prevent GitHub Pages Jekyll from ignoring Expo assets
         run: touch dist/.nojekyll
