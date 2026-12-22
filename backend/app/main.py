@@ -1,11 +1,14 @@
 import os
 from datetime import date, time
+from collections import defaultdict, deque
+from threading import Lock
+from time import monotonic
 from io import BytesIO
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from geopy.geocoders import Nominatim
 from pydantic import BaseModel, Field
 from timezonefinder import TimezoneFinder
@@ -19,6 +22,40 @@ from .report_ai import generate_report_pages
 app = FastAPI(title="Nakshatra Services", version="0.2.0")
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+
+# Temporary per-IP abuse controls. Durable account quotas and authentication
+# are still required before opening paid AI endpoints to the public.
+RATE_LIMITS = {
+    "/api/chart": (30, 60),
+    "/api/chart/from-place": (10, 60),
+    "/api/rishi": (10, 60),
+    "/api/reports/kundli.pdf": (1, 900),
+}
+_rate_events = defaultdict(deque)
+_rate_lock = Lock()
+
+@app.middleware("http")
+async def enforce_api_rate_limits(request, call_next):
+    rule = RATE_LIMITS.get(request.url.path) if request.method == "POST" else None
+    if rule:
+        limit, window_seconds = rule
+        client_ip = request.client.host if request.client else "unknown"
+        key = (client_ip, request.url.path)
+        now = monotonic()
+        with _rate_lock:
+            events = _rate_events[key]
+            while events and now - events[0] >= window_seconds:
+                events.popleft()
+            if len(events) >= limit:
+                retry_after = max(1, int(window_seconds - (now - events[0])))
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Too many requests. Please wait before trying again."},
+                    headers={"Retry-After": str(retry_after)},
+                )
+            events.append(now)
+    return await call_next(request)
 
 class BirthInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
