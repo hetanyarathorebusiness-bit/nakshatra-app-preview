@@ -1,0 +1,47 @@
+"""Swiss Ephemeris based sidereal chart calculations (initial verified-data layer)."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import swisseph as swe
+
+SIGNS=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
+NAKSHATRAS=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"]
+BODIES={"Sun":swe.SUN,"Moon":swe.MOON,"Mars":swe.MARS,"Mercury":swe.MERCURY,"Jupiter":swe.JUPITER,"Venus":swe.VENUS,"Saturn":swe.SATURN,"Rahu":swe.MEAN_NODE}
+NAK_SIZE=360/27
+
+def detail(longitude):
+    lon=longitude%360
+    nak=int(lon/NAK_SIZE)
+    return {"longitude":round(lon,6),"sign":SIGNS[int(lon//30)],"degrees_in_sign":round(lon%30,6),"nakshatra":NAKSHATRAS[nak],"pada":int((lon%NAK_SIZE)/(NAK_SIZE/4))+1}
+
+def build_chart(data):
+    try:
+        local=datetime.combine(data["birth_date"],data["birth_time"]).replace(tzinfo=ZoneInfo(data["timezone"]))
+    except Exception as exc:
+        raise ValueError("Use a valid IANA timezone such as Asia/Kolkata.") from exc
+    utc=local.astimezone(ZoneInfo("UTC"))
+    jd=swe.julday(utc.year,utc.month,utc.day,utc.hour+utc.minute/60+utc.second/3600)
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    flags=swe.FLG_SWIEPH|swe.FLG_SIDEREAL|swe.FLG_SPEED
+    planets={}
+    for name,body in BODIES.items():
+        pos,_=swe.calc_ut(jd,body,flags)
+        planets[name]=detail(pos[0])
+        planets[name]["retrograde"]=pos[3]<0
+    planets["Ketu"]=detail((planets["Rahu"]["longitude"]+180)%360)
+    # Ascendant is computed in the sidereal zodiac. Whole-sign houses are
+    # derived from the sidereal ascendant sign, a common Jyotish convention.
+    _,ascmc=swe.houses_ex(jd,data["latitude"],data["longitude"],b'P')
+    ayan=swe.get_ayanamsa_ut(jd)
+    asc_lon=(ascmc[0]-ayan)%360
+    asc=detail(asc_lon)
+    asc_sign=int(asc_lon//30)
+    houses=[]
+    for n in range(12):
+        sign_index=(asc_sign+n)%12
+        houses.append({"house":n+1,"sign":SIGNS[sign_index],"start_longitude":sign_index*30})
+    for p in planets.values():
+        p["whole_sign_house"]=((int(p["longitude"]//30)-asc_sign)%12)+1
+    return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris":"Swiss Ephemeris","calculation_version":"0.2.0","node":"Mean lunar node"},
+      "birth":{"name":data["name"],"local_datetime":local.isoformat(),"utc_datetime":utc.isoformat(),"place":data["place"],"latitude":data["latitude"],"longitude":data["longitude"],"timezone":data["timezone"]},
+      "lagna":asc_lon,"lagna_details":asc,"planets":planets,"houses":houses,
+      "calculation_notes":["Planetary longitudes and ascendant are calculated using Swiss Ephemeris with Lahiri sidereal mode.","Whole-sign houses are derived from the sidereal ascendant sign.","Rahu uses the mean lunar node; Ketu is exactly opposite.","Vimshottari Dasha balance, divisional charts and strength calculations are not yet included and must not be inferred by Rishi."]}
