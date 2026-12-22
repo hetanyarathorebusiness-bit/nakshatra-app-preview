@@ -96,9 +96,9 @@ def _topic_context(chart, topic_key, hindi=False):
     if topic_key == "Chart foundations":
         if hindi:
             modes = {"Swiss Ephemeris files": "स्विस इफेमेरिस फ़ाइलें", "Moshier analytical fallback": "मोशियर विश्लेषणात्मक विकल्प", "Unidentified ephemeris mode": "अज्ञात गणना मोड"}
-            mode_text = "، ".join(modes.get(mode, "अज्ञात गणना मोड") for mode in system.get("ephemeris_modes", [])) or "गणना मोड उपलब्ध नहीं"
+            mode_text = "، ".join(modes.get(mode, "अज्ञात गणना मोड") for mode in system.get("ephemeris_modes", [])) or "इस नमूने में दर्ज नहीं"
             return f"गणना का आधार: निरयन राशि चक्र, लाहिड़ी अयनांश और पूर्ण राशि भाव। ग्रह-गणना में दर्ज मोड: {mode_text}। राहु के लिए औसत चंद्र नोड और केतु के लिए राहु से ठीक 180° विपरीत स्थिति उपयोग की गई है।"
-        mode_text = ", ".join(system.get("ephemeris_modes", [])) or "not reported"
+        mode_text = ", ".join(system.get("ephemeris_modes", [])) or "not recorded in this chart data"
         return f"Calculation basis: {system.get('zodiac', 'not reported')} zodiac, {system.get('ayanamsa', 'not reported')} ayanamsa and {system.get('house_system', 'not reported')}. Reported ephemeris modes: {mode_text}. Rahu uses the mean lunar node; Ketu is derived 180° opposite."
     if topic_key == "Ascendant":
         asc = chart.get("lagna_details") or {}
