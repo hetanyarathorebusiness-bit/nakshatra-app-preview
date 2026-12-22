@@ -115,14 +115,14 @@ const HI: Record<string,string> = {
 
 
 
-'Your personal space for birth details, saved readings and report preferences.':'जन्म विवरण, सहेजे गए विश्लेषण और रिपोर्ट की पसंद के लिए आपका निजी स्थान।',
-'View or edit birth details':'जन्म विवरण देखें या बदलें',
-'No birth details added yet. Add them to prepare your personal Kundli.':'अभी जन्म विवरण नहीं जोड़े गए हैं। अपनी कुंडली तैयार करने के लिए विवरण जोड़ें।',
+
+
+
 'Add birth details →':'जन्म विवरण जोड़ें →',
-'Continue exploring your questions':'अपने सवालों पर आगे बढ़ें',
-'My Kundli Reports':'मेरी कुंडली रिपोर्ट',
-'50-page, 200-page and custom reports':'५० पृष्ठ, २०० पृष्ठ और अपनी पसंद की रिपोर्ट',
-'Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.':'नमूना खाता: प्रोफ़ाइल का विवरण अभी इसी सत्र में रहता है। सुरक्षित साइन-इन, ऑनलाइन समन्वय और रिपोर्ट इतिहास बाद में जोड़े जाएँगे।',
+
+
+
+
 'e.g. Aanya Sharma':'जैसे, आन्या शर्मा',
 'The server returned an invalid PDF file.':'सर्वर से मिली पीडीएफ सही प्रारूप में नहीं है।',
 'Please open the Nakshatra web preview in your browser to download the PDF.':'पीडीएफ डाउनलोड करने के लिए नक्षत्र का वेब प्रीव्यू ब्राउज़र में खोलें।',
@@ -131,10 +131,10 @@ const HI: Record<string,string> = {
 'Could not reach Nakshatra services.':'नक्षत्र सेवा से संपर्क नहीं हो सका।',
 'Could not calculate this feature.':'इस सुविधा की गणना नहीं हो सकी।',
 'Too many requests. Please wait before trying again.':'बहुत अधिक अनुरोध किए गए हैं। कृपया दोबारा प्रयास करने से पहले प्रतीक्षा करें।',
-'DAILY VIEW':'दैनिक जानकारी',
+
 '← Back':'← पीछे जाएँ',
 
-'Please enter a valid birth time.':'कृपया जन्म का सही समय दर्ज करें।',
+
 'Invalid birth date.':'जन्म तिथि सही नहीं है।',
 'Backend connection is not configured.':'सेवा से जुड़ाव निर्धारित नहीं है।',
 'Birth time does not exist in this timezone because of a daylight-saving clock change.':'इस समय-क्षेत्र में घड़ी बदलने के कारण यह जन्म समय मौजूद नहीं है।',
