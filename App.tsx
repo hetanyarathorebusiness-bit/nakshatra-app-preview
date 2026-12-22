@@ -4,7 +4,8 @@ import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, Touch
 const C = { ink: '#101426', navy: '#171E38', gold: '#D7B56D', cream: '#F7F4EC', muted: '#777B89', white: '#FFFFFF', line: '#E8E3D8' };
 type Lang = 'en' | 'hi';
 type Tab = 'home' | 'charts' | 'reports' | 'profile';
-type BirthDetails = { name: string; date: string; time: string; place: string };\ntype ReportPlan = 'short' | 'detailed';\ntype PayMethod = 'UPI' | 'Card' | 'Netbanking';
+type BirthDetails = { name: string; date: string; time: string; place: string };
+type ReportPlan = 'short' | 'detailed';\ntype PayMethod = 'UPI' | 'Card' | 'Netbanking';
 
 const copy = {
   en: {
