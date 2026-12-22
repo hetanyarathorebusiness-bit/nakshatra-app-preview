@@ -44,7 +44,8 @@ def build_chart(data):
             ephemeris_modes.add("Unidentified ephemeris mode")
         planets[name]=detail(pos[0])
         planets[name]["retrograde"]=pos[3]<0
-    planets["Ketu"]=detail((planets["Rahu"]["longitude"]+180)%360)\n    planets["Ketu"]["retrograde"]=planets["Rahu"]["retrograde"]
+    planets["Ketu"]=detail((planets["Rahu"]["longitude"]+180)%360)
+    planets["Ketu"]["retrograde"]=planets["Rahu"]["retrograde"]
     # Ascendant is computed in the sidereal zodiac. Whole-sign houses are
     # derived from the sidereal ascendant sign, a common Jyotish convention.
     _,ascmc=swe.houses_ex(jd,data["latitude"],data["longitude"],b'P')
