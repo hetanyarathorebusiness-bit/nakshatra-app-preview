@@ -98,7 +98,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   };
   const field = (key: keyof Person, label: string, hint: string) => <View key={key} style={{borderBottomWidth:1,borderColor:'#EBD8C5',paddingVertical:9}}>
     <Text style={{fontSize:12,fontWeight:'700',color:'#57182B'}}>{label}</Text>
-    <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:key==='date'?formatBirthDate(v):v}))} maxLength={key==='date'?10:undefined} keyboardType={key==='date'?'number-pad':'default'} placeholder={lang==='hi' && key==='date'?'दिन/महीना/वर्ष':lang==='hi' && key==='time'?'22:21':hint} style={{fontSize:14,color:'#57182B',paddingVertical:7,minHeight:44}} />
+    <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:key==='date'?formatBirthDate(v):v}))} maxLength={key==='date'?10:undefined} keyboardType={key==='date'?'number-pad':'default'} placeholder={lang==='hi' && key==='date'?'दिन/महीना/वर्ष':lang==='hi' && key==='time'?'22:21':lang==='hi'?translateHi(hint):hint} style={{fontSize:14,color:'#57182B',paddingVertical:7,minHeight:44}} />
   </View>;
   const line = (label:string,value:any) => <View style={{paddingVertical:9,borderBottomWidth:1,borderColor:'#EBD8C5'}}><Text style={{fontSize:10,color:'#806D68'}}>{label}</Text><Text style={{fontSize:14,fontWeight:'700',color:'#57182B',marginTop:3}}>{String(value ?? '—')}</Text></View>;
   const timeAt = (value:string) => value ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
