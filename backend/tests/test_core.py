@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, time, datetime
 import asyncio
 import re
 import math
@@ -10,6 +10,7 @@ import pytest
 import swisseph as swe
 
 from app.vedic import build_chart, _birth_local_datetime, detail, navamsa
+from app.dasha import vimshottari, NAK_SIZE, LORDS
 from app.reports import create_kundli_pdf
 from app.report_ai import generate_report_pages, _fact
 
@@ -387,3 +388,28 @@ def test_tropical_ascendant_matches_independent_horizon_geometry(
     # Mean sidereal time/obliquity approximation is intentionally independent
     # but less precise than Swiss Ephemeris' full nutation model.
     assert difference < 0.005
+
+
+def test_vimshottari_nakshatra_boundaries_and_antardasha_partition():
+    birth = datetime(2000, 1, 1, 12, 0)
+    at_ashwini_start = vimshottari(0, birth, cycles=2)
+    assert at_ashwini_start["mahadasha_at_birth"] == "Ketu"
+    assert at_ashwini_start["balance_at_birth_years"] == pytest.approx(7.0)
+
+    halfway_through_ashwini = vimshottari(NAK_SIZE / 2, birth, cycles=2)
+    assert halfway_through_ashwini["mahadasha_at_birth"] == "Ketu"
+    assert halfway_through_ashwini["balance_at_birth_years"] == pytest.approx(3.5)
+
+    immediately_before_bharani = vimshottari(NAK_SIZE - 1e-8, birth, cycles=2)
+    assert immediately_before_bharani["mahadasha_at_birth"] == "Ketu"
+
+    at_bharani_start = vimshottari(NAK_SIZE, birth, cycles=2)
+    assert at_bharani_start["mahadasha_at_birth"] == "Venus"
+    first = at_bharani_start["mahadashas"][0]
+    assert first["lord"] == "Venus"
+    assert first["start"] == birth.isoformat()
+    assert sum(item["duration_years"] for item in first["antardashas"]) == pytest.approx(20.0)
+    expected_antardasha_lords = LORDS[LORDS.index("Venus"):] + LORDS[:LORDS.index("Venus")]
+    assert [item["lord"] for item in first["antardashas"]] == expected_antardasha_lords
+    assert first["end"] == at_bharani_start["mahadashas"][1]["full_start"]
+    assert at_bharani_start["year_length_days"] == pytest.approx(365.2425)
