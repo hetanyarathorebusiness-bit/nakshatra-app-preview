@@ -189,7 +189,7 @@ export default function App() {
     if (!/^\d{2}\/\d{2}\/\d{4}$/.test(details.date.trim())) {
       setError(t.dateError); return;
     }
-    if (!/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim()) && !(lang === 'hi' && /^([01]?\d|2[0-3]):([0-5]\d)$/.test(details.time.trim()))) {
+    if (!(lang === 'hi' ? /^([01]?\d|2[0-3]):([0-5]\d)$/.test(details.time.trim()) : /^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim()))) {
       setError(t.timeError); return;
     }
     const clean = { ...details, name: details.name.trim(), date: details.date.trim(), time: normalizeBirthTime(details.time, lang), place: details.place.trim() };
