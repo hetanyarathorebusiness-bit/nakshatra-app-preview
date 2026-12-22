@@ -60,3 +60,8 @@ def test_remedies_are_non_prescriptive():
     result = remedies(chart("Taurus", 4))
     assert result["items"]
     assert "not proven treatments" in result["safety"]
+
+def test_all_eight_koota_factors_include_plain_language_explanations():
+    result = compatibility(chart("Taurus", 4), chart("Taurus", 4, pada=2))
+    assert len(result["factors"]) == 8
+    assert all(item.get("meaning") and item.get("meaning_hi") for item in result["factors"])
