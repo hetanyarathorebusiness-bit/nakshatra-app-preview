@@ -40,10 +40,12 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   };
   const birthPayload = (p: Person) => {
     const m = p.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(p.date) || !m) throw new Error('Use DD/MM/YYYY and a time such as 10:21 AM.');
-    let h = Number(m[1]) % 12; if (m[3].toUpperCase() === 'PM') h += 12;
+    const h24 = lang === 'hi' ? p.time.match(/^([01]?\d|2[0-3]):([0-5]\d)$/) : null;
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(p.date) || (!m && !h24)) throw new Error(lang === 'hi' ? 'तिथि दिन/महीना/वर्ष में और समय २४ घंटे की घड़ी में भरें।' : 'Use DD/MM/YYYY and a time such as 10:21 AM.');
+    let h = h24 ? Number(h24[1]) : Number(m![1]) % 12; if (m && m[3].toUpperCase() === 'PM') h += 12;
+    const minute = h24 ? h24[2] : m![2];
     const [d,mo,y] = p.date.split('/');
-    return {name:p.name,birth_date:y+'-'+mo+'-'+d,birth_time:String(h).padStart(2,'0')+':'+m[2]+':00',place:p.place};
+    return {name:p.name,birth_date:y+'-'+mo+'-'+d,birth_time:String(h).padStart(2,'0')+':'+minute+':00',place:p.place};
   };
   const calculate = async () => {
     if (!apiBaseUrl) { setError('Backend connection is not configured.'); return; }
@@ -65,7 +67,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   };
   const field = (key: keyof Person, label: string, hint: string) => <View key={key} style={{borderBottomWidth:1,borderColor:'#EBD8C5',paddingVertical:9}}>
     <Text style={{fontSize:12,fontWeight:'700',color:'#57182B'}}>{label}</Text>
-    <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:key==='date'?formatBirthDate(v):v}))} maxLength={key==='date'?10:undefined} keyboardType={key==='date'?'number-pad':'default'} placeholder={lang==='hi' && key==='date'?'दिन/महीना/वर्ष':hint} style={{fontSize:14,color:'#57182B',paddingVertical:7}} />
+    <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:key==='date'?formatBirthDate(v):v}))} maxLength={key==='date'?10:undefined} keyboardType={key==='date'?'number-pad':'default'} placeholder={lang==='hi' && key==='date'?'दिन/महीना/वर्ष':lang==='hi' && key==='time'?'22:21':hint} style={{fontSize:14,color:'#57182B',paddingVertical:7}} />
   </View>;
   const line = (label:string,value:any) => <View style={{paddingVertical:9,borderBottomWidth:1,borderColor:'#EBD8C5'}}><Text style={{fontSize:10,color:'#806D68'}}>{label}</Text><Text style={{fontSize:14,fontWeight:'700',color:'#57182B',marginTop:3}}>{String(value ?? '—')}</Text></View>;
   const timeAt = (value:string) => value ? new Intl.DateTimeFormat('en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
