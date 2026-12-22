@@ -107,6 +107,49 @@ jobs:
             throw new Error('Rishi did not return a chart-grounded Hindi answer.');
           }
           console.log('Rishi Hindi smoke test passed. Answer length:', hindiReading.answer.length);
+
+          const englishFollowupResponse = await fetch(`${base}/api/rishi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: 'Can you explain more?',
+              chart: chartResult.chart,
+              chart_signature: chartResult.signature,
+              language: 'en',
+              history: [
+                { role: 'user', content: 'How will my career develop?' },
+                { role: 'assistant', content: 'Earlier answer' }
+              ]
+            })
+          });
+          const englishFollowup = await englishFollowupResponse.json();
+          if (!englishFollowupResponse.ok || !englishFollowup.answer ||
+              !englishFollowup.answer.includes('Following up on our earlier conversation') ||
+              /[\\u0900-\\u097F]/.test(englishFollowup.answer)) {
+            throw new Error('English Rishi follow-up did not remain in English.');
+          }
+
+          const hindiFollowupResponse = await fetch(`${base}/api/rishi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: 'थोड़ा और समझाइए',
+              chart: chartResult.chart,
+              chart_signature: chartResult.signature,
+              language: 'hi',
+              history: [
+                { role: 'user', content: 'मेरा करियर कैसा रहेगा?' },
+                { role: 'assistant', content: 'पिछला उत्तर' }
+              ]
+            })
+          });
+          const hindiFollowup = await hindiFollowupResponse.json();
+          if (!hindiFollowupResponse.ok || !hindiFollowup.answer ||
+              !hindiFollowup.answer.includes('हमारी पिछली बातचीत') ||
+              /\\b[A-Za-z]{3,}\\b/.test(hindiFollowup.answer)) {
+            throw new Error('Hindi Rishi follow-up did not remain in Hindi.');
+          }
+          console.log('English and Hindi Rishi follow-up smoke tests passed.');
           NODE
       - name: Smoke-test Panchang, horoscope, compatibility and remedies
         env:
