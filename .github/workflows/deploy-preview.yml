@@ -66,6 +66,9 @@ jobs:
           });
           const chartResult = await chartResponse.json();
           if (!chartResponse.ok) throw new Error('Chart calculation failed: ' + JSON.stringify(chartResult));
+          const ephemerisModes = chartResult.chart?.system?.ephemeris_modes;
+          if (!Array.isArray(ephemerisModes) || ephemerisModes.length === 0) throw new Error('Chart response did not disclose its ephemeris mode.');
+          console.log('Chart ephemeris mode(s):', ephemerisModes.join(', '));
           const rishiResponse = await fetch(`${base}/api/rishi`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -80,7 +83,24 @@ jobs:
           const reading = await rishiResponse.json();
           if (!rishiResponse.ok) throw new Error('Rishi failed: ' + JSON.stringify(reading));
           if (!reading.answer || !reading.grounded_in_chart) throw new Error('Rishi did not return a chart-grounded answer.');
-          console.log('Rishi smoke test passed. Mode:', reading.model, 'Answer length:', reading.answer.length);
+          console.log('Rishi English smoke test passed. Mode:', reading.model, 'Answer length:', reading.answer.length);
+          const hindiResponse = await fetch(`${base}/api/rishi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: 'मेरी कुंडली में करियर के लिए किन ग्रहों और भावों को समझना चाहिए?',
+              chart: chartResult.chart,
+              chart_signature: chartResult.signature,
+              language: 'hi',
+              history: []
+            })
+          });
+          const hindiReading = await hindiResponse.json();
+          if (!hindiResponse.ok) throw new Error('Hindi Rishi failed: ' + JSON.stringify(hindiReading));
+          if (!hindiReading.answer || !hindiReading.grounded_in_chart || !/[\\u0900-\\u097F]/.test(hindiReading.answer)) {
+            throw new Error('Rishi did not return a chart-grounded Hindi answer.');
+          }
+          console.log('Rishi Hindi smoke test passed. Answer length:', hindiReading.answer.length);
           NODE
       - name: Smoke-test Panchang, horoscope, compatibility and remedies
         env:
@@ -111,7 +131,9 @@ jobs:
             day: '2026-12-22', latitude: 26.9124, longitude: 75.7873,
             timezone: 'Asia/Kolkata', place: 'Jaipur, Rajasthan, India'
           });
-          if (!panchang.limbs?.tithi || !panchang.daily_timings?.rahu_kaal) throw new Error('Panchang response incomplete.');
+          if (!panchang.limbs?.tithi || !panchang.daily_timings?.rahu_kaal || !panchang.limbs_hi?.tithi || !panchang.explanations?.tithi?.hi) {
+            throw new Error('Panchang English/Hindi response incomplete.');
+          }
           const chart = { chart: signed.chart, chart_signature: signed.signature };
           const reading = await post('/api/horoscope', chart);
           if (!reading.current_transits?.Jupiter || !reading.running_dasha) throw new Error('Horoscope response incomplete.');
@@ -122,7 +144,14 @@ jobs:
           if (match.maximum !== 36 || match.factors?.length !== 8) throw new Error('Ashtakoota response is not a complete 36-point scorecard.');
           const remedy = await post('/api/remedies', chart);
           if (!Array.isArray(remedy.items) || !remedy.safety) throw new Error('Remedies response incomplete.');
-          console.log('All four astrology feature APIs passed smoke tests.');
+          if (!remedy.items.every(item => item.options?.length === 4 && item.options_hi?.length === 4)) {
+            throw new Error('Remedies must provide four English and four Hindi options for every item.');
+          }
+          if (remedy.items.some(item => item.options.some(option => /[\\u0900-\\u097F]/.test(option.title + option.detail)))) {
+            throw new Error('English remedy options contain Devanagari text.');
+          }
+          console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
+          NODE
           NODE
       - name: Export web app
         env:
