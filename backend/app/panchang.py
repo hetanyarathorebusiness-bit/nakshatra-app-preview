@@ -16,9 +16,9 @@ TITHI_HI = ["शुक्ल प्रतिपदा","शुक्ल द्�
 NAKSHATRAS_HI = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]
 YOGAS_HI = ["विष्कुम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"]
 KARANA_HI = {"Bava":"बव","Balava":"बालव","Kaulava":"कौलव","Taitila":"तैतिल","Garaja":"गरज","Vanija":"वणिज","Vishti":"विष्टि","Shakuni":"शकुनि","Chatushpada":"चतुष्पद","Naga":"नाग","Kimstughna":"किंस्तुघ्न"}
-RAHU = [6,0,5,3,4,2,1]
-YAMA = [4,3,2,1,0,6,5]
-GULIKA = [6,5,4,3,2,1,0]
+RAHU = [1,6,4,5,3,2,7]
+YAMA = [3,2,1,0,6,5,4]
+GULIKA = [5,4,3,2,1,0,6]
 FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 
 def _jd(dt):
@@ -77,8 +77,8 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
     tz = ZoneInfo(timezone_name)
     local_midnight = datetime.combine(day, datetime.min.time(), tzinfo=tz)
     sunrise = _rise(_jd(local_midnight), latitude, longitude, swe.SUN, tz)
-    # Search sunset from the morning instant; rise_trans with CALC_SET gives the same local solar day.
-    result, times = swe.rise_trans(_jd(sunrise), swe.SUN, swe.CALC_SET | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION, (longitude, latitude, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
+    # Use the same Hindu center-of-disc, no-refraction convention for sunrise and sunset.
+    result, times = swe.rise_trans(_jd(sunrise), swe.SUN, swe.CALC_SET | swe.BIT_HINDU_RISING, (longitude, latitude, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
     if result < 0: raise ValueError("Sunset could not be calculated.")
     sunset = datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
     next_sunrise = _rise(_jd(local_midnight + timedelta(days=1)), latitude, longitude, swe.SUN, tz)
