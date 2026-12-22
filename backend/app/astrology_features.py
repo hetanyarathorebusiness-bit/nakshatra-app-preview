@@ -168,7 +168,9 @@ def horoscope(chart):
     if "Rahu" in transits:
         transits["Ketu"]={**transits["Rahu"],"longitude":round((transits["Rahu"]["longitude"]+180)%360,5),"sign":SIGNS[int(((transits["Rahu"]["longitude"]+180)%360)//30)]}
     house_topics={1:"identity and initiative",2:"resources, speech and values",3:"communication and effort",4:"home and emotional foundations",5:"learning and creativity",6:"work routines and service",7:"partnerships and agreements",8:"change and shared responsibilities",9:"beliefs and higher learning",10:"career and public responsibility",11:"networks and long-term goals",12:"rest, retreat and expenses"}
+    house_topics_hi={1:"व्यक्तित्व और पहल",2:"संसाधन, वाणी और मूल्य",3:"संवाद और प्रयास",4:"घर और भावनात्मक आधार",5:"सीखना और रचनात्मकता",6:"काम की दिनचर्या और सेवा",7:"साझेदारी और समझौते",8:"परिवर्तन और साझा जिम्मेदारियाँ",9:"मान्यताएँ और उच्च शिक्षा",10:"करियर और सार्वजनिक जिम्मेदारी",11:"संपर्क और दीर्घकालिक लक्ष्य",12:"विश्राम, एकांत और खर्च"}
     planet_topics={"Sun":"purpose, confidence and leadership","Moon":"emotional rhythms and belonging","Mars":"initiative, energy and assertiveness","Mercury":"learning and communication","Jupiter":"growth, guidance and meaning","Venus":"relationships, harmony and creativity","Saturn":"structure, patience and responsibility","Rahu":"ambition and unfamiliar experiences","Ketu":"detachment and focused reflection"}
+    planet_topics_hi={"Sun":"उद्देश्य, आत्मविश्वास और नेतृत्व","Moon":"भावनात्मक लय और अपनापन","Mars":"पहल, ऊर्जा और assertiveness","Mercury":"सीखना और संवाद","Jupiter":"विकास, मार्गदर्शन और अर्थ","Venus":"रिश्ते, सामंजस्य और रचनात्मकता","Saturn":"अनुशासन, धैर्य और जिम्मेदारी","Rahu":"महत्वाकांक्षा और नए अनुभव","Ketu":"वैराग्य और एकाग्र चिंतन"}
     transit_interpretations=[]
     for name, transit in transits.items():
         house=transit.get("house_from_lagna")
@@ -177,7 +179,7 @@ def horoscope(chart):
         theme=planet_topics.get(name,"a planetary theme")
         transit_interpretations.append({"planet":name,"house_from_lagna":house,"focus":focus,"theme":theme,
           "explanation":f"Traditional transit reading: {name} moving through house {house} brings attention to {focus}, viewed through themes of {theme}. This is a symbolic lens, not an event prediction.",
-          "explanation_hi":f"पारंपरिक गोचर-पठन में {name} का {house}वें भाव से गुजरना {focus} के विषयों पर ध्यान दिलाता है। इसे {theme} के संकेतों के साथ देखा जाता है। यह प्रतीकात्मक संदर्भ है, घटना की भविष्यवाणी नहीं।"})
+          "explanation_hi":f"पारंपरिक गोचर-पठन में {name} का {house}वें भाव से गुजरना {house_topics_hi.get(house, 'जीवन के एक क्षेत्र')} पर ध्यान दिलाता है। इसे {planet_topics_hi.get(name, 'ग्रह के पारंपरिक संकेत')} के संदर्भ में देखा जाता है। यह प्रतीकात्मक संदर्भ है, घटना की भविष्यवाणी नहीं।"})
         return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
@@ -213,14 +215,14 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
     nadi_a,nadi_b=NADI[groom_nak],NADI[bride_nak]
     nadi_score=0 if nadi_a==nadi_b else 8
     factors=[
-      {"name":"Varna","score":varna_score,"maximum":1,"details":f"{groom_varna} / {bride_varna}","meaning":"Traditional sign-based Varna comparison. It is a cultural scoring convention, not a measure of a person's worth, education or social status."},
-      {"name":"Vashya","score":vashya_score,"maximum":2,"details":f"{VASHYA[groom_sign]} / {VASHYA[bride_sign]}","meaning":"Traditional sign-category comparison associated with mutual influence and cooperation. The category tables vary by lineage."},
-      {"name":"Tara (Dina)","score":tara_score,"maximum":3,"details":"Two-way birth-star distance.","meaning":"Compares the counted distance between the two birth Nakshatras in both directions under a nine-part cycle."},
-      {"name":"Yoni","score":yoni_score,"maximum":4,"details":f"{yoni_a} / {yoni_b}","meaning":"A symbolic animal-category comparison traditionally associated with temperament and intimacy; it is not a literal compatibility test."},
-      {"name":"Graha Maitri","score":maitri_score,"maximum":5,"details":f"{groom_lord} / {bride_lord}","meaning":"Compares the traditional relationship between the lords of the two Moon signs."},
-      {"name":"Gana","score":gana_score,"maximum":6,"details":f"{gana_a} / {gana_b}","meaning":"Compares the Deva, Manushya and Rakshasa Nakshatra groupings in one selected traditional table."},
-      {"name":"Bhakoot","score":bhakoot_score,"maximum":7,"details":f"{SIGNS[bride_sign]} / {SIGNS[groom_sign]}","meaning":"Uses the relative distance between the two Moon signs. Traditional cancellation rules can alter how a zero score is interpreted."},
-      {"name":"Nadi","score":nadi_score,"maximum":8,"details":f"{nadi_a} / {nadi_b}","meaning":"Compares the Adi, Madhya and Antya Nakshatra groupings. Regional exception rules require a fuller review."}
+      {"name":"Varna","score":varna_score,"maximum":1,"details":f"{groom_varna} / {bride_varna}","meaning":"Traditional sign-based Varna comparison. It is a cultural scoring convention, not a measure of a person's worth, education or social status.","meaning_hi":"राशि-आधारित पारंपरिक वर्ण तुलना। यह सांस्कृतिक गणना-पद्धति है, किसी व्यक्ति के मूल्य, शिक्षा या सामाजिक स्थिति का माप नहीं।"},
+      {"name":"Vashya","score":vashya_score,"maximum":2,"details":f"{VASHYA[groom_sign]} / {VASHYA[bride_sign]}","meaning":"Traditional sign-category comparison associated with mutual influence and cooperation. The category tables vary by lineage.","meaning_hi":"आपसी प्रभाव और सहयोग से जुड़ी पारंपरिक राशि-वर्ग तुलना। इसकी श्रेणियाँ अलग-अलग परंपराओं में बदल सकती हैं।"},
+      {"name":"Tara (Dina)","score":tara_score,"maximum":3,"details":"Two-way birth-star distance.","meaning":"Compares the counted distance between the two birth Nakshatras in both directions under a nine-part cycle.","meaning_hi":"नौ भागों के चक्र के अनुसार दोनों जन्म नक्षत्रों के बीच की दूरी को दोनों दिशाओं में देखता है।"},
+      {"name":"Yoni","score":yoni_score,"maximum":4,"details":f"{yoni_a} / {yoni_b}","meaning":"A symbolic animal-category comparison traditionally associated with temperament and intimacy; it is not a literal compatibility test.","meaning_hi":"स्वभाव और निकटता से जुड़ी प्रतीकात्मक पशु-श्रेणी तुलना; यह वास्तविक संबंधों की सीधी परीक्षा नहीं है।"},
+      {"name":"Graha Maitri","score":maitri_score,"maximum":5,"details":f"{groom_lord} / {bride_lord}","meaning":"Compares the traditional relationship between the lords of the two Moon signs.","meaning_hi":"दोनों चंद्र राशियों के स्वामियों के पारंपरिक मैत्री-संबंध की तुलना।"},
+      {"name":"Gana","score":gana_score,"maximum":6,"details":f"{gana_a} / {gana_b}","meaning":"Compares the Deva, Manushya and Rakshasa Nakshatra groupings in one selected traditional table.","meaning_hi":"चुनी गई पारंपरिक तालिका के अनुसार देव, मनुष्य और राक्षस नक्षत्र-गणों की तुलना।"},
+      {"name":"Bhakoot","score":bhakoot_score,"maximum":7,"details":f"{SIGNS[bride_sign]} / {SIGNS[groom_sign]}","meaning":"Uses the relative distance between the two Moon signs. Traditional cancellation rules can alter how a zero score is interpreted.","meaning_hi":"दोनों चंद्र राशियों के बीच की दूरी पर आधारित है। पारंपरिक अपवाद नियम शून्य अंक की व्याख्या बदल सकते हैं।"},
+      {"name":"Nadi","score":nadi_score,"maximum":8,"details":f"{nadi_a} / {nadi_b}","meaning":"Compares the Adi, Madhya and Antya Nakshatra groupings. Regional exception rules require a fuller review.","meaning_hi":"आदि, मध्य और अंत्य नक्षत्र समूहों की तुलना। क्षेत्रीय अपवादों के लिए विस्तृत समीक्षा आवश्यक है।"}
     ]
     total=round(sum(x["score"] for x in factors),1)
     same_sign=ra==rb; same_nak=na==nb
