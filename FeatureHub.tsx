@@ -20,7 +20,8 @@ const HI: Record<string,string> = {
 'Varna':'वर्ण','Vashya':'वश्य','Tara (Dina)':'तारा','Yoni':'योनि','Graha Maitri':'ग्रह मैत्री','Gana':'गण','Bhakoot':'भकूट','Nadi':'नाड़ी',
 'Flagged':'संकेत मिला','Not flagged':'संकेत नहीं मिला','House ':'भाव ','H from Lagna':'वाँ भाव लग्न से','Retrograde':'वक्री','ENDS':'समाप्ति','Calculation failed.':'गणना नहीं हो सकी।','Not calculated':'गणना उपलब्ध नहीं',
 'PLACE':'स्थान','WEEKDAY':'वार','SUNRISE':'सूर्योदय','SUNSET':'सूर्यास्त','MOONRISE':'चंद्रोदय','MOONSET':'चंद्रास्त',
-'English':'अंग्रेज़ी','Hindi':'हिंदी','Nakshatra':'नक्षत्र','Panchang':'पंचांग','Rahu':'राहु','Moon':'चंद्रमा','Sun':'सूर्य','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Ketu':'केतु'
+'English':'अंग्रेज़ी','Hindi':'हिंदी','Nakshatra':'नक्षत्र','Panchang':'पंचांग','Rahu':'राहु','Moon':'चंद्रमा','Sun':'सूर्य','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Ketu':'केतु',
+'Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.':'गणनाओं और पारंपरिक व्याख्याओं को अलग-अलग दिखाया जाता है। ये निश्चित भविष्यवाणियाँ नहीं हैं।','City / place':'शहर / स्थान','Date (YYYY-MM-DD)':'तिथि (वर्ष-महीना-दिन)','Uses the selected city\'s timezone and Hindu sunrise convention.':'चुने गए शहर के समय-क्षेत्र और हिंदू सूर्योदय पद्धति का उपयोग होता है।','Person 1: ':'पहला व्यक्ति: ','Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण के दिशात्मक अंकों के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।','Person 1 as groom':'पहला व्यक्ति वर के रूप में','Person 1 as bride':'पहला व्यक्ति वधू के रूप में','Second person’s name':'दूसरे व्यक्ति का नाम','DD/MM/YYYY':'दिन/महीना/वर्ष','10:21 AM':'१०:२१ पूर्वाह्न','Your calculated birth chart is ready.':'आपकी जन्म कुंडली की गणना पूरी है।','Panchang • ':'पंचांग • ','Ashtakoota • 36 Guna Milan':'अष्टकूट • ३६ गुण मिलान','← Back to home':'← होम पर जाएँ','Your chart themes':'आपकी कुंडली के मुख्य संकेत','Traditional practices':'पारंपरिक अभ्यास','Current sidereal transits':'वर्तमान निरयन गोचर','Calculating…':'गणना हो रही है…','Calculation failed.':'गणना नहीं हो सकी।','Not occurring in this local date':'इस स्थानीय तिथि में नहीं','After this Panchang day':'इस पंचांग दिवस के बाद','House ':'भाव ','H from Lagna':'वाँ भाव लग्न से','Retrograde':'वक्री'
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
 
@@ -82,6 +83,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   </View>;
   const line = (label:string,value:any) => <View style={{paddingVertical:9,borderBottomWidth:1,borderColor:'#EBD8C5'}}><Text style={{fontSize:10,color:'#806D68'}}>{label}</Text><Text style={{fontSize:14,fontWeight:'700',color:'#57182B',marginTop:3}}>{String(value ?? '—')}</Text></View>;
   const timeAt = (value:string) => value ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
+  const dateAt = (value:string) => value ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}).format(new Date(value+'T12:00:00')) : '—';
   const boolLabel = (value:any) => value===true?(lang==='hi'?'हाँ':'Yes'):value===false?(lang==='hi'?'नहीं':'No'):(lang==='hi'?'उपलब्ध नहीं':'Not available');
   return <View style={{backgroundColor:'#FFFCF7',borderRadius:20,padding:20,borderWidth:1,borderColor:'#EBD8C5'}}>
     <Text style={{fontSize:10,letterSpacing:2,fontWeight:'800',color:'#A64B25'}}>NAKSHATRA • VEDIC TOOLS</Text>
@@ -109,9 +111,9 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     </TouchableOpacity>
     {result ? <View style={{marginTop:18}}>
       {result.limbs ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Panchang • {result.date}</Text>
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Panchang • {dateAt(result.date)}</Text>
         {line('PLACE',result.place)}{line('WEEKDAY',lang==='hi'?result.weekday_hi:result.weekday)}{line('SUNRISE',timeAt(result.sunrise))}{line('SUNSET',timeAt(result.sunset))}{line('MOONRISE',result.moonrise?timeAt(result.moonrise):'Not occurring in this local date')}{line('MOONSET',result.moonset?timeAt(result.moonset):'Not occurring in this local date')}
-        {Object.entries(result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=><View key={k}>{line(k.toUpperCase(),v)}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
+        {Object.entries(lang==='hi'?(result.limbs_hi||result.limbs):result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=><View key={k}>{line(k.toUpperCase(),v)}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
         {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?timeAt(String(v)):'After this Panchang day'))}
         {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=><View key={k}>{line(k.replaceAll('_',' ').toUpperCase(),timeAt(v.start)+' – '+timeAt(v.end))}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.sunrise_convention_hi:result.sunrise_convention}</Text>
