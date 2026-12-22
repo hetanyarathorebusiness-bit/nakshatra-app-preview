@@ -29,6 +29,8 @@ def test_panchang_day_and_timings_are_location_aware():
     next_sunrise = datetime.fromisoformat(result["next_sunrise"])
     assert result["ayanamsa"] == "Lahiri (Chitrapaksha)"
     assert result["day_definition"] == "Sunrise to next sunrise"
+    assert "geocentric center" in result["sunrise_convention"]
+    assert "हिंदू सूर्योदय" in result["sunrise_convention_hi"]
     assert "moonrise" in result and "moonset" in result
     for key in ("moonrise", "moonset"):
         if result[key]:
