@@ -202,14 +202,14 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
     nadi_a,nadi_b=NADI[groom_nak],NADI[bride_nak]
     nadi_score=0 if nadi_a==nadi_b else 8
     factors=[
-      {"name":"Varna","score":varna_score,"maximum":1,"details":f"{groom_varna} / {bride_varna}"},
-      {"name":"Vashya","score":vashya_score,"maximum":2,"details":f"{VASHYA[groom_sign]} / {VASHYA[bride_sign]}"},
-      {"name":"Tara (Dina)","score":tara_score,"maximum":3,"details":"Two-way birth-star distance."},
-      {"name":"Yoni","score":yoni_score,"maximum":4,"details":f"{yoni_a} / {yoni_b}"},
-      {"name":"Graha Maitri","score":maitri_score,"maximum":5,"details":f"{groom_lord} / {bride_lord}"},
-      {"name":"Gana","score":gana_score,"maximum":6,"details":f"{gana_a} / {gana_b}"},
-      {"name":"Bhakoot","score":bhakoot_score,"maximum":7,"details":f"{SIGNS[bride_sign]} / {SIGNS[groom_sign]}"},
-      {"name":"Nadi","score":nadi_score,"maximum":8,"details":f"{nadi_a} / {nadi_b}"}
+      {"name":"Varna","score":varna_score,"maximum":1,"details":f"{groom_varna} / {bride_varna}","meaning":"Traditional sign-based Varna comparison. It is a cultural scoring convention, not a measure of a person's worth, education or social status."},
+      {"name":"Vashya","score":vashya_score,"maximum":2,"details":f"{VASHYA[groom_sign]} / {VASHYA[bride_sign]}","meaning":"Traditional sign-category comparison associated with mutual influence and cooperation. The category tables vary by lineage."},
+      {"name":"Tara (Dina)","score":tara_score,"maximum":3,"details":"Two-way birth-star distance.","meaning":"Compares the counted distance between the two birth Nakshatras in both directions under a nine-part cycle."},
+      {"name":"Yoni","score":yoni_score,"maximum":4,"details":f"{yoni_a} / {yoni_b}","meaning":"A symbolic animal-category comparison traditionally associated with temperament and intimacy; it is not a literal compatibility test."},
+      {"name":"Graha Maitri","score":maitri_score,"maximum":5,"details":f"{groom_lord} / {bride_lord}","meaning":"Compares the traditional relationship between the lords of the two Moon signs."},
+      {"name":"Gana","score":gana_score,"maximum":6,"details":f"{gana_a} / {gana_b}","meaning":"Compares the Deva, Manushya and Rakshasa Nakshatra groupings in one selected traditional table."},
+      {"name":"Bhakoot","score":bhakoot_score,"maximum":7,"details":f"{SIGNS[bride_sign]} / {SIGNS[groom_sign]}","meaning":"Uses the relative distance between the two Moon signs. Traditional cancellation rules can alter how a zero score is interpreted."},
+      {"name":"Nadi","score":nadi_score,"maximum":8,"details":f"{nadi_a} / {nadi_b}","meaning":"Compares the Adi, Madhya and Antya Nakshatra groupings. Regional exception rules require a fuller review."}
     ]
     total=round(sum(x["score"] for x in factors),1)
     same_sign=ra==rb; same_nak=na==nb
