@@ -1,22 +1,127 @@
-"""Chart-grounded astrology features. Interpretations are traditional, not deterministic claims."""
-from datetime import date
-from .panchang import calculate_panchang
+"""Traditional Ashtakoota matching and chart-based guidance.
 
+The selected scoring tables follow the Muhurta Chintamani / Bharatiya Jyotish
+variant documented in the source notes. Regional traditions differ; scores
+are cultural indicators, not a relationship verdict.
+"""
 SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
-GUNA_MAX = {"varna":1,"vashya":2,"tara":3,"yoni":4,"graha_maitri":5,"gana":6,"bhakoot":7,"nadi":8}
-NAK_LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"]
-GANA = ["Deva","Manushya","Rakshasa","Manushya","Deva","Manushya","Deva","Rakshasa","Rakshasa","Rakshasa","Manushya","Deva","Deva","Rakshasa","Deva","Rakshasa","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva"]
-REMEDY_BY_PLANET = {
- "Sun":("Surya","Traditional practice: offer water to the rising Sun and keep a steady morning routine."),
- "Moon":("Chandra","Traditional practice: maintain regular sleep, spend quiet time with family, and practice a calming evening routine."),
- "Mars":("Mangal","Traditional practice: channel energy into disciplined exercise and selfless service."),
- "Mercury":("Budha","Traditional practice: study, journaling, truthful communication and helping students."),
- "Jupiter":("Guru","Traditional practice: devote time to learning, teaching, gratitude and charitable support for education."),
- "Venus":("Shukra","Traditional practice: cultivate respectful relationships, art, cleanliness and generosity."),
- "Saturn":("Shani","Traditional practice: practice patience, consistent work and service to elderly or disadvantaged people."),
- "Rahu":("Rahu","Traditional practice: reduce impulsive decisions, keep routines and seek clarity before major commitments."),
- "Ketu":("Ketu","Traditional practice: meditation, focused study and acts of quiet service.")
+SIGN_LORDS = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"]
+VARNA = ["Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin"]
+VARNA_RANK = {"Shudra":0,"Vaishya":1,"Kshatriya":2,"Brahmin":3}
+VASHYA = ["Chatushpada","Chatushpada","Dvipada","Jalachara","Chatushpada","Dvipada","Dvipada","Keeta","Chatushpada","Jalachara","Jalachara","Jalachara"]
+VASHYA_TABLE = {
+ "Dvipada":{"Dvipada":2,"Chatushpada":0.5,"Jalachara":0.5,"Keeta":1},
+ "Chatushpada":{"Dvipada":0.5,"Chatushpada":2,"Jalachara":2,"Keeta":2},
+ "Jalachara":{"Dvipada":0.5,"Chatushpada":2,"Jalachara":2,"Keeta":2},
+ "Keeta":{"Dvipada":1,"Chatushpada":2,"Jalachara":2,"Keeta":2}
 }
+NAK_GANA = [
+ "Deva","Manushya","Rakshasa","Manushya","Deva","Manushya","Deva","Deva","Rakshasa",
+ "Rakshasa","Manushya","Manushya","Deva","Rakshasa","Deva","Rakshasa","Deva","Rakshasa",
+ "Rakshasa","Manushya","Manushya","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva"
+]
+GANA_TABLE = {
+ "Deva":{"Deva":6,"Manushya":5,"Rakshasa":1},
+ "Manushya":{"Deva":6,"Manushya":6,"Rakshasa":0},
+ "Rakshasa":{"Deva":0,"Manushya":0,"Rakshasa":6}
+}
+NAK_YONI = [
+ "Horse","Elephant","Sheep","Serpent","Serpent","Dog","Cat","Sheep","Cat",
+ "Rat","Rat","Cow","Buffalo","Tiger","Buffalo","Tiger","Deer","Deer",
+ "Dog","Monkey","Mongoose","Monkey","Lion","Horse","Lion","Cow","Elephant"
+]
+YONI_ORDER = ["Horse","Elephant","Sheep","Serpent","Dog","Cat","Rat","Cow","Buffalo","Tiger","Deer","Monkey","Mongoose","Lion"]
+YONI_MATRIX = [
+[4,2,3,2,2,3,3,3,0,1,3,2,2,1],
+[2,4,3,2,2,3,3,3,3,2,2,2,2,0],
+[3,3,4,3,2,3,1,3,3,1,3,0,3,1],
+[2,2,3,4,2,2,1,1,2,2,2,2,0,2],
+[2,2,2,2,4,1,1,2,2,1,0,2,2,1],
+[2,2,3,2,1,4,0,2,2,1,2,2,2,2],
+[2,2,2,1,1,0,4,2,2,2,2,2,2,1],
+[3,2,3,1,2,2,2,4,3,0,3,2,3,1],
+[0,3,3,2,2,2,2,3,4,1,2,2,2,3],
+[1,2,1,2,1,1,2,0,1,4,2,1,2,2],
+[3,2,3,2,0,2,2,3,2,1,4,2,2,2],
+[2,3,0,2,2,2,2,2,2,1,2,4,2,3],
+[2,2,3,0,2,2,2,3,2,2,2,2,4,2],
+[1,0,1,2,1,2,1,1,3,2,2,2,2,4]
+]
+NADI = [
+ "Adi","Madhya","Antya","Madhya","Adi","Madhya","Adi","Adi","Antya",
+ "Antya","Manushya","Manushya","Adi","Antya","Adi","Antya","Adi","Antya",
+ "Antya","Madhya","Madhya","Adi","Antya","Antya","Madhya","Madhya","Adi"
+]
+# Correct traditional Nadi group sequence, explicitly enumerated by star.
+NADI = [
+ "Adi","Madhya","Antya","Madhya","Madhya","Adi","Adi","Adi","Antya",
+ "Antya","Antya","Adi","Madhya","Antya","Antya","Antya","Adi","Adi",
+ "Adi","Madhya","Antya","Madhya","Madhya","Adi","Adi","Madhya","Antya"
+]
+FRIEND = {
+ "Sun":{"Moon","Mars","Jupiter"},"Moon":{"Sun","Mercury"},"Mars":{"Sun","Moon","Jupiter"},
+ "Mercury":{"Sun","Venus"},"Jupiter":{"Sun","Moon","Mars"},"Venus":{"Mercury","Saturn"},
+ "Saturn":{"Mercury","Venus"}
+}
+ENEMY = {
+ "Sun":{"Venus","Saturn"},"Moon":set(),"Mars":{"Mercury"},"Mercury":{"Moon"},
+ "Jupiter":{"Mercury","Venus"},"Venus":{"Sun","Moon"},"Saturn":{"Sun","Moon","Mars"}
+}
+REMEDY_BY_PLANET = {
+ "Sun":("Surya","Offer water to the rising Sun if this is part of your tradition; build a steady morning routine."),
+ "Moon":("Chandra","Keep regular sleep, spend quiet time with family, and practice a calming evening routine."),
+ "Mars":("Mangal","Channel energy into disciplined exercise and selfless service."),
+ "Mercury":("Budha","Study, journal, communicate truthfully and help students."),
+ "Jupiter":("Guru","Devote time to learning, teaching, gratitude and charitable support for education."),
+ "Venus":("Shukra","Cultivate respectful relationships, art, cleanliness and generosity."),
+ "Saturn":("Shani","Practice patience, consistent work and service to elderly or disadvantaged people."),
+ "Rahu":("Rahu","Reduce impulsive decisions, keep routines and seek clarity before major commitments."),
+ "Ketu":("Ketu","Practice meditation, focused study and quiet service.")
+}
+
+def _nak_index(p):
+    return int(p.get("nakshatra_index") or 0) - 1
+
+def _sign_index(p):
+    if p.get("sign_index") is not None: return int(p["sign_index"]) % 12
+    sign=p.get("sign")
+    if sign not in SIGNS: raise ValueError("Moon sign is missing from the chart.")
+    return SIGNS.index(sign)
+
+def _tara(from_nak, to_nak):
+    count=((to_nak-from_nak)%27)+1
+    remainder=count%9 or 9
+    return 0 if remainder in (3,5,7) else 1.5
+
+def _graha_maitri(a,b):
+    if a==b: return 5
+    a_friend=b in FRIEND.get(a,set()); a_enemy=b in ENEMY.get(a,set())
+    b_friend=a in FRIEND.get(b,set()); b_enemy=a in ENEMY.get(b,set())
+    if a_friend and b_friend: return 5
+    if (a_friend and not b_friend and not b_enemy) or (b_friend and not a_friend and not a_enemy): return 4
+    if not a_friend and not a_enemy and not b_friend and not b_enemy: return 3
+    if (a_friend and b_enemy) or (b_friend and a_enemy): return 1
+    if (not a_friend and not a_enemy and b_enemy) or (not b_friend and not b_enemy and a_enemy): return 0.5
+    return 0
+
+def _manglik(chart):
+    p=chart.get("planets",{})
+    mars=p.get("Mars",{})
+    house=mars.get("whole_sign_house")
+    moon_house=None
+    moon=p.get("Moon",{})
+    if moon.get("sign") in SIGNS and mars.get("sign") in SIGNS:
+        moon_house=((SIGNS.index(mars["sign"])-SIGNS.index(moon["sign"]))%12)+1
+    venus_house=None
+    venus=p.get("Venus",{})
+    if venus.get("sign") in SIGNS and mars.get("sign") in SIGNS:
+        venus_house=((SIGNS.index(mars["sign"])-SIGNS.index(venus["sign"]))%12)+1
+    sensitive={1,2,4,7,8,12}
+    return {"from_lagna":house in sensitive if house is not None else None,
+            "from_moon":moon_house in sensitive if moon_house is not None else None,
+            "from_venus":venus_house in sensitive if venus_house is not None else None,
+            "mars_house_from_lagna":house,
+            "note":"A basic Kuja/Manglik placement screen only. Regional rules, aspects, sign dignity and cancellation conditions are not calculated."}
 
 def horoscope(chart):
     planets=chart.get("planets",{})
@@ -24,59 +129,82 @@ def horoscope(chart):
     lagna=chart.get("lagna_details",{})
     dasha=chart.get("vimshottari_dasha",{})
     themes=[]
-    for name in ("Sun","Moon","Jupiter","Saturn","Mercury","Venus","Mars"):
+    for name in ("Sun","Moon","Jupiter","Saturn","Mercury","Venus","Mars","Rahu","Ketu"):
         p=planets.get(name,{})
         if p:
-            themes.append({"planet":name,"sign":p.get("sign"),"house":p.get("whole_sign_house"),"nakshatra":p.get("nakshatra")})
+            themes.append({"planet":name,"sign":p.get("sign"),"house":p.get("whole_sign_house"),"nakshatra":p.get("nakshatra"),"retrograde":p.get("retrograde",False)})
     return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
-      "lagna":lagna.get("sign"),
-      "themes":themes,
+      "lagna":lagna.get("sign"),"themes":themes,
       "dasha_at_birth":dasha.get("mahadasha_at_birth"),
-      "interpretation":"Traditional Vedic themes are offered as reflection, not certain predictions. House meanings depend on the stated whole-sign house convention. This summary does not calculate transits or a current running dasha.",
-      "guidance":[
-       "Use the chart as a reflective framework, not as a substitute for your own judgment.",
-       "For timing questions, calculate and validate current planetary transits and running dasha before drawing conclusions.",
-       "Turn any insight into a practical step you can evaluate in real life."
-      ]
+      "interpretation":"Traditional Vedic themes are offered as reflection, not certain predictions. This is a natal-chart overview; current transits and running dasha timing are not yet included.",
+      "guidance":["Use the chart as a reflective framework, not as a substitute for your own judgment.","Timing forecasts require a validated running dasha and transit calculation.","Turn any insight into a practical step you can evaluate in real life."]
     }
 
-def compatibility(chart_a, chart_b):
+def compatibility(chart_a, chart_b, person_a_role="groom"):
     a=chart_a.get("planets",{}).get("Moon",{})
     b=chart_b.get("planets",{}).get("Moon",{})
-    na=int(a.get("nakshatra_index",0))-1
-    nb=int(b.get("nakshatra_index",0))-1
-    ra=int(a.get("sign_index",SIGNS.index(a.get("sign","Aries"))))
-    rb=int(b.get("sign_index",SIGNS.index(b.get("sign","Aries"))))
-    # This is a transparent preliminary scorecard, not a complete classical Ashtakoota engine.
-    tara=((nb-na)%9 in (0,1,2,4,6,8)) + ((na-nb)%9 in (0,1,2,4,6,8))
-    gana_a=GANA[na] if 0<=na<27 else "Unknown"
-    gana_b=GANA[nb] if 0<=nb<27 else "Unknown"
+    na,nb=_nak_index(a),_nak_index(b)
+    ra,rb=_sign_index(a),_sign_index(b)
+    if not (0<=na<27 and 0<=nb<27): raise ValueError("Both charts need a valid Moon nakshatra index.")
+    # Ashtakoota tables are directional in the traditional groom/bride presentation.
+    groom_nak,bride_nak=(na,nb) if person_a_role=="groom" else (nb,na)
+    groom_sign,bride_sign=(ra,rb) if person_a_role=="groom" else (rb,ra)
+    groom_lord,bride_lord=SIGN_LORDS[groom_sign],SIGN_LORDS[bride_sign]
+    groom_varna,bride_varna=VARNA[groom_sign],VARNA[bride_sign]
+    varna_score=1 if VARNA_RANK[groom_varna]>=VARNA_RANK[bride_varna] else 0
+    vashya_score=VASHYA_TABLE[VASHYA[bride_sign]][VASHYA[groom_sign]]
+    tara_score=round(_tara(bride_nak,groom_nak)+_tara(groom_nak,bride_nak),1)
+    yoni_a,yoni_b=NAK_YONI[groom_nak],NAK_YONI[bride_nak]
+    yoni_score=YONI_MATRIX[YONI_ORDER.index(yoni_a)][YONI_ORDER.index(yoni_b)]
+    maitri_score=_graha_maitri(bride_lord,groom_lord)
+    gana_a,gana_b=NAK_GANA[groom_nak],NAK_GANA[bride_nak]
+    gana_score=GANA_TABLE[gana_b][gana_a]
+    distance=(groom_sign-bride_sign)%12
+    bhakoot_score=0 if distance in (1,4,5,7,8,11) else 7
+    nadi_a,nadi_b=NADI[groom_nak],NADI[bride_nak]
+    nadi_score=0 if nadi_a==nadi_b else 8
     factors=[
-      {"name":"Tara (star distance)","score":round(3*int(tara)/2,1),"maximum":3,"note":"Preliminary distance-based indicator."},
-      {"name":"Gana (temperament)","score":6 if gana_a==gana_b else 3 if "Manushya" in (gana_a,gana_b) else 1,"maximum":6,"note":f"{gana_a} / {gana_b}; traditional category comparison."},
-      {"name":"Moon-sign distance","score":7 if (rb-ra)%12 in (0,2,3,4,6,7,9,10) else 2,"maximum":7,"note":"Simplified sign-distance screen; not a full Bhakoot rule."}
+      {"name":"Varna","score":varna_score,"maximum":1,"details":f"{groom_varna} / {bride_varna}"},
+      {"name":"Vashya","score":vashya_score,"maximum":2,"details":f"{VASHYA[groom_sign]} / {VASHYA[bride_sign]}"},
+      {"name":"Tara (Dina)","score":tara_score,"maximum":3,"details":"Two-way birth-star distance."},
+      {"name":"Yoni","score":yoni_score,"maximum":4,"details":f"{yoni_a} / {yoni_b}"},
+      {"name":"Graha Maitri","score":maitri_score,"maximum":5,"details":f"{groom_lord} / {bride_lord}"},
+      {"name":"Gana","score":gana_score,"maximum":6,"details":f"{gana_a} / {gana_b}"},
+      {"name":"Bhakoot","score":bhakoot_score,"maximum":7,"details":f"{SIGNS[bride_sign]} / {SIGNS[groom_sign]}"},
+      {"name":"Nadi","score":nadi_score,"maximum":8,"details":f"{nadi_a} / {nadi_b}"}
     ]
     total=round(sum(x["score"] for x in factors),1)
-    return {"method":"Preliminary compatibility indicators (not full Ashtakoota / 36-guna Milan)","score":total,"maximum":16,"factors":factors,
-      "person_a":{"moon_sign":a.get("sign"),"nakshatra":a.get("nakshatra")},
-      "person_b":{"moon_sign":b.get("sign"),"nakshatra":b.get("nakshatra")},
-      "limitations":["No full Varna, Vashya, Yoni, Graha Maitri, Nadi or classical Bhakoot calculations yet.","Manglik analysis and cancellation rules are not included.","Compatibility is not a verdict on a relationship; communication, consent and shared values matter."]}
+    same_sign=ra==rb; same_nak=na==nb
+    same_pada=a.get("pada")==b.get("pada")
+    bhakoot_cancel=(bhakoot_score==0 and (groom_lord==bride_lord or (groom_lord in FRIEND.get(bride_lord,set()) and bride_lord in FRIEND.get(groom_lord,set()))) and nadi_score>0)
+    nadi_cancel=nadi_score==0 and ((same_sign and not same_nak) or (same_nak and not same_sign) or (same_nak and same_sign and not same_pada))
+    exceptions=[]
+    if bhakoot_cancel: exceptions.append("A traditional Bhakoot exception may apply because the sign lords are identical or mutual friends and Nadi is not the same. Verify with the chosen lineage.")
+    if nadi_cancel: exceptions.append("A traditional Nadi exception may apply based on sign, nakshatra or pada difference. Verify with the chosen lineage.")
+    if not exceptions: exceptions.append("No listed Bhakoot/Nadi exception was identified by this selected rule set.")
+    manglik_a,manglik_b=_manglik(chart_a),_manglik(chart_b)
+    return {
+      "method":"Ashtakoota / 36-guna Milan — Muhurta Chintamani table variant",
+      "orientation":{"person_a_role":person_a_role,"person_b_role":"bride" if person_a_role=="groom" else "groom","note":"Varna and Gana are directional in this traditional presentation. Swap roles to see the alternate orientation."},
+      "score":total,"maximum":36,"factors":factors,
+      "person_a":{"moon_sign":a.get("sign"),"nakshatra":a.get("nakshatra"),"pada":a.get("pada")},
+      "person_b":{"moon_sign":b.get("sign"),"nakshatra":b.get("nakshatra"),"pada":b.get("pada")},
+      "dosha_indicators":{"bhakoot":bhakoot_score==0,"nadi":nadi_score==0,"manglik_person_a":manglik_a,"manglik_person_b":manglik_b},
+      "traditional_exceptions":exceptions,
+      "limitations":["Published traditions use differing Vashya/Yoni/Gana tables; this result declares one table variant rather than pretending all schools agree.","Mangal dosha here is only a basic Mars-house screen; cancellation, aspects and full chart synthesis are not included.","A guna score is not a verdict on a relationship. Communication, consent, values and lived compatibility matter."]
+    }
 
 def remedies(chart):
     planets=chart.get("planets",{})
-    # Select placements with traditionally challenging house emphasis as a conservative reflection prompt.
     candidates=[]
     for name in ("Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"):
         p=planets.get(name,{})
-        house=p.get("whole_sign_house")
-        if house in (6,8,12):
-            candidates.append((name,house))
-    if not candidates:
-        candidates=[("Saturn",None),("Moon",None)]
+        if p.get("whole_sign_house") in (6,8,12): candidates.append((name,p.get("whole_sign_house")))
+    if not candidates: candidates=[("Saturn",None),("Moon",None)]
     out=[]
     for name,house in candidates[:4]:
         deity,practice=REMEDY_BY_PLANET[name]
         out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice})
-    return {"items":out,"safety":"These are optional cultural or spiritual practices, not proven treatments or guaranteed ways to change outcomes. No gemstones, costly rituals, fasting, medication changes or financial decisions are prescribed.","basis":"Selected from chart placements in houses 6, 8 and 12 as reflection prompts only; this is not a complete shadbala, dosha or remedial-strength assessment."}
+    return {"items":out,"safety":"Optional cultural or spiritual practices, not proven treatments or guaranteed ways to change outcomes. No gemstones, costly rituals, fasting, medication changes or financial decisions are prescribed.","basis":"These are reflection prompts based on placements in houses 6, 8 and 12, not a complete shadbala, dosha or remedial-strength assessment."}
