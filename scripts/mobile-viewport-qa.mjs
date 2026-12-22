@@ -173,7 +173,12 @@ try {
         if (!(await page.getByText(label, { exact: true }).count())) failures.push(size.name + " Hindi compatibility role option missing: " + label);
       }
       const secondName = page.getByPlaceholder("पूरा नाम");
-      if (!(await secondName.count()) || !(await secondName.isVisible())) failures.push(size.name + " Hindi second-person compatibility form missing");
+      const secondDate = page.getByPlaceholder("दिन/महीना/वर्ष");
+      const secondTime = page.getByPlaceholder("22:21");
+      const secondPlace = page.getByPlaceholder("शहर, राज्य, देश");
+      for (const [label, input] of [["name", secondName], ["date", secondDate], ["time", secondTime], ["place", secondPlace]]) {
+        if (!(await input.count()) || !(await input.isVisible())) failures.push(size.name + " Hindi compatibility field missing: " + label);
+      }
       await checkOverflow("compatibility-feature");
       await page.screenshot({ path: path.join(output, size.name + "-compatibility.png"), fullPage: true });
       await backHome();
