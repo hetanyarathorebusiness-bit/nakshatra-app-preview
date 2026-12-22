@@ -134,8 +134,16 @@ const HI: Record<string,string> = {
 'DAILY VIEW':'दैनिक जानकारी',
 '← Back':'← पीछे जाएँ',
 
+,
+'Please enter a valid birth time.':'कृपया जन्म का सही समय दर्ज करें।',
+'Invalid birth date.':'जन्म तिथि सही नहीं है।',
+'Backend connection is not configured.':'सेवा से जुड़ाव निर्धारित नहीं है।',
+'Birth time does not exist in this timezone because of a daylight-saving clock change.':'इस समय-क्षेत्र में घड़ी बदलने के कारण यह जन्म समय मौजूद नहीं है।',
+'Birth time is ambiguous in this timezone because clocks change. A precise UTC offset is required.':'घड़ी बदलने के कारण इस समय-क्षेत्र में जन्म समय के दो अर्थ हो सकते हैं। सही UTC अंतर आवश्यक है।'
+
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
+const localiseError = (value: string, language: Lang) => { if (language !== 'hi') return value; const translated = translateHi(value); const words = translated.match(/\\b[A-Za-z]{3,}\\b/g) || []; const allowed = new Set(['API','PDF','UTC','AI']); return words.some(word => !allowed.has(word.toUpperCase())) ? 'अनुरोध पूरा नहीं हो सका। कृपया विवरण जाँचें और दोबारा प्रयास करें।' : translated; };
 const formatBirthDate = (raw: string) => { const digits = raw.replace(/\D/g, '').slice(0, 8); if (digits.length <= 2) return digits; if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2); return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4); };
 const normalizeBirthTime = (raw: string, lang: Lang) => { const value=raw.trim(); if(lang!=='hi') return value; const h24=value.match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if(h24) return String(Number(h24[1])).padStart(2,'0')+':'+h24[2]; const h12=value.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i); if(!h12) return value; let hour=Number(h12[1])%12; if(h12[3].toUpperCase()==='PM') hour+=12; return String(hour).padStart(2,'0')+':'+h12[2]; };
 const toApiBirthTime = (value: string) => { const h24=value.match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if(h24) return String(Number(h24[1])).padStart(2,'0')+':'+h24[2]+':00'; const h12=value.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i); if(!h12) throw new Error('Please enter a valid birth time.'); let hour=Number(h12[1])%12; if(h12[3].toUpperCase()==='PM') hour+=12; return String(hour).padStart(2,'0')+':'+h12[2]+':00'; };
@@ -179,6 +187,7 @@ export default function App() {
   const [guidedAnswers, setGuidedAnswers] = useState<GuidedAnswer[]>([]);
   const [guidedBusy, setGuidedBusy] = useState(false);
 
+  const [rishiMode, setRishiMode] = useState<'ai' | 'rules' | null>(null);
   const [rishiMessages, setRishiMessages] = useState<string[]>(['Namaste. I’m Rishi, your Vedic astrology guide. Start by sharing your birth date, exact birth time and birthplace in the Kundli section, then tell me what you would like to explore. I will clearly distinguish verified chart data from interpretation.']);
   const [chartData, setChartData] = useState<any>(null);
   const [apiBusy, setApiBusy] = useState(false);
@@ -320,7 +329,7 @@ export default function App() {
                 </View>)}
               </View>
             </>}
-            {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
+            {apiError !== '' && <Text style={s.error}>{localiseError(apiError, lang)}</Text>}
             <Text style={s.noteText}>{API_BASE_URL ? 'Birth details are sent to the configured Nakshatra backend for calculation.' : t.note}</Text>
             <TouchableOpacity style={s.secondary} onPress={() => setSubmitted(null)}><Text style={s.secondaryText}>{t.edit}</Text></TouchableOpacity>
           </> : <>
@@ -328,14 +337,14 @@ export default function App() {
             {field('date', t.date, t.dateHint, '24/04/2007', 'numbers-and-punctuation')}
             {field('time', t.time, t.timeHint, lang==='hi'?'22:21':'10:21 PM', 'numbers-and-punctuation')}
             {field('place', t.place, t.placeHint, lang==='hi'?'जयपुर, राजस्थान, भारत':'Jaipur, Rajasthan, India')}
-            {error !== '' && <Text style={s.error}>{error}</Text>}
+            {error !== '' && <Text style={s.error}>{localiseError(error, lang)}</Text>}
             <TouchableOpacity style={s.primary} onPress={submit}><Text style={s.primaryText}>{t.continue} →</Text></TouchableOpacity>
           </>}
         </View> : tab === 'rishi' ? <View style={s.panel}>
           <Text style={s.panelEyebrow}>YOUR PERSONAL VEDIC GUIDE</Text>
           <Text style={s.panelTitle}>Meet Rishi</Text>
           <Text style={s.panelSub}>Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.</Text>
-          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? 'Connected to Nakshatra services. Your reading is grounded in your calculated chart and the built-in Vedic interpretation engine. Open-ended generative AI will be added when customer revenue funds it.' : 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.'}</Text></View>
+          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? (lang === 'hi' ? 'ऋषि आपकी गणना की गई कुंडली के आधार पर उत्तर देता है। हर उत्तर के साथ नियम-आधारित या AI-जनित होने का संकेत दिखेगा। ज्योतिष पारंपरिक व्याख्या है, निश्चित भविष्यवाणी नहीं।' : 'Rishi answers from your calculated chart. Each response is labelled as rule-based or AI-generated. Astrology is traditional interpretation, not certainty.') : (lang === 'hi' ? 'पूर्वावलोकन मोड: ऋषि का संवाद पटल उपलब्ध है; कुंडली-आधारित उत्तर पाने के लिए सेवा का पता निर्धारित करें।' : 'Preview mode: Rishi’s interface is available. Configure the backend URL to enable chart-grounded responses.')}</Text></View>
           <View style={s.planCard}>
             <Text style={s.inputLabel}>CHOOSE YOUR EXPERIENCE</Text>
             <Text style={s.planDesc}>Chat freely with Rishi, or answer a short guided interview to shape a personalised Kundli reading.</Text>
@@ -361,13 +370,15 @@ export default function App() {
                 try {
                   const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: [] }) });
                   const result = await response.json(); if (!response.ok) throw new Error(result.detail || 'Rishi could not prepare your reading.');
+                  setRishiMode(result.ai_generated ? 'ai' : 'rules');
                   setRishiMessages(current => [...current, 'My guided reading preferences: ' + guidedAnswers.map(a => a.answer).join('; '), result.answer]);
                 } catch (e: any) { setApiError(e?.message || 'Could not reach Rishi.'); } finally { setGuidedBusy(false); }
               }}><Text style={s.primaryText}>{guidedBusy ? 'Preparing your reading…' : 'Generate my Kundli reading →'}</Text></TouchableOpacity>}
             </View>
             {!chartData && <Text style={s.hint}>First calculate your birth chart in the Kundli tab. Your answers guide the interpretation; birth data powers the actual chart.</Text>}
           </View>}
-                    {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
+                    {rishiMode && <View style={s.status}><Text style={s.statusText}>{rishiMode === 'ai' ? (lang === 'hi' ? 'AI-जनित उत्तर' : 'AI-generated response') : (lang === 'hi' ? 'नियम-आधारित कुंडली विश्लेषण' : 'Rule-based chart reading')}</Text></View>}
+           {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
           <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder={lang === 'hi' ? 'मेरा दसवाँ भाव करियर के बारे में क्या बताता है?' : 'e.g. What does my 10th house say about career?'} placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
           {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
@@ -380,6 +391,7 @@ export default function App() {
               const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: rishiMessages.map((content, index) => ({ role: index % 2 === 0 ? "assistant" : "user", content })) }) });
               const result = await response.json();
               if (!response.ok) throw new Error(result.detail || 'Rishi could not respond.');
+              setRishiMode(result.ai_generated ? 'ai' : 'rules');
               setRishiMessages(current => [...current, result.answer]);
             } catch (e: any) { setApiError(e?.message || 'Could not reach Rishi.'); }
             finally { setApiBusy(false); }
@@ -406,7 +418,7 @@ export default function App() {
               <Text style={s.inputLabel}>{lang === 'hi' ? 'पृष्ठों की संख्या' : 'Number of pages'}</Text>
               <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder={lang === 'hi' ? '१५ से २००' : '15 to 200'} placeholderTextColor="#A0A1A7" style={s.textInput} />
               <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(Number(customPages))}><Text style={s.primaryText}>{reportBusy ? (lang === 'hi' ? 'पीडीएफ बन रही है…' : 'Generating PDF…') : (lang === 'hi' ? 'व्यक्तिगत पीडीएफ बनाएँ →' : 'Generate personalised PDF →')}</Text></TouchableOpacity>
-              {reportMessage !== '' && <Text style={s.noteText}>{reportMessage}</Text>}
+              {reportMessage !== '' && <Text style={s.noteText}>{localiseError(reportMessage, lang)}</Text>}
             </View>
           </View>
           {reportMessage !== '' && <View style={s.status}><Text style={s.statusText}>{reportMessage}</Text></View>}
