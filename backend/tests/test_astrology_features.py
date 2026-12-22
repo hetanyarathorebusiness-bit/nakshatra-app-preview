@@ -112,3 +112,15 @@ def test_gana_exception_is_reported_for_same_sign_different_nakshatras():
     assert result["dosha_indicators"]["gana_cancelled"] is True
     assert any("Gana exception" in item for item in result["traditional_exceptions"])
     assert any("गण के लिए पारंपरिक अपवाद" in item for item in result["traditional_exceptions_hi"])
+
+
+def test_gana_exception_uses_both_rasi_and_navamsa_lord_friendship_in_role_order():
+    bride = chart("Taurus", 1, pada=1)
+    groom = chart("Virgo", 2, pada=2)
+    bride["planets"]["Moon"]["navamsa"] = {"sign": "Virgo"}
+    groom["planets"]["Moon"]["navamsa"] = {"sign": "Taurus"}
+    result = compatibility(bride, groom, "bride")
+    gana = next(item for item in result["factors"] if item["name"] == "Gana")
+    assert gana["score"] == 5
+    assert result["dosha_indicators"]["gana"] is True
+    assert result["dosha_indicators"]["gana_cancelled"] is True
