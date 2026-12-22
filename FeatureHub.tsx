@@ -23,6 +23,15 @@ const HI: Record<string,string> = {
 'English':'अंग्रेज़ी','Hindi':'हिंदी','Nakshatra':'नक्षत्र','Panchang':'पंचांग','Rahu':'राहु','Moon':'चंद्रमा','Sun':'सूर्य','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Ketu':'केतु','City / place':'शहर / स्थान','Date (YYYY-MM-DD)':'तिथि (वर्ष-महीना-दिन)','Uses the selected city\'s timezone and Hindu sunrise convention.':'चुने गए शहर के समय-क्षेत्र और हिंदू सूर्योदय पद्धति का उपयोग होता है।','Person 1: ':'पहला व्यक्ति: ','Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण के दिशात्मक अंकों के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।','Person 1 as groom':'पहला व्यक्ति वर के रूप में','Person 1 as bride':'पहला व्यक्ति वधू के रूप में','Second person’s name':'दूसरे व्यक्ति का नाम','DD/MM/YYYY':'दिन/महीना/वर्ष','10:21 AM':'१०:२१ पूर्वाह्न','Your calculated birth chart is ready.':'आपकी जन्म कुंडली की गणना पूरी है।','Panchang • ':'पंचांग • ','Ashtakoota • 36 Guna Milan':'अष्टकूट • ३६ गुण मिलान','← Back to home':'← होम पर जाएँ','Your chart themes':'आपकी कुंडली के मुख्य संकेत','Traditional practices':'पारंपरिक अभ्यास','Current sidereal transits':'वर्तमान निरयन गोचर','Calculating…':'गणना हो रही है…','Calculation failed.':'गणना नहीं हो सकी।','Not occurring in this local date':'इस स्थानीय तिथि में नहीं','After this Panchang day':'इस पंचांग दिवस के बाद','House ':'भाव ','H from Lagna':'वाँ भाव लग्न से','Retrograde':'वक्री'
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
+const localiseError = (value: string) => {
+  if (lang !== 'hi') return value;
+  const translated = translateHi(value);
+  const words = translated.match(/\\b[A-Za-z]{3,}\\b/g) || [];
+  const allowed = new Set(['API','PDF','UTC','AI']);
+  return words.some(word => !allowed.has(word.toUpperCase()))
+    ? 'अनुरोध पूरा नहीं हो सका। कृपया विवरण जाँचें और दोबारा प्रयास करें।'
+    : translated;
+};
 
 
 import React, { useState } from 'react';
@@ -104,7 +113,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       {field('time','Time of birth','10:21 AM')}
       {field('place','Place of birth','City, State, Country')}
     </> : <Text style={{fontSize:12,color:'#806D68'}}>{chartData?.chart ? 'Your calculated birth chart is ready.' : 'Calculate your birth chart first in the Kundli section.'}</Text>}
-    {error ? <Text style={{color:'#B23A32',fontSize:12,marginTop:10}}>{error}</Text> : null}
+    {error ? <Text style={{color:'#B23A32',fontSize:12,marginTop:10}}>{localiseError(error)}</Text> : null}
     <TouchableOpacity onPress={calculate} disabled={busy} style={{backgroundColor:'#E5A13A',padding:14,borderRadius:11,alignSelf:'flex-start',marginTop:16}}>
       <Text style={{fontWeight:'800',color:'#57182B'}}>{busy ? 'Calculating…' : isMatch ? 'Calculate compatibility →' : 'Calculate now →'}</Text>
     </TouchableOpacity>
