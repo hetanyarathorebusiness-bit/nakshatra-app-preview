@@ -55,15 +55,19 @@ def test_pdf_renderer_accepts_generated_page_narratives():
 def test_mars_position_matches_independent_jpl_horizons_fixture():
     # JPL Horizons published apparent geocentric ecliptic coordinates for Mars
     # at JD 2457686.5 TT (2016-10-25 00:00 TT), quantities 2 and 31.
-    # Source: Swiss Ephemeris Appendix C, section 8.3.5, which reproduces the
-    # NASA JPL Horizons fixture and documents the reference-frame difference.
+    # Source: Swiss Ephemeris Appendix C, section 8.3.5. The default Swiss
+    # Ephemeris frame (IAU 2000/2006) differs from Horizons' IAU 1976/1980
+    # apparent frame by about 46–49 mas in longitude and up to 41 mas in
+    # latitude for this epoch. 0.00002 degrees (~72 mas) allows that documented
+    # frame offset plus compressed-ephemeris precision without a loose 0.72"
+    # tolerance. This is a tropical reference fixture, not a sidereal-chart test.
     jd_tt = 2457686.5
     jd_ut = jd_tt
     for _ in range(4):
         jd_ut = jd_tt - swe.deltat(jd_ut)
     position, _flags = swe.calc_ut(jd_ut, swe.MARS, swe.FLG_SWIEPH | swe.FLG_SPEED)
-    assert abs(position[0] - 288.9700709) < 0.0002
-    assert abs(position[1] - (-2.0525054)) < 0.0002
+    assert abs(position[0] - 288.9700709) < 0.00002
+    assert abs(position[1] - (-2.0525054)) < 0.00002
 
 
 def test_birth_timezone_rejects_nonexistent_daylight_saving_time():
