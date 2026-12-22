@@ -26,7 +26,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   const [panchangDate, setPanchangDate] = useState(() => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); });
   const [personARole, setPersonARole] = useState<'groom'|'bride'>('groom');
   const [second, setSecond] = useState<Person>({name:'',date:'',time:'',place:''});
-  const formatBirthDate = (raw: string) => { const digits=raw.replace(/\\D/g,'').slice(0,8); if(digits.length<=2)return digits; if(digits.length<=4)return digits.slice(0,2)+'/'+digits.slice(2); return digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4); };
+  const formatBirthDate = (raw: string) => { const digits=raw.replace(/\D/g,'').slice(0,8); if(digits.length<=2)return digits; if(digits.length<=4)return digits.slice(0,2)+'/'+digits.slice(2); return digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4); };
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
