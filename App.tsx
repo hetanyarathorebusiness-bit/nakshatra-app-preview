@@ -138,7 +138,7 @@ export default function App() {
   };
   const generateCustomReport = async () => {
     const pageCount = Number(customPages);
-    if (!Number.isInteger(pageCount) || pageCount < 15 || pageCount > 100) { setReportMessage('Choose a whole number between 15 and 100 pages.'); return; }
+    if (!Number.isInteger(pageCount) || pageCount < 15 || pageCount > 200) { setReportMessage('Choose a whole number between 15 and 200 pages.'); return; }
     if (!API_BASE_URL) { setReportMessage('PDF service is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
     if (!chartData?.chart || !chartData?.signature || !submitted) { setReportMessage('Add your birth details and calculate your chart first.'); setTab('charts'); return; }
     const [day, month, year] = submitted.date.split('/');
@@ -285,10 +285,10 @@ export default function App() {
               <TouchableOpacity style={s.primary} onPress={() => { setSelectedPlan('detailed'); setCheckoutMessage(''); }}><Text style={s.primaryText}>{t.choose} →</Text></TouchableOpacity>
             </View>
             <View style={s.planCard}>
-              <Text style={s.planName}>Custom AI-generated Kundli (15–100 pages)</Text>
+              <Text style={s.planName}>Custom AI-generated Kundli (15–200 pages)</Text>
               <Text style={s.planDesc}>Generate a personalised PDF from your calculated chart. Requires a calculated birth chart and live backend connection.</Text>
               <Text style={s.inputLabel}>Number of pages</Text>
-              <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder="15 to 100" placeholderTextColor="#A0A1A7" style={s.textInput} />
+              <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder="15 to 200" placeholderTextColor="#A0A1A7" style={s.textInput} />
               <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={generateCustomReport}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate personalised PDF →'}</Text></TouchableOpacity>
               {reportMessage !== '' && <Text style={s.noteText}>{reportMessage}</Text>}
             </View>
