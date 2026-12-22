@@ -15,7 +15,7 @@ def test_chart_has_expected_calculated_fields():
     assert len(chart["planets"])==9
     assert len(chart["houses"])==12
     assert chart["lagna_details"]["sign"] in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
-    assert chart["planets"]["Moon"]["nakshatra"]
+    assert chart["planets"]["Moon"]["nakshatra"]\n    assert chart["lagna_navamsa"]["sign"]\n    assert chart["planets"]["Moon"]["navamsa"]["sign"]\n    assert chart["vimshottari_dasha"]["mahadasha_at_birth"]\n    assert chart["vimshottari_dasha"]["balance_at_birth_years"] > 0
 
 def test_pdf_page_count_matches_requested_length():
     chart=build_chart(SAMPLE)
