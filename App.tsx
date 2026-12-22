@@ -182,7 +182,7 @@ export default function App() {
           <Text style={s.panelEyebrow}>YOUR PERSONAL VEDIC GUIDE</Text>
           <Text style={s.panelTitle}>Meet Rishi</Text>
           <Text style={s.panelSub}>Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.</Text>
-          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>Preview mode: Rishi’s conversation interface is ready to explore. Live AI responses and verified chart calculations still need a secure backend and astrology engine.</Text></View>
+          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? 'Connected to the Nakshatra API. Rishi uses your signed chart data for personalised responses.' : 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.'}</Text></View>
           {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
           <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder="e.g. What does my 10th house say about career?" placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
