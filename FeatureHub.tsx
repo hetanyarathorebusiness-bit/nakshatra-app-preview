@@ -77,7 +77,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     {result ? <View style={{marginTop:18}}>
       {result.limbs ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Panchang • {result.date}</Text>
-        {line('PLACE',result.place)}{line('WEEKDAY',result.weekday)}{line('SUNRISE',new Date(result.sunrise).toLocaleTimeString())}{line('SUNSET',new Date(result.sunset).toLocaleTimeString())}
+        {line('PLACE',result.place)}{line('WEEKDAY',result.weekday)}{line('SUNRISE',new Date(result.sunrise).toLocaleTimeString())}{line('SUNSET',new Date(result.sunset).toLocaleTimeString())}{line('MOONRISE',result.moonrise?new Date(result.moonrise).toLocaleTimeString():'Not occurring in this local date')}{line('MOONSET',result.moonset?new Date(result.moonset).toLocaleTimeString():'Not occurring in this local date')}
         {Object.entries(result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=>line(k.toUpperCase(),v))}
         {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?new Date(String(v)).toLocaleTimeString():'After this Panchang day'))}
         {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=>line(k.replaceAll('_',' ').toUpperCase(),new Date(v.start).toLocaleTimeString()+' – '+new Date(v.end).toLocaleTimeString()))}
