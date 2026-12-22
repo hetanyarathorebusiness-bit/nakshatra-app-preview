@@ -23,4 +23,15 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
       - run: pip install -r requirements.txt
-      - run: PYTHONPATH=. pytest -q
+      - name: Run backend tests and generate PDF review samples
+        env:
+          NAKSHATRA_SAVE_PDF_ARTIFACTS: "1"
+        run: PYTHONPATH=. pytest -q
+      - name: Upload English and Hindi PDF review samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kundli-pdf-review-samples
+          path: backend/test-artifacts/*.pdf
+          if-no-files-found: ignore
+          retention-days: 1
