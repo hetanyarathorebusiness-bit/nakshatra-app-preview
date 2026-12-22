@@ -78,13 +78,17 @@ export default function App() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
   const [rishiInput, setRishiInput] = useState('');
   const [rishiMessages, setRishiMessages] = useState<string[]>(['Namaste. I’m Rishi, your Vedic astrology guide. Start by sharing your birth date, exact birth time and birthplace in the Kundli section, then tell me what you would like to explore. I will clearly distinguish verified chart data from interpretation.']);
+  const [chartData, setChartData] = useState<any>(null);
+  const [apiBusy, setApiBusy] = useState(false);
+  const [apiError, setApiError] = useState('');
+  const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const update = (key: keyof BirthDetails, value: string) => {
     setDetails(current => ({ ...current, [key]: value }));
     setError('');
   };
-  const submit = () => {
+  const submit = async () => {
     if (!details.name.trim() || !details.date.trim() || !details.time.trim() || !details.place.trim()) {
       setError(t.required); return;
     }
@@ -94,8 +98,24 @@ export default function App() {
     if (!/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim())) {
       setError(t.timeError); return;
     }
-    setSubmitted({ ...details, name: details.name.trim(), date: details.date.trim(), time: details.time.trim(), place: details.place.trim() });
-    setError('');
+    const clean = { ...details, name: details.name.trim(), date: details.date.trim(), time: details.time.trim(), place: details.place.trim() };
+    setSubmitted(clean); setError(''); setApiError(''); setChartData(null);
+    if (API_BASE_URL) {
+      const [day, month, year] = clean.date.split('/');
+      const parsedTime = clean.time.match(/^(\\d{1,2}):(\\d{2})\\s?(AM|PM)$/i);
+      if (!parsedTime) { setApiError('Please enter a valid birth time.'); return; }
+      let hour = Number(parsedTime[1]) % 12;
+      if (parsedTime[3].toUpperCase() === 'PM') hour += 12;
+      const birth_time = `${String(hour).padStart(2, '0')}:${parsedTime[2]}:00`;
+      setApiBusy(true);
+      try {
+        const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/chart/from-place`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: clean.name, birth_date: `${year}-${month}-${day}`, birth_time, place: clean.place }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || 'Chart calculation failed.');
+        setChartData(result);
+      } catch (e: any) { setApiError(e?.message || 'Could not reach Nakshatra services.'); }
+      finally { setApiBusy(false); }
+    }
   };
   const field = (key: keyof BirthDetails, label: string, hint: string, placeholder: string, keyboardType: 'default' | 'numbers-and-punctuation' = 'default') => (
     <View style={s.input} key={key}>
@@ -145,7 +165,10 @@ export default function App() {
               <View style={s.reviewRow} key={label}><Text style={s.reviewLabel}>{label}</Text><Text style={s.reviewValue}>{value}</Text></View>
             )}
             <View style={s.status}><Text style={s.statusText}>{t.status}</Text></View>
-            <Text style={s.noteText}>{t.note}</Text>
+            {apiBusy && <Text style={s.hint}>Calculating your sidereal birth chart…</Text>}
+            {chartData && <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.lagna_details?.sign} • Moon: {chartData.planets?.Moon?.sign} • Nakshatra: {chartData.planets?.Moon?.nakshatra}</Text></View>}
+            {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
+            <Text style={s.noteText}>{API_BASE_URL ? 'Birth details are sent to the configured Nakshatra backend for calculation.' : t.note}</Text>
             <TouchableOpacity style={s.secondary} onPress={() => setSubmitted(null)}><Text style={s.secondaryText}>{t.edit}</Text></TouchableOpacity>
           </> : <>
             {field('name', t.name, t.nameHint, 'e.g. Aanya Sharma')}
@@ -163,7 +186,20 @@ export default function App() {
           {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
           <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder="e.g. What does my 10th house say about career?" placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
-          <TouchableOpacity style={s.primary} onPress={() => { if (rishiInput.trim()) { setRishiMessages(current => [...current, rishiInput.trim(), 'I’ve got your question. To give a genuinely personalised reading, I need your verified birth chart first. Add your birth details in Kundli; live chart analysis will be connected in the next build.']); setRishiInput(''); } }}><Text style={s.primaryText}>Send to Rishi →</Text></TouchableOpacity>
+          {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
+          <TouchableOpacity style={s.primary} disabled={apiBusy} onPress={async () => {
+            if (!rishiInput.trim()) return;
+            if (!API_BASE_URL) { setApiError('Live Rishi is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
+            if (!chartData) { setApiError('First create your birth chart in the Kundli tab.'); return; }
+            const question = rishiInput.trim(); setRishiMessages(current => [...current, question]); setRishiInput(''); setApiBusy(true); setApiError('');
+            try {
+              const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData, language: lang, history: [] }) });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.detail || 'Rishi could not respond.');
+              setRishiMessages(current => [...current, result.answer]);
+            } catch (e: any) { setApiError(e?.message || 'Could not reach Rishi.'); }
+            finally { setApiBusy(false); }
+          }}><Text style={s.primaryText}>{apiBusy ? 'Working…' : 'Send to Rishi →'}</Text></TouchableOpacity>
           <TouchableOpacity style={s.secondary} onPress={() => setTab('charts')}><Text style={s.secondaryText}>Add birth details for your Kundli</Text></TouchableOpacity>
         </View> : tab === 'reports' ? <View>
           <View style={s.panel}>
