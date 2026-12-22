@@ -14,7 +14,7 @@
       "backgroundColor": "#101426"
     },
     "web": {
-      "output": "static"
+      "output": "single"
     }
   }
 }
