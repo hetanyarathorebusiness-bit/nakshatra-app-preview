@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Keep an active preview build running; newer pushes may replace pending builds but must not cancel active QA.
+  cancel-in-progress: false
 
 jobs:
   build:
