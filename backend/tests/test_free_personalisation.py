@@ -59,13 +59,15 @@ def test_free_rishi_uses_chart_and_is_conversation_aware():
     assert "Saturn" in result["answer"]
     assert "specific situation" in result["answer"]
 
-def test_free_rishi_uses_devanagari_planet_and_sign_names():
+def test_free_rishi_uses_devanagari_planet_sign_and_nakshatra_names():
     data={"chart":_chart(),"question":"मेरे करियर के बारे में बताइए","language":"hi","history":[]}
     answer=_offline_answer(data)["answer"]
     assert "मेष" in answer
     assert "शनि" in answer
+    assert "रोहिणी" in answer
     assert "Saturn" not in answer
     assert "Aries" not in answer
+    assert "Rohini" not in answer
 
 def test_rishi_adds_house_context_for_topic_relevant_chart_factors():
     data = {"chart": _chart(), "question": "What does my career look like?", "language": "en", "history": []}
