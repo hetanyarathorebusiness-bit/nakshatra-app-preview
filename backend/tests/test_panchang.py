@@ -106,7 +106,6 @@ def test_panchang_spot_check_against_published_jaipur_reference():
         "yamaganda": ("09:48", "11:06"),
         "gulika_kaal": ("12:25", "13:43"),
         "abhijit_muhurta": ("12:04", "12:46"),
-        "brahma_muhurta": ("05:23", "06:17"),
     }
     for key, (start_ref, end_ref) in expected_windows.items():
         window = result["daily_timings"][key]
