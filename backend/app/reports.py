@@ -1,6 +1,5 @@
 """A4 Kundli PDF renderer with explicit calculated-fact disclosures."""
 from io import BytesIO
-import re
 import glob
 import os
 from reportlab.pdfbase import pdfmetrics
@@ -32,13 +31,20 @@ def _hi_digits(value):
 def _mixed_markup(value, devanagari_font):
     """Keep Latin names, times and place names visible in Hindi PDFs."""
     escaped = escape(str(value))
-    parts = re.split(r"([\\u0900-\\u097F]+)", escaped)
     formatted = []
-    for part in parts:
-        if not part:
-            continue
-        selected_font = devanagari_font if re.search(r"[\\u0900-\\u097F]", part) else "Helvetica"
-        formatted.append(f'<font name="{selected_font}">{part}</font>')
+    current = []
+    current_is_devanagari = None
+    for character in escaped:
+        is_devanagari = 0x0900 <= ord(character) <= 0x097F
+        if current and is_devanagari != current_is_devanagari:
+            selected_font = devanagari_font if current_is_devanagari else "Helvetica"
+            formatted.append(f'<font name="{selected_font}">{"".join(current)}</font>')
+            current = []
+        current_is_devanagari = is_devanagari
+        current.append(character)
+    if current:
+        selected_font = devanagari_font if current_is_devanagari else "Helvetica"
+        formatted.append(f'<font name="{selected_font}">{"".join(current)}</font>')
     return "".join(formatted)
 
 def _hi_sign(value):
