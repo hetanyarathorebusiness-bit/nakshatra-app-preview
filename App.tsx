@@ -287,7 +287,7 @@ export default function App() {
                 const prompt = 'Create my personalised Vedic Kundli reading using my calculated chart and these interview answers. Explain the chart factors behind each interpretation, distinguish traditional interpretation from certainty, and give practical guidance. My answers:\\n' + guidedAnswers.map((a, i) => (i + 1) + '. ' + a.question + ' ' + a.answer).join('\\n');
                 setGuidedBusy(true); setApiError('');
                 try {
-                  const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: [] }) });
+                  const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: [] }) });
                   const result = await response.json(); if (!response.ok) throw new Error(result.detail || 'Rishi could not prepare your reading.');
                   setRishiMessages(current => [...current, 'My guided reading preferences: ' + guidedAnswers.map(a => a.answer).join('; '), result.answer]);
                 } catch (e: any) { setApiError(e?.message || 'Could not reach Rishi.'); } finally { setGuidedBusy(false); }
