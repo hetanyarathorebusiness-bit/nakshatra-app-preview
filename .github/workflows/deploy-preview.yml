@@ -155,6 +155,25 @@ jobs:
           if (remedy.items.some(item => item.options.some(option => /[ऀ-ॿ]/.test(option.title + option.detail)))) {
             throw new Error('English remedy options contain Devanagari text.');
           }
+          const pdfResponse = await fetch(base + '/api/reports/kundli.pdf', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'Preview Test', birth_date: '2000-01-01',
+              birth_time: '12:00:00', place: 'Test Location',
+              latitude: 0, longitude: 0, timezone: 'UTC',
+              chart: signed.chart, chart_signature: signed.signature,
+              pages: 15, language: 'hi'
+            })
+          });
+          if (!pdfResponse.ok) throw new Error('Live Hindi PDF generation failed: ' + await pdfResponse.text());
+          if (!pdfResponse.headers.get('content-type')?.includes('application/pdf')) {
+            throw new Error('Live PDF endpoint returned a non-PDF content type.');
+          }
+          const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer());
+          if (pdfBytes.subarray(0, 5).toString() !== '%PDF-' || pdfBytes.length < 5000) {
+            throw new Error('Live Hindi PDF response is missing a valid PDF header or content.');
+          }
+          console.log('Live Hindi PDF generation smoke test passed.');
           console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
           NODE
       - name: Export web app
