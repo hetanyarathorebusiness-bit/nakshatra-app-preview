@@ -15,6 +15,7 @@ from .reports import create_kundli_pdf
 from .rishi import answer_with_rishi
 from .security import sign_chart, verify_chart
 from .report_ai import generate_report_pages
+from .report_ai import generate_report_pages
 
 app = FastAPI(title="Nakshatra Services", version="0.2.0")
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081").split(",") if x.strip()]
@@ -99,11 +100,13 @@ async def rishi(payload: ChatInput):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 @app.post("/api/reports/kundli.pdf")
-def kundli_pdf(payload: ReportInput):
+async def kundli_pdf(payload: ReportInput):
     try:
         if not verify_chart(payload.chart, payload.chart_signature):
             raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
-        data = create_kundli_pdf(payload.model_dump())
+        report_data = payload.model_dump()
+        report_data["generated_pages"] = await generate_report_pages(report_data)
+        data = create_kundli_pdf(report_data)
     except HTTPException:
         raise
     except Exception as exc:
