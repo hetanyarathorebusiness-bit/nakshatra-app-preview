@@ -162,18 +162,21 @@ jobs:
               birth_time: '12:00:00', place: 'Test Location',
               latitude: 0, longitude: 0, timezone: 'UTC',
               chart: signed.chart, chart_signature: signed.signature,
-              pages: 15, language: 'hi'
+              pages: 50, language: 'hi'
             })
           });
           if (!pdfResponse.ok) throw new Error('Live Hindi PDF generation failed: ' + await pdfResponse.text());
           if (!pdfResponse.headers.get('content-type')?.includes('application/pdf')) {
             throw new Error('Live PDF endpoint returned a non-PDF content type.');
           }
-          const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer());
-          if (pdfBytes.subarray(0, 5).toString() !== '%PDF-' || pdfBytes.length < 5000) {
-            throw new Error('Live Hindi PDF response is missing a valid PDF header or content.');
+          if (!pdfResponse.headers.get('content-disposition')?.includes('50-pages.pdf')) {
+            throw new Error('Live PDF endpoint did not return the requested 50-page filename.');
           }
-          console.log('Live Hindi PDF generation smoke test passed.');
+          const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer());
+          if (pdfBytes.subarray(0, 5).toString() !== '%PDF-' || pdfBytes.length < 50000) {
+            throw new Error('Live Hindi 50-page PDF response is missing a valid PDF header or sufficient content.');
+          }
+          console.log('Live Hindi 50-page PDF generation smoke test passed:', pdfBytes.length, 'bytes.');
           console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
           NODE
       - name: Export web app
