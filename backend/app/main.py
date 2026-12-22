@@ -32,7 +32,7 @@ RATE_LIMITS = {
     "/api/chart": (30, 60),
     "/api/chart/from-place": (10, 60),
     "/api/rishi": (10, 60),
-    "/api/reports/kundli.pdf": (1, 900),
+    "/api/reports/kundli.pdf": (3, 900),
     "/api/panchang": (30, 60),
     "/api/panchang/from-place": (10, 60),
     "/api/horoscope": (20, 60),
