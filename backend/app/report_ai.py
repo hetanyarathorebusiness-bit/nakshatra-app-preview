@@ -89,6 +89,14 @@ def _house_summary(chart, house_numbers, hindi=False):
             parts.append(f"House {number}: {sign}; calculated occupants: {names}.")
     return " ".join(parts)
 
+def _format_dasha_datetime(value, hindi=False):
+    if not value:
+        return "उपलब्ध नहीं" if hindi else "not available"
+    raw = str(value)
+    formatted = raw[:16].replace("T", " ")
+    return _hi_digits(formatted) + (" स्थानीय समय" if hindi else " local time")
+
+
 def _topic_context(chart, topic_key, hindi=False):
     planets = chart.get("planets") or {}
     dasha = chart.get("vimshottari_dasha") or {}
@@ -136,13 +144,17 @@ def _topic_context(chart, topic_key, hindi=False):
         return _house_summary(chart, [1, 6, 12], hindi) + (" यह स्वास्थ्य-निदान या उपचार संबंधी सलाह नहीं है।" if hindi else " This is not a health diagnosis or treatment advice.")
     if topic_key == "Dasha":
         periods = dasha.get("mahadashas") or []
+        try:
+            balance_value = f"{float(dasha.get('balance_at_birth_years')):.2f}"
+        except (TypeError, ValueError):
+            balance_value = "—"
         if hindi:
             lord = PLANETS_HI.get(dasha.get("mahadasha_at_birth"), "उपलब्ध नहीं")
-            balance = _hi_digits(dasha.get("balance_at_birth_years", "—"))
-            timeline = " ".join(f"{PLANETS_HI.get(item.get('lord'), 'उपलब्ध नहीं')}: {_hi_digits(item.get('start', '—'))} से {_hi_digits(item.get('end', '—'))}" for item in periods[:3])
-            return f"जन्म के समय विंशोत्तरी महादशा: {lord}; शेष अवधि लगभग {_hi_digits(balance)} वर्ष। जन्म के बाद उपलब्ध महादशा क्रम: {timeline}। यह गणना जन्म-समय की चंद्र स्थिति पर आधारित है।"
-        timeline = " ".join(f"{item.get('lord')}: {item.get('start')} to {item.get('end')}" for item in periods[:3])
-        return f"Vimshottari Mahadasha at birth: {dasha.get('mahadasha_at_birth', 'not reported')}; remaining balance about {dasha.get('balance_at_birth_years', 'not reported')} years. First available periods: {timeline}. This sequence is derived from the Moon's birth longitude."
+            balance = _hi_digits(balance_value)
+            timeline = " ".join(f"{PLANETS_HI.get(item.get('lord'), 'उपलब्ध नहीं')}: {_format_dasha_datetime(item.get('start'), True)} से {_format_dasha_datetime(item.get('end'), True)}" for item in periods[:3])
+            return f"जन्म के समय विंशोत्तरी महादशा: {lord}; शेष अवधि लगभग {balance} वर्ष। जन्म के बाद उपलब्ध महादशा क्रम: {timeline}। यह गणना जन्म-समय की चंद्र स्थिति पर आधारित है।"
+        timeline = " ".join(f"{item.get('lord')}: {_format_dasha_datetime(item.get('start'))} to {_format_dasha_datetime(item.get('end'))}" for item in periods[:3])
+        return f"Vimshottari Mahadasha at birth: {dasha.get('mahadasha_at_birth', 'not recorded in this chart data')}; remaining balance about {balance_value} years. First available periods: {timeline}. This sequence is derived from the Moon's birth longitude."
     if topic_key == "Methodology":
         if hindi:
             return f"गणना में लाहिड़ी अयनांश, पूर्ण राशि भाव और औसत चंद्र नोड का उपयोग है। नवांश और विंशोत्तरी दशा उपलब्ध गणना के अनुसार दिखाई जाती है। जो वर्ग-कुंडली, बल, योग या दृष्टि गणना उपलब्ध नहीं है, उसे इस रिपोर्ट में मानकर नहीं चला गया है।"
