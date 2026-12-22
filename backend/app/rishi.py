@@ -63,20 +63,20 @@ def _offline_answer(data):
         house = p.get("whole_sign_house")
         if house in relevant_houses:
             houses.append(f"{name} occupies house {house} in {p.get('sign', 'an unreported sign')}")
-    current = dasha.get("current_mahadasha") or dasha.get("mahadasha_at_birth")
+    birth_period = dasha.get("mahadasha_at_birth")
     if language == "hi":
         intro = "नमस्ते। मैं आपकी गणना की गई वैदिक कुंडली के आधार पर उत्तर दे रहा हूँ।"
         chart_line = f"आपका लग्न {lagna.get('sign', 'उपलब्ध नहीं')} है और चंद्र राशि {moon.get('sign', 'उपलब्ध नहीं')} है।"
         placement_line = "गणना में उपलब्ध ग्रह स्थितियाँ: " + ("; ".join(placements[:7]) if placements else "अभी ग्रह स्थिति उपलब्ध नहीं है।")
         focus_line = "इस प्रश्न से संबंधित कुंडली संकेत: " + ("; ".join(houses) if houses else "इस विषय के लिए पर्याप्त ग्रह/भाव विवरण उपलब्ध नहीं है।")
-        timing_line = f"दशा डेटा: {current}." if current else "वर्तमान दशा की जानकारी उपलब्ध नहीं है।"
+        timing_line = f"जन्म के समय महादशा: {birth_period}." if birth_period else "दशा की जानकारी उपलब्ध नहीं है।"
         closing = "इसे पारंपरिक ज्योतिषीय व्याख्या समझें, निश्चित भविष्यवाणी नहीं। अधिक सटीक चर्चा के लिए बताइए—आप इस विषय में किस खास निर्णय या परिस्थिति को समझना चाहते हैं?"
     else:
         intro = "Namaste. I’m reading from the Vedic chart calculated for your birth details."
         chart_line = f"Your ascendant is {lagna.get('sign', 'not available')} and your Moon sign is {moon.get('sign', 'not available')}."
         placement_line = "Chart placements available to me: " + ("; ".join(placements[:7]) if placements else "Planetary placements are not available yet.")
         focus_line = "Relevant chart factors for this question: " + ("; ".join(houses) if houses else "The chart data supplied does not include enough relevant house detail for a focused reading.")
-        timing_line = f"Available dasha context: {current}." if current else "A current dasha period was not supplied in the chart data."
+        timing_line = f"Mahadasha at birth: {birth_period}." if birth_period else "Dasha information was not supplied in the chart data."
         closing = "Treat this as a traditional astrological interpretation, not a certain prediction. To make this useful, tell me the specific decision or situation you want to explore."
     topic_label = TOPICS.get(topic, ("your overall chart", []))[0]
     if language == "hi":
