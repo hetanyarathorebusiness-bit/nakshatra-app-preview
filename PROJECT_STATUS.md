@@ -212,3 +212,11 @@ The mission boundaries remain unchanged: calculation validation is still partial
 2. Continue independent calculation comparisons for additional bodies/epochs and validate Lahiri conversion, D9 and Panchang boundary cases.
 3. Review 200-page PDF content for repetition and practitioner-level accuracy; keep its deterministic/non-AI status explicit.
 4. Complete physical Android QA when a device is available. Only then move to the final release audit and the deferred Nakshatra Shop work.
+
+
+## Dasha PDF regression-test correction — 2026-12-23
+
+- During continuation, inspection found the English Dasha PDF test used an over-escaped decimal-point regex (`\\.`), which matched a literal backslash instead of the decimal separator. Corrected it to (`\.`) so the assertion checks the actual two-decimal-year balance rendered in the report.
+- Commit: `8903ca476e684153ed593a21bfdf4627d3d89b08` — “Fix decimal-point matcher in Dasha PDF regression test”.
+- GitHub Actions preview workflow `51162787990` is running on this commit; dependency installation was in progress at checkpoint. Do not mark this regression verified until the workflow and PDF checks finish.
+- The preceding Dasha formatting change keeps birth-relative Vimshottari dates readable in the birth location's local timezone and adds a local-time label in both English and Hindi. The chart engine carries the birth IANA timezone through the timezone-aware birth datetime.
