@@ -128,6 +128,27 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
         run: npx expo export --platform web
+      - name: Run mobile viewport QA
+        run: |
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/nakshatra-qa-site/nakshatra-app-preview
+          cp -R dist/. /tmp/nakshatra-qa-site/nakshatra-app-preview/
+          python -m http.server 4173 --directory /tmp/nakshatra-qa-site > /tmp/nakshatra-qa-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4173/nakshatra-app-preview/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/mobile-viewport-qa.mjs
+      - name: Upload mobile viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nakshatra-mobile-viewport-screenshots
+          path: mobile-qa-artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Prevent GitHub Pages Jekyll from ignoring Expo assets
         run: touch dist/.nojekyll
       - name: Upload website
