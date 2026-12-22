@@ -51,8 +51,21 @@ async def generate_report_pages(data):
             parsed=json.loads(response.choices[0].message.content)
             pages=parsed["pages"]
             expected={x["page"] for x in batch}
-            if {x["page"] for x in pages}!=expected:
+            if len(pages)!=len(batch) or {x["page"] for x in pages}!=expected:
                 raise ValueError("AI report batch did not return the requested page numbers.")
+            seen_titles=set()
+            for page in pages:
+                title=page.get("title")
+                body=page.get("content")
+                if not isinstance(title,str) or not title.strip() or not isinstance(body,str):
+                    raise ValueError("AI report page is missing a title or body.")
+                words=body.split()
+                if len(words)<65 or len(words)>260:
+                    raise ValueError("AI report page content is too short or too long.")
+                normalized=title.strip().casefold()
+                if normalized in seen_titles:
+                    raise ValueError("AI report batch repeated a page title.")
+                seen_titles.add(normalized)
             result.extend(sorted(pages,key=lambda x:x["page"]))
         except Exception as exc:
             raise RuntimeError(f"Report content validation failed for pages {start+2}-{start+len(batch)+1}.") from exc
