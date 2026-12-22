@@ -64,8 +64,8 @@ def create_kundli_pdf(data):
       title="नक्षत्र व्यक्तिगत कुंडली" if hindi else "Nakshatra Personal Kundli")
     styles=getSampleStyleSheet(); font=_font_name() if hindi else "Helvetica"
     title=ParagraphStyle("NakTitle",parent=styles["Title"],fontName=font,textColor=colors.HexColor("#64243A"),fontSize=22,leading=29,alignment=TA_CENTER)
-    heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=13,leading=18,spaceAfter=8)
-    body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=9,leading=14,spaceAfter=7)
+    heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=14,leading=20,spaceAfter=9)
+    body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=10,leading=16,spaceAfter=8)
     if hindi:
         cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र | लाहिड़ी अयनांश | स्विस इफेमेरिस | पूर्ण राशि भाव"
         disclaimer="यह पारंपरिक ज्योतिषीय व्याख्या है, वैज्ञानिक निश्चितता नहीं। यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है और भविष्य की घटनाओं की गारंटी नहीं देती।"
@@ -107,7 +107,7 @@ def create_kundli_pdf(data):
                 label={"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}.get(pname,pname) if hindi else pname
                 rows.append([label,_hi_sign(p.get("sign","—")) if hindi else p.get("sign","—"),_hi_digits(p.get("longitude","—")) if hindi else str(p.get("longitude","—")),_hi_nak(p.get("nakshatra","—")) if hindi else p.get("nakshatra","—"),_hi_digits(p.get("whole_sign_house","—")) if hindi else str(p.get("whole_sign_house","—")),_hi_sign((p.get("navamsa") or {}).get("sign","—")) if hindi else (p.get("navamsa") or {}).get("sign","—")])
             table=Table(rows,repeatRows=1,colWidths=[20*mm,25*mm,25*mm,35*mm,17*mm,18*mm])
-            table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),6.5),("FONTNAME",(0,0),(-1,-1),font),("PADDING",(0,0),(-1,-1),3)]))
+            table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),7.2),("FONTNAME",(0,0),(-1,-1),font),("PADDING",(0,0),(-1,-1),4)]))
             story.append(table)
         for paragraph in content.split("\n\n"):
             cleaned=escape(paragraph.strip()).replace("\n","<br/>")
