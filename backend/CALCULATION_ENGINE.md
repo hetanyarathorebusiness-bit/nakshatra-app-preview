@@ -1,12 +1,28 @@
 # Calculation engine notes
 
-Current implementation includes:
-- Swiss Ephemeris planetary longitudes in Lahiri sidereal mode.
-- Mean Rahu and opposite Ketu.
-- Whole-sign house assignments from the sidereal ascendant.
-- Navamsa (D9) sign mapping for the ascendant and calculated bodies.
-- Vimshottari Mahadasha and Antardasha timing derived from the Moon's sidereal longitude and birth Nakshatra.
+## Implemented calculations and conventions
 
-Calculation assumptions are explicit in each chart response. Dates use a 365.2425-day year for Vimshottari period arithmetic. The implementation is a first engineering pass and requires independent ephemeris cross-checks against trusted Jyotish software, test cases around Nakshatra boundaries, timezone edge cases, polar latitudes, and review by a qualified Vedic astrology practitioner before commercial claims.
+- Birth-time conversion uses the supplied IANA timezone and Python `zoneinfo`. Nonexistent and ambiguous local wall-clock times at daylight-saving transitions are rejected because the input schema does not include a fold/UTC-offset selector.
+- Planetary longitudes use Swiss Ephemeris with Lahiri sidereal mode. The chart reports whether Swiss Ephemeris files or the Moshier fallback supplied each body.
+- Rahu uses the mean lunar node; Ketu is calculated exactly opposite Rahu.
+- The ascendant is calculated with Swiss Ephemeris and converted from tropical to Lahiri sidereal longitude. Whole-sign houses are then derived from the sidereal ascendant sign.
+- Navamsa (D9) sign mapping is calculated for the ascendant and all nine bodies.
+- Vimshottari Mahadasha and Antardasha timing is derived from the Moon's sidereal longitude and birth Nakshatra. The implementation uses a 365.2425-day year; other year-length conventions exist in practice.
+- Panchang calculations include sunrise/sunset, moonrise/moonset when available, Tithi, Nakshatra, Yoga, Karana, weekday, Rahu Kaal, Yamaganda, Gulika Kaal, Abhijit Muhurta and Brahma Muhurta. The day is sunrise-to-next-sunrise and sunrise/sunset use the Hindu center-of-disc, no-refraction convention. Festival/vrata and regional observance rules are not implemented.
+- Horoscope output includes current geocentric sidereal sign placements and houses from natal Lagna/Moon. It is not a full transit-aspect, gochara-rule or event-timing engine.
+- Compatibility implements one declared Ashtakoota table variant (Muhurta Chintamani presentation), all eight factors totalling 36, directional role orientation and basic exception indicators. Mangal dosha is only a basic Mars-house screen; cancellation, aspects and full-chart synthesis are not included.
+- Remedies are optional, low-risk cultural/reflection suggestions. When no placements occur in houses 6, 8 or 12, the service now explicitly labels its suggestions as generic rather than chart-specific.
 
-Not yet implemented: D2/D3/D7/D10/D12/D16/D20/D24/D30/D60, Shadbala, Ashtakavarga, Jaimini systems, yoga rule library, transit engine, Panchang/tithi calculations, sunrise/sunset and Muhurta.
+## Independent validation status
+
+The automated suite contains a Mars reference fixture based on the Swiss Ephemeris documentation's comparison with NASA JPL Horizons for 2016-10-25 00:00 TT. This is a single-body, single-epoch cross-check, not an independent validation of every planet, the ascendant, divisional placements, dasha boundaries or Panchang calculations.
+
+The Swiss Ephemeris documentation explains that Horizons comparisons must use matching time scales and reference frames; apparent and astrometric coordinates are not interchangeable. Its documented JPL Horizons example gives the Mars ecliptic longitude/latitude used by the fixture. See:
+- https://www.astro.com/swisseph/swisseph3.htm
+- https://ssd.jpl.nasa.gov/horizons/manual.html
+
+The calculation version remains provisional. Additional multi-body/multi-epoch reference fixtures, Nakshatra/Pada boundary tests, polar-latitude behavior, regional Panchang comparisons and review by a qualified Vedic astrology practitioner are still required before making commercial accuracy claims.
+
+## Not implemented
+
+D2/D3/D7/D10/D12/D16/D20/D24/D30/D60 divisional charts, Shadbala, Ashtakavarga, Jaimini systems, a comprehensive yoga rule library, full transit aspects/gochara rules, festival/vrata observance logic and regional Muhurta rules are not implemented. Rishi and report generation must not infer these techniques.
