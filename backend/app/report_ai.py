@@ -17,6 +17,7 @@ def _hi_nak(value, index=None):
         return NAK_HI[int(index)-1]
     return NAK_HI[NAK_EN.index(value)] if value in NAK_EN else (value or "उपलब्ध नहीं")
 PLANETS_HI = {"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}
+HOUSE_ORDINALS_HI = {1:"पहले",2:"दूसरे",3:"तीसरे",4:"चौथे",5:"पाँचवें",6:"छठे",7:"सातवें",8:"आठवें",9:"नौवें",10:"दसवें",11:"ग्यारहवें",12:"बारहवें"}
 PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"]
 ANGLES = [
 ("Core placement","भाव और राशि के संदर्भ में इस ग्रह की स्थिति को समझना"),
@@ -58,7 +59,10 @@ def _fact(chart, planet, hindi=False):
     if not p:
         return f"{name}: placement not supplied." if not hindi else f"{name}: इस ग्रह की गणना उपलब्ध नहीं है।"
     if hindi:
-        return f"{name} {sign or 'उपलब्ध नहीं'} राशि में, {_hi_digits(p.get('whole_sign_house','अज्ञात'))}वें भाव में है। नक्षत्र: {nak}; नवांश: {nav}; वक्री: {'हाँ' if p.get('retrograde') else 'नहीं/उपलब्ध नहीं'}।"
+        house = p.get("whole_sign_house")
+        house_label = HOUSE_ORDINALS_HI.get(house, "अज्ञात")
+        retrograde = "हाँ" if p.get("retrograde") is True else "नहीं" if p.get("retrograde") is False else "उपलब्ध नहीं"
+        return f"{name} {sign or 'उपलब्ध नहीं'} राशि में, {house_label} भाव में है। नक्षत्र: {nak}; नवांश: {nav}; वक्री: {retrograde}।"
     return f"{name} is in {sign or 'an unreported sign'}, house {p.get('whole_sign_house','not supplied')}; Nakshatra {nak}; Navamsa {nav}; retrograde flag {p.get('retrograde','not supplied')}."
 
 def _page_text(data, page_no, topic, planet, angle, variant):
@@ -131,11 +135,11 @@ def _page_text(data, page_no, topic, planet, angle, variant):
     nav = (p.get("navamsa") or {}).get("sign", "not calculated")
     if hindi: nav = _hi_sign(nav)
     sign_display = _hi_sign(p.get("sign")) if hindi else p.get("sign", "not reported")
-    house_display = _hi_digits(house) if hindi and house is not None else (house if house is not None else ("अज्ञात" if hindi else "not reported"))
+    house_display = HOUSE_ORDINALS_HI.get(int(house), "अज्ञात") if hindi and str(house).isdigit() else (house if house is not None else ("अज्ञात" if hindi else "not reported"))
     retro = p.get("retrograde")
     if hindi:
         detail = [
-          f"भाव-संदर्भ: {planet_name} {house_display}वें भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
+          f"भाव-संदर्भ: {planet_name} {house_display} भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
           f"राशि और नक्षत्र: उपलब्ध गणना में राशि {sign_display} और नक्षत्र {nak} दर्ज है। राशि ग्रह की अभिव्यक्ति का पारंपरिक स्वभाव बताती है, जबकि नक्षत्र सूक्ष्म प्रतीकात्मक संदर्भ देता है। दोनों को अलग-अलग निर्णायक नियम मानने के बजाय साथ पढ़ना चाहिए।",
           f"विभागीय संदर्भ: उपलब्ध नवांश स्थिति {nav} है। नवांश को मुख्य जन्म-कुंडली के विकल्प की तरह नहीं, बल्कि अतिरिक्त पारंपरिक संदर्भ की तरह देखना चाहिए। यहाँ कोई ऐसा वर्ग या बल-गणना शामिल नहीं है जो स्रोत चार्ट में उपलब्ध नहीं है।",
           f"संतुलित उपयोग: इस विषय में अपनी वास्तविक परिस्थितियों, कौशल, संबंधों और निर्णयों का निरीक्षण करें। यदि स्थिति चुनौतीपूर्ण लगती है तो उसे भय या भाग्य का फैसला न मानें। छोटे, मापने योग्य कदम और समय के साथ समीक्षा अधिक उपयोगी हैं।",
