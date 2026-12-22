@@ -118,7 +118,7 @@ export default function App() {
   const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
-  const openFeature = (label: string) => { setFeatureName(label); setTab('features'); setNotice(''); };
+  const openFeature = (label: string) => { const key=label.toLowerCase(); setNotice(''); if (key.includes('kundli') || key.includes('birth chart')) { setTab('charts'); return; } if (key.includes('report')) { setTab('reports'); return; } setFeatureName(label); setTab('features'); };
   const update = (key: keyof BirthDetails, value: string) => {
     setDetails(current => ({ ...current, [key]: value }));
     setError('');
