@@ -23,7 +23,7 @@ try {
       hasTouch: true,
     });
     page.on("pageerror", error => failures.push(size.name + ": " + error.message));
-    await page.goto(base, { waitUntil: "networkidle", timeout: 60000 });
+    await page.goto(base, { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForTimeout(800);
 
     const checkOverflow = async (label) => {
