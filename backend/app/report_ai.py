@@ -125,11 +125,11 @@ def _topic_context(chart, topic_key, hindi=False):
         venus = _fact(chart, "Venus", hindi)
         return _house_summary(chart, [7, 2, 5], hindi) + (" शुक्र की स्थिति: " if hindi else " Venus placement: ") + venus
     if topic_key == "Resources":
-        return _house_summary(chart, [2, 11, 8], hindi) + (" यह वित्तीय सलाह या धन-लाभ की गारंटी नहीं है।" if hindi else " This is not financial advice or a guarantee of financial gain."))
+        return _house_summary(chart, [2, 11, 8], hindi) + (" यह वित्तीय सलाह या धन-लाभ की गारंटी नहीं है।" if hindi else " This is not financial advice or a guarantee of financial gain.")
     if topic_key == "Family":
         return _house_summary(chart, [2, 4], hindi) + (" चंद्रमा की स्थिति: " if hindi else " Moon placement: ") + _fact(chart, "Moon", hindi)
     if topic_key == "Wellbeing":
-        return _house_summary(chart, [1, 6, 12], hindi) + (" यह स्वास्थ्य-निदान या उपचार संबंधी सलाह नहीं है।" if hindi else " This is not a health diagnosis or treatment advice."))
+        return _house_summary(chart, [1, 6, 12], hindi) + (" यह स्वास्थ्य-निदान या उपचार संबंधी सलाह नहीं है।" if hindi else " This is not a health diagnosis or treatment advice.")
     if topic_key == "Dasha":
         periods = dasha.get("mahadashas") or []
         if hindi:
