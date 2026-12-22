@@ -25,6 +25,8 @@ A second independent spot-check covers Jaipur on 2026-12-22 using the published 
 - https://yogapanchang.com/panchang/dainik/jaipur
 - https://www.timeanddate.com/astronomy/india/jaipur
 
+A known Panchang discrepancy remains for Brahma Muhurta. The engine follows its explicit convention of 96 to 48 minutes before its computed Hindu sunrise; the published Jaipur reference for 2026-12-22 lists approximately 05:23–06:17 IST, while this formula yields a later interval (about 05:39–06:27 for the engine's sunrise). This is not silently accepted as a match: regional almanacs differ in how this interval is defined, and the product must disclose its formula until the intended regional convention is selected and independently confirmed. The automated comparison therefore checks the other published daylight windows but does not assert Brahma Muhurta equality.
+
 The calculation version remains provisional. Additional multi-body/multi-epoch reference fixtures, Nakshatra/Pada boundary tests, polar-latitude behavior, regional Panchang comparisons and review by a qualified Vedic astrology practitioner are still required before making commercial accuracy claims.
 
 ## Not implemented
