@@ -152,7 +152,6 @@ jobs:
           }
           console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
           NODE
-          NODE
       - name: Export web app
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
