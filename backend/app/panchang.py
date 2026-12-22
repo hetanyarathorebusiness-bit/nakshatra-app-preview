@@ -32,11 +32,12 @@ def _rise(jd, lat, lon, body, tz):
         raise ValueError("Sunrise or sunset could not be calculated for this location and date.")
     return datetime.fromtimestamp((times[0] - 2440587.5) * 86400, timezone.utc).astimezone(tz)
 
-def _moon_event(jd, mode, lat, lon, tz):
+def _moon_event(jd, mode, lat, lon, tz, requested_day):
     result, times = swe.rise_trans(jd, swe.MOON, mode, (lon, lat, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
     if result < 0:
         return None
-    return datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
+    event = datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
+    return event if event.date() == requested_day else None
 
 def _limbs(jd):
     sun, moon = _sun_moon(jd)
@@ -76,8 +77,8 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
     if result < 0: raise ValueError("Sunset could not be calculated.")
     sunset = datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
     next_sunrise = _rise(_jd(local_midnight + timedelta(days=1)), latitude, longitude, swe.SUN, tz)
-    moonrise = _moon_event(_jd(local_midnight), swe.CALC_RISE, latitude, longitude, tz)
-    moonset = _moon_event(_jd(local_midnight), swe.CALC_SET, latitude, longitude, tz)
+    moonrise = _moon_event(_jd(local_midnight), swe.CALC_RISE, latitude, longitude, tz, day)
+    moonset = _moon_event(_jd(local_midnight), swe.CALC_SET, latitude, longitude, tz, day)
     limbs = _limbs(_jd(sunrise))
     transitions = {k:_next_boundary(sunrise,next_sunrise,k) for k in ("tithi","nakshatra","yoga","karana")}
     weekday = sunrise.weekday()
