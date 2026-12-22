@@ -1,4 +1,4 @@
-"""Swiss Ephemeris based sidereal chart calculations (initial verified-data layer)."""
+"""Provisional Swiss Ephemeris based sidereal chart calculations."""
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import swisseph as swe
@@ -60,8 +60,8 @@ def build_chart(data):
     for p in planets.values():
         p["whole_sign_house"]=((int(p["longitude"]//30)-asc_sign)%12)+1
         p["navamsa"]=navamsa(p["longitude"])
-    return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris_library":"Swiss Ephemeris","ephemeris_modes":sorted(ephemeris_modes),"calculation_version":"0.2.1","node":"Mean lunar node"},
+    return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris_library":"Swiss Ephemeris","ephemeris_modes":sorted(ephemeris_modes),"calculation_version":"0.2.2","validation_status":"partial_independent_reference_check","node":"Mean lunar node"},
       "birth":{"name":data["name"],"local_datetime":local.isoformat(),"utc_datetime":utc.isoformat(),"place":data["place"],"latitude":data["latitude"],"longitude":data["longitude"],"timezone":data["timezone"]},
       "lagna":asc_lon,"lagna_details":asc,"lagna_navamsa":navamsa(asc_lon),"planets":planets,"houses":houses,
       "vimshottari_dasha":vimshottari(planets["Moon"]["longitude"],local),
-      "calculation_notes":["Planetary longitudes are calculated with the Swiss Ephemeris library in Lahiri sidereal mode; actual ephemeris data mode is reported in system.ephemeris_modes.","Whole-sign houses are derived from the sidereal ascendant sign.","Rahu uses the mean lunar node; Ketu is exactly opposite.","Vimshottari Mahadasha and Antardasha timing and Navamsa placements are included in this calculation version. Other divisional charts and strength calculations are not yet included and must not be inferred by Rishi."]}
+      "calculation_notes":["Planetary longitudes use Swiss Ephemeris in Lahiri sidereal mode; actual ephemeris data mode is reported. A single Mars/JPL Horizons fixture is covered; full multi-body and end-to-end chart validation remains pending.","Whole-sign houses are derived from the sidereal ascendant sign.","Rahu uses the mean lunar node; Ketu is exactly opposite.","Vimshottari Mahadasha and Antardasha timing and Navamsa placements are included in this calculation version. Other divisional charts and strength calculations are not yet included and must not be inferred by Rishi."]}
