@@ -120,6 +120,10 @@ def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
             return b"".join([part async for part in response.body_iterator])
 
         pdf_bytes = asyncio.run(read_body())
+        if os.getenv("NAKSHATRA_SAVE_PDF_ARTIFACTS") == "1":
+            os.makedirs("test-artifacts", exist_ok=True)
+            with open(f"test-artifacts/kundli-{payload.language}-{page_count}.pdf", "wb") as artifact:
+                artifact.write(pdf_bytes)
         assert response.media_type == "application/pdf"
         reader = PdfReader(BytesIO(pdf_bytes))
         assert len(reader.pages) == page_count
