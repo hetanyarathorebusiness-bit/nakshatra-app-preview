@@ -97,7 +97,7 @@ jobs:
           });
           const hindiReading = await hindiResponse.json();
           if (!hindiResponse.ok) throw new Error('Hindi Rishi failed: ' + JSON.stringify(hindiReading));
-          if (!hindiReading.answer || !hindiReading.grounded_in_chart || !/[\\u0900-\\u097F]/.test(hindiReading.answer)) {
+          if (!hindiReading.answer || !hindiReading.grounded_in_chart || !/[ऀ-ॿ]/.test(hindiReading.answer)) {
             throw new Error('Rishi did not return a chart-grounded Hindi answer.');
           }
           console.log('Rishi Hindi smoke test passed. Answer length:', hindiReading.answer.length);
@@ -147,7 +147,7 @@ jobs:
           if (!remedy.items.every(item => item.options?.length === 4 && item.options_hi?.length === 4)) {
             throw new Error('Remedies must provide four English and four Hindi options for every item.');
           }
-          if (remedy.items.some(item => item.options.some(option => /[\\u0900-\\u097F]/.test(option.title + option.detail)))) {
+          if (remedy.items.some(item => item.options.some(option => /[ऀ-ॿ]/.test(option.title + option.detail)))) {
             throw new Error('English remedy options contain Devanagari text.');
           }
           console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
