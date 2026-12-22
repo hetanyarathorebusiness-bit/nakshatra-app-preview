@@ -381,7 +381,7 @@ export default function App() {
            {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
           <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder={lang === 'hi' ? 'मेरा दसवाँ भाव करियर के बारे में क्या बताता है?' : 'e.g. What does my 10th house say about career?'} placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
-          {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
+          {apiError !== '' && <Text style={s.error}>{localiseError(apiError, lang)}</Text>}
           <TouchableOpacity style={s.primary} disabled={apiBusy} onPress={async () => {
             if (!rishiInput.trim()) return;
             if (!API_BASE_URL) { setApiError('Live Rishi is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
