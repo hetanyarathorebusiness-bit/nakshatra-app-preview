@@ -20,6 +20,8 @@ def _canonical_number(value):
         raise ValueError("Chart contains an invalid numeric value.") from exc
     if not number.is_finite():
         raise ValueError("Chart contains a non-finite numeric value.")
+    if number == 0:
+        return "0"
     normalized = format(number, "f").rstrip("0").rstrip(".")
     return normalized or "0"
 
