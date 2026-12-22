@@ -85,12 +85,12 @@ def _page_text(data, page_no, topic, planet, angle, variant):
         ]
     else:
         openings=[
-          f"This page focuses on {planet_name}. Your calculated ascendant is {sign} and your Moon sign is {moon_sign}. {anchor}",
-          f"This is based on your calculated chart rather than a generic sun-sign forecast. {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
-          f"{planet_name} should be read in the context of the whole chart, not in isolation. {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
+          f"Reading focus {page_no-1}: {planet_name}. Your calculated ascendant is {sign} and your Moon sign is {moon_sign}. {anchor}",
+          f"Reading focus {page_no-1}: this is based on your calculated chart rather than a generic sun-sign forecast. {anchor} Your ascendant is {sign}, with the Moon in {moon_sign}.",
+          f"Reading focus {page_no-1}: {planet_name} should be read in the context of the whole chart, not in isolation. {anchor} The chart also records {sign} rising and a {moon_sign} Moon."
         ]
         middle=[
-          f"The lens for this page is {angle[0].lower()}. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
+          f"The lens for this page is {angle[0].lower()}: {angle[1]}. In traditional Jyotish, a house points to a life area in which a planet's themes may be considered. It does not prove a personality trait or guarantee an event.",
           "Use this placement as a prompt for reflection: which habits support this area, and where might patience, skill-building or clearer communication help? A chart can suggest themes; it cannot determine outcomes.",
           "A balanced reading considers sign, house and Nakshatra together. No uncalculated yoga, planetary aspect, strength score or additional divisional chart is assumed here."
         ]
