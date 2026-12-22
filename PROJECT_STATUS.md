@@ -239,3 +239,32 @@ The mission boundaries remain unchanged: calculation validation is still partial
 - Preview run `51164009981` on commit `33065a0d674a88752726621ff0a4e84070de5ed3` passed dependency installation, type-check, live backend readiness, chart/Rishi smoke tests, Panchang/horoscope/compatibility/remedies and PDF smoke tests for both languages. Mobile viewport QA was still running at the last check; deployment had not yet completed.
 - The new Rishi fix and regression test are committed after that run, so they require their own backend CI result and a new preview workflow result.
 - Missions 1–3 remain in progress. Final release audit item 5 and Nakshatra Shop remain deferred.
+
+
+## Quality completion continuation — 2026-12-23 (latest verified checkpoint)
+
+### Workflow and language regression
+- The earlier Dasha preview run `51162787990` was cancelled by the old `pages` concurrency policy, not by a Dasha test failure. The Dasha regression passed in backend run `51162787961`; the later complete preview run `51163025288` also succeeded.
+- Preview concurrency now uses `cancel-in-progress: false` (commit `c128ffe1e4bc09a155d0098bdd081bc9cefd48a6`). Active QA/deploy runs are preserved; GitHub may still replace older pending runs when a newer pending build is queued.
+- Fixed an English Rishi follow-up that accidentally appended Hindi prose (commit `85ec1fccc658564e95ebdd2b98e7c9e24cd4005e`). Added an English follow-up language regression and explicit Devanagari exclusion check (commits `57f08842cbb6204e2bbabd0f311d8af5267dfdb5`, `9838937479f6c025c6d901ef3172f526ac032786`). Backend run `51164475944` passed: **73 passed, 1 warning**.
+- Added a stricter Hindi Rishi regression asserting no ASCII prose in the deterministic Hindi follow-up (commit `96839a593c3bb21474cccb17437047f06f998fcb`); its backend workflow is queued/in progress at this checkpoint.
+
+### Calculation validation and compatibility
+- Added an independent Jupiter geocentric apparent position comparison against the Swiss Ephemeris Appendix C JPL Horizons example for 2016-10-25 00:00 TT (test commit `d1d9bd6fd2ad11204e6d8dca9a06b046b2156a04`; documentation commit `dd878d0876c3ebf814d2982211322cd7e39059c1`). Backend run `51164909435` passed.
+- Audited Ashtakoota scoring against a documented transcription of the Muhurta Chintamani tables. The implementation's selected Vashya/Yoni matrices, bride-row/groom-column orientation, Tara, Gana, Varna, Graha Maitri, Bhakoot and Nadi scoring align with the declared variant. Source and lineage differences are now documented in `backend/CALCULATION_ENGINE.md`.
+- Found missing Gana exception reporting. Added Gana exception checks for same-sign/different-star, same-star/different-sign, same-star/same-sign/different-Pada and mutual Rasi/Navamsa lord friendship, without altering the numeric 36-point score. Added a visible Gana dosha/exception indicator and Hindi label.
+- Added regression coverage for Gana exception cases and Navamsa-lord friendship. Latest backend run `51165147537` on commit `561564b341d281c944a872b3385748396f860b79` passed: **78 passed, 1 warning**.
+- Manglik remains deliberately limited to a basic Mars-house screen from Lagna, Moon and Venus. Added tests for its three reference points and missing-data behavior; cancellation, aspects and full-chart synthesis are not implemented.
+
+### Mobile QA expansion
+- Expanded `scripts/mobile-viewport-qa.mjs` to exercise English and Hindi birth forms, focus/scroll visibility of the birth-time input, Rishi composer, report-generation controls, and English navigation-label leakage in Hindi mode. It still does not submit personal data or consume backend rate limits.
+- Relevant commits: `a25fdc3eaa7280259ce1e309b6fc15e0c4a032c3`, `2b7df99537eca8e57f0659d5b85c5246c7d4580e`, `27db375143227a31e56390dbc56b8396bacad5a9`.
+- The earlier preview run `51164009981` passed the previous viewport suite, live English/Hindi API smoke tests and both 50-page PDF smoke tests, and published GitHub Pages. The expanded form/workflow/leakage checks in the latest script are awaiting preview workflow `51165276826`.
+- Browser emulation remains distinct from physical Android testing. No physical-device keyboard or real-device PDF open/share test has been completed.
+
+### Current mission status
+1. Hindi localisation: broad bilingual coverage and Rishi language regressions improved; expanded mobile Hindi leak checks are pending. Full-screen/API/PDF editorial review is not yet complete.
+2. Calculation/Rishi: backend suite has 78 passing tests, including Jupiter/JPL, existing Mars/Venus/ascendant, timezone, boundary, Dasha and Gana exception tests. Independent coverage remains incomplete for all planets/epochs, full Lahiri conversion, all D9 results and regional Panchang conventions. Rishi remains deterministic/rule-based in the live environment.
+3. Android-first QA: prior 320×640, 360×800 and 412×915 browser viewport suite passed; expanded forms/Rishi/report checks are pending. Physical Android and real-device PDF tests remain outstanding.
+
+Do not begin final release audit item 5 or Nakshatra Shop. Continue these three missions until the achievable work is complete, then report remaining external/device limitations honestly.
