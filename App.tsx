@@ -208,7 +208,16 @@ export default function App() {
             )}
             <View style={s.status}><Text style={s.statusText}>{t.status}</Text></View>
             {apiBusy && <Text style={s.hint}>Calculating your sidereal birth chart…</Text>}
-            {chartData && <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.chart?.lagna_details?.sign} • Moon: {chartData.chart?.planets?.Moon?.sign} • Nakshatra: {chartData.chart?.planets?.Moon?.nakshatra}</Text></View>}
+            {chartData && <>
+              <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.chart?.lagna_details?.sign} • Moon: {chartData.chart?.planets?.Moon?.sign} • Nakshatra: {chartData.chart?.planets?.Moon?.nakshatra}</Text><Text style={s.noteText}>Navamsa Lagna: {chartData.chart?.lagna_navamsa?.sign} • Mahadasha at birth: {chartData.chart?.vimshottari_dasha?.mahadasha_at_birth}</Text></View>
+              <View style={s.profileSection}>
+                <Text style={s.inputLabel}>PLANETARY POSITIONS • D1 / D9</Text>
+                {Object.entries(chartData.chart?.planets || {}).map(([planet, placement]: [string, any]) => <View style={s.reviewRow} key={planet}>
+                  <Text style={s.reviewValue}>{planet} • {placement.sign} • {placement.nakshatra}</Text>
+                  <Text style={s.reviewLabel}>{placement.degrees_in_sign}° • House {placement.whole_sign_house} • D9 {placement.navamsa?.sign || '—'}</Text>
+                </View>)}
+              </View>
+            </>}
             {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
             <Text style={s.noteText}>{API_BASE_URL ? 'Birth details are sent to the configured Nakshatra backend for calculation.' : t.note}</Text>
             <TouchableOpacity style={s.secondary} onPress={() => setSubmitted(null)}><Text style={s.secondaryText}>{t.edit}</Text></TouchableOpacity>
