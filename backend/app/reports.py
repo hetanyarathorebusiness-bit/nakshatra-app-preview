@@ -107,7 +107,7 @@ def create_kundli_pdf(data):
                 label={"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}.get(pname,pname) if hindi else pname
                 rows.append([label,_hi_sign(p.get("sign","—")) if hindi else p.get("sign","—"),_hi_digits(p.get("longitude","—")) if hindi else str(p.get("longitude","—")),_hi_nak(p.get("nakshatra","—")) if hindi else p.get("nakshatra","—"),_hi_digits(p.get("whole_sign_house","—")) if hindi else str(p.get("whole_sign_house","—")),_hi_sign((p.get("navamsa") or {}).get("sign","—")) if hindi else (p.get("navamsa") or {}).get("sign","—")])
             table=Table(rows,repeatRows=1,colWidths=[20*mm,25*mm,25*mm,35*mm,17*mm,18*mm])
-            table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),7.2),("FONTNAME",(0,0),(-1,-1),font),("PADDING",(0,0),(-1,-1),4)]))
+            table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),6.5),("FONTNAME",(0,0),(-1,-1),font),("PADDING",(0,0),(-1,-1),3)]))
             story.append(table)
         for paragraph in content.split("\n\n"):
             cleaned=escape(paragraph.strip()).replace("\n","<br/>")
