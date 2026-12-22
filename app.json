@@ -15,6 +15,9 @@
     },
     "web": {
       "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/nakshatra-app-preview"
     }
   }
 }
