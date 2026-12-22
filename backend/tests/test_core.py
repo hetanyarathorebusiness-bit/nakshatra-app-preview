@@ -62,8 +62,8 @@ def test_mars_position_matches_independent_jpl_horizons_fixture():
     for _ in range(4):
         jd_ut = jd_tt - swe.deltat(jd_ut)
     position, _flags = swe.calc_ut(jd_ut, swe.MARS, swe.FLG_SWIEPH | swe.FLG_SPEED)
-    assert abs(position[0] - 288.9700709) < 0.001
-    assert abs(position[1] - (-2.0525054)) < 0.001
+    assert abs(position[0] - 288.9700709) < 0.0002
+    assert abs(position[1] - (-2.0525054)) < 0.0002
 
 
 def test_birth_timezone_rejects_nonexistent_daylight_saving_time():
