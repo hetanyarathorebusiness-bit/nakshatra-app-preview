@@ -268,3 +268,39 @@ The mission boundaries remain unchanged: calculation validation is still partial
 3. Android-first QA: prior 320×640, 360×800 and 412×915 browser viewport suite passed; expanded forms/Rishi/report checks are pending. Physical Android and real-device PDF tests remain outstanding.
 
 Do not begin final release audit item 5 or Nakshatra Shop. Continue these three missions until the achievable work is complete, then report remaining external/device limitations honestly.
+
+
+## Quality completion mission — verified continuation checkpoint (2026-12-23)
+
+### Latest successful preview build and deployment
+- GitHub Actions run `51168453770` on commit `1bfb33732b0046c96028b0ca718df008d3b99d5d` completed successfully. Type-check, configured live backend health, chart/Rishi smoke tests, Panchang/horoscope/compatibility/remedies smoke tests, web export, expanded mobile viewport QA, Pages artifact upload and GitHub Pages deployment all passed.
+- Live English and Hindi Rishi responses were chart-grounded; English follow-up remained English and Hindi follow-up remained Hindi. The live Rishi mode reported by CI is `nakshatra-conversational-rule-engine` (deterministic/rule-based), not a generative AI model.
+- Live feature smoke tests passed for Panchang, horoscope (including current transits and running Dasha), all eight Ashtakoota factors/36-point total, and bilingual remedies.
+- Live PDF smoke tests passed: Hindi 50-page PDF, 145,043 bytes; English 50-page PDF, 108,260 bytes. The workflow now retries HTTP 429 responses with bounded backoff so transient report rate limits do not cause avoidable false failures.
+- GitHub Pages deployment job succeeded. Preview: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+- Live backend was previously confirmed healthy on Render at commit `490fa0370063a3d8882a86187791489cfaa43ddc`, including the true-Lahiri ascendant correction and compatibility exception additions.
+
+### Hindi localisation and navigation fixes
+- Added missing Hindi labels for chart-driven feature headings, Panchang date/time descriptions, compatibility labels and empty/result states. Removed duplicate dictionary keys and corrected dictionary syntax; current TypeScript check passes.
+- Fixed the Kundli Matching home-card route: it now opens the compatibility form instead of incorrectly routing to the birth-chart entry screen.
+- Compatibility role controls now display complete Hindi wording for both वर and वधू.
+- Automated Hindi mobile QA now verifies the compatibility fields and screen titles, and the remedies/horoscope screens.
+- Full end-to-end localisation editorial review across every dynamic backend message and all generated PDF prose is still not certified complete; retain that as outstanding rather than treating dictionary coverage as universal proof.
+
+### Calculation and Rishi validation
+- Latest backend test result from the true-Lahiri/compatibility test commits: **82 passed, 1 warning** (backend workflow run `51165618114`). Coverage includes DST nonexistent/ambiguous birth times, Ajmer/New York/Sydney timezone cases, chart invariants, reproducibility, independent Venus/Mars/Jupiter ephemeris examples, tropical ascendant geometry, Lahiri reference epoch, Dasha boundaries, and Ashtakoota exception regressions.
+- Corrected ascendant conversion to use true Lahiri ayanamsha, matching the sidereal planetary calculation frame. Independent IAE 1985 reference test uses 23°15′00.658″ at 21 March 1956 00:00 TDT, with a 0.36-arcsecond test tolerance.
+- Compatibility now reports Bhakoot, Nadi and Gana exception indicators separately without changing the numeric 36-point score. Selected table lineage and known Yoni/Vashya variant differences are documented in `backend/CALCULATION_ENGINE.md`.
+- Calculation validation remains provisional: further independent multi-body/multi-epoch comparisons, comprehensive Lahiri conversion checks, D9 independent references, regional Panchang convention comparisons and qualified practitioner review are still needed. Existing Panchang Brahma Muhurta discrepancy remains documented. Mangal dosha is a basic Mars-house screen, not full-chart Kuja dosha judgement.
+- Rishi remains deterministic/rule-based. Do not describe it as AI-generated or model-powered until an actual generative model is configured and verified.
+
+### Mobile QA and fixes
+- Expanded browser viewport QA passed in English and Hindi at **320×640, 360×800 and 412×915**. It covers the five-tab navigation, birth forms, time-field focus/visibility, Rishi composer, report controls, Panchang, horoscope, compatibility and remedies; screenshots were uploaded as workflow artifact.
+- Screenshot review found that changing tabs could preserve the previous scroll offset and hide the top of a new feature screen on narrow devices. Added a ScrollView ref and reset-to-top on tab changes, plus QA assertions that feature titles remain visible after navigation. The updated screenshot at 320×640 now shows the compatibility title and role controls at the top.
+- Android browser emulation is not physical Android device testing. Real-device keyboard appearance/avoidance, native APK behaviour, PDF open/share/download handling and multiple OEM/browser checks remain outstanding.
+
+### Mission state and next actions
+1. Hindi localisation: major screen and backend coverage improved; remaining full-screen dynamic-string/editorial/PDF audit is not yet complete.
+2. Calculation/Rishi validation: 82 backend tests and live API/PDF smoke tests pass; additional independent references and practitioner review remain.
+3. Android-first mobile QA: browser suite passes at three viewport sizes; physical Android and native PDF/keyboard tests remain.
+4. Do not begin final release audit item 5 or Nakshatra Shop. After the three quality missions are complete, proceed to the user's next planned feature: the palm scanner / palm reader.
