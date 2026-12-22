@@ -67,6 +67,8 @@ const features = (t: typeof copy.en) => [
 ];
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>('en');
+  const [tab, setTab] = useState<Tab>('home');
   const screenOpacity = useRef(new Animated.Value(0)).current;
   const screenOffset = useRef(new Animated.Value(10)).current;
   const orbitRotation = useRef(new Animated.Value(0)).current;
@@ -83,8 +85,6 @@ export default function App() {
     spin.start();
     return () => spin.stop();
   }, [orbitRotation]);
-  const [lang, setLang] = useState<Lang>('en');
-  const [tab, setTab] = useState<Tab>('home');
   const [notice, setNotice] = useState('');
   const [details, setDetails] = useState<BirthDetails>({ name: '', date: '', time: '', place: '' });
   const [submitted, setSubmitted] = useState<BirthDetails | null>(null);
