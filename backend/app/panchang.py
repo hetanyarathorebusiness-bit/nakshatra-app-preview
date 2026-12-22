@@ -103,7 +103,7 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
     }
     return {
       "date":day.isoformat(),"place":place,"timezone":timezone_name,"method":"Drik-style astronomical calculation",
-      "ayanamsa":"Lahiri (Chitrapaksha)","day_definition":"Sunrise to next sunrise",
+      "ayanamsa":"Lahiri (Chitrapaksha)","day_definition":"Sunrise to next sunrise","sunrise_convention":"Hindu sunrise: geocentric center of the solar disc at the horizon, without atmospheric refraction.","sunrise_convention_hi":"हिंदू सूर्योदय पद्धति: वायुमंडलीय अपवर्तन के बिना सूर्य-बिंब का भू-केंद्रीय केंद्र क्षितिज पर।",
       "sunrise":sunrise.isoformat(),"sunset":sunset.isoformat(),"next_sunrise":next_sunrise.isoformat(),
       "moonrise":moonrise.isoformat() if moonrise else None,"moonset":moonset.isoformat() if moonset else None,
       "weekday":WEEKDAYS[weekday], "limbs":limbs,
