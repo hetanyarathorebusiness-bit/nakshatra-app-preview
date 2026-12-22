@@ -78,3 +78,12 @@ The exception review now reports:
 These exception indicators do not change the raw 36-point score. They are rule-set indicators, not a final marriage verdict. The selected reference also describes additional Gana and full-chart checks that remain lineage- and practitioner-dependent. Mangal dosha remains a separate basic screen, not a comprehensive Kuja dosha judgement.
 
 Reference transcription and source notes: https://thetelugucalendar.com/marriage-matching/method/ (see the table sources, directional rows, and parihara section). The original works cited there are Daivajna Rama, *Muhurta Chintamani*, vivaha prakarana; Nemichandra Shastri, *Bharatiya Jyotish* (1970), chapter 5; and B. V. Raman, *Muhurtha or Electional Astrology* (1948).
+
+
+### Lahiri ayanamsha and ascendant consistency correction
+
+The ascendant conversion previously subtracted `get_ayanamsa_ut()`, which returns the mean Lahiri ayanamsha, while sidereal planetary positions from `calc_ut(..., FLG_SIDEREAL)` use the true ayanamsha convention. The ascendant could therefore differ by roughly the nutation component (around 16–17 arcseconds in a tested epoch) from the planetary sidereal frame. The code now uses `get_ayanamsa_ex_ut(..., FLG_SWIEPH)` for the ascendant conversion, matching the true Lahiri frame used for planets.
+
+Regression tests compare the true Lahiri value at 21 March 1956 00:00 TDT with the IAE 1985 reference of 23°15′00.658″ (0.36-arcsecond test tolerance), and verify that the ascendant conversion uses that same true ayanamsha. This validates the reference epoch and internal frame consistency; it does not certify every sidereal longitude or the complete chart against an external Jyotish almanac.
+
+Reference: Swiss Ephemeris documentation, “The Spica/Citra tradition and the Lahiri ayanamsha”: https://www.astro.com/swisseph/swisseph.htm
