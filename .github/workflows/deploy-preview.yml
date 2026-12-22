@@ -26,7 +26,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Export web app
+      - name: Type-check the app\n        run: npm run typecheck\n      - name: Export web app
         run: npx expo export --platform web
       - name: Prevent GitHub Pages Jekyll from ignoring Expo assets
         run: touch dist/.nojekyll
