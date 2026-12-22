@@ -89,7 +89,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     <Text style={{fontSize:12,color:'#806D68',lineHeight:18,marginVertical:10}}>Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.</Text>
     {isPanchang ? <>
       <Text style={{fontWeight:'700',color:'#57182B'}}>City / place</Text>
-      <TextInput value={place} onChangeText={setPlace} placeholder={lang==='hi'?'शहर, राज्य, देश':'City, State, Country'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
+      <TextInput value={lang==='hi' && place==='Ajmer, Rajasthan, India'?'अजमेर, राजस्थान, भारत':place} onChangeText={setPlace} placeholder={lang==='hi'?'शहर, राज्य, देश':'City, State, Country'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
       <Text style={{fontWeight:'700',color:'#57182B',marginTop:8}}>Date (YYYY-MM-DD)</Text>
       <TextInput value={panchangDate} onChangeText={setPanchangDate} placeholder={lang==='hi'?'वर्ष-महीना-दिन':'2026-12-22'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
       <Text style={{fontSize:10,color:'#806D68'}}>Uses the selected city's timezone and Hindu sunrise convention.</Text>
