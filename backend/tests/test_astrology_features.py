@@ -51,7 +51,7 @@ def test_ashtakoota_direction_is_explicit():
 
 def test_horoscope_returns_current_transits_and_dasha_fields():
     result = horoscope(chart("Taurus", 4))
-    assert set(result["current_transits"]) == {"Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"}
+    assert set(result["current_transits"]) == {"Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"}
     assert "running_dasha" in result
     assert result["transit_as_of_utc"].endswith("+00:00")
 
