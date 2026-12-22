@@ -196,9 +196,31 @@ export default function App() {
             <TouchableOpacity style={s.secondary} onPress={() => { setSelectedPlan(null); setCheckoutMessage(''); }}><Text style={s.secondaryText}>{t.backPlans}</Text></TouchableOpacity>
           </View>}
         </View> : <View style={s.panel}>
-          <Text style={s.panelEyebrow}>NAKSHATRA</Text><Text style={s.panelTitle}>{t.profile}</Text>
-          <Text style={s.panelSub}>{t.coming}</Text>
-          <TouchableOpacity style={s.primary} onPress={() => setTab('home')}><Text style={s.primaryText}>{t.back}</Text></TouchableOpacity>
+          <Text style={s.panelEyebrow}>YOUR NAKSHATRA ACCOUNT</Text>
+          <Text style={s.panelTitle}>{t.profile}</Text>
+          <Text style={s.panelSub}>Your personal space for birth details, saved readings and report preferences.</Text>
+          <View style={s.profileAvatar}><Text style={s.profileAvatarText}>{submitted?.name ? submitted.name.trim().charAt(0).toUpperCase() : '✦'}</Text></View>
+          <Text style={s.profileName}>{submitted?.name || 'Guest account'}</Text>
+          <Text style={s.profileEmail}>Preview account • Sign-in will be connected before launch</Text>
+          <View style={s.profileSection}>
+            <Text style={s.inputLabel}>BIRTH DETAILS</Text>
+            {submitted ? <>
+              {([[t.date, submitted.date], [t.time, submitted.time], [t.place, submitted.place]] as [string, string][]).map(([label, value]) =>
+                <View style={s.reviewRow} key={label}><Text style={s.reviewLabel}>{label}</Text><Text style={s.reviewValue}>{value}</Text></View>
+              )}
+              <TouchableOpacity style={s.secondary} onPress={() => setTab('charts')}><Text style={s.secondaryText}>View or edit birth details</Text></TouchableOpacity>
+            </> : <>
+              <Text style={s.panelSub}>No birth details added yet. Add them to prepare your personal Kundli.</Text>
+              <TouchableOpacity style={s.primary} onPress={() => setTab('charts')}><Text style={s.primaryText}>Add birth details →</Text></TouchableOpacity>
+            </>}
+          </View>
+          <View style={s.profileSection}>
+            <Text style={s.inputLabel}>YOUR NAKSHATRA</Text>
+            <TouchableOpacity style={s.profileLink} onPress={() => setTab('rishi')}><Text style={s.profileLinkTitle}>✦  Rishi AI Astrologer</Text><Text style={s.profileLinkSub}>Continue exploring your questions</Text></TouchableOpacity>
+            <TouchableOpacity style={s.profileLink} onPress={() => setTab('reports')}><Text style={s.profileLinkTitle}>▤  My Kundli Reports</Text><Text style={s.profileLinkSub}>50-page, 200-page and custom reports</Text></TouchableOpacity>
+          </View>
+          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.</Text></View>
+          <TouchableOpacity style={s.secondary} onPress={() => setTab('home')}><Text style={s.secondaryText}>{t.back}</Text></TouchableOpacity>
         </View>}
         {notice !== '' && <TouchableOpacity style={s.notice} onPress={() => setNotice('')}><Text style={s.noticeText}>{notice} ×</Text></TouchableOpacity>}
       </ScrollView>
@@ -285,5 +307,13 @@ const s = StyleSheet.create({
   secondary: { borderWidth: 1, borderColor: C.gold, borderRadius: 10, padding: 12, alignSelf: 'flex-start', marginTop: 16 },
   secondaryText: { color: C.ink, fontWeight: '700', fontSize: 12 },
   notice: { backgroundColor: C.navy, padding: 14, borderRadius: 12, marginTop: 15 },
-  noticeText: { color: C.white, fontSize: 12 }
+  noticeText: { color: C.white, fontSize: 12 },
+  profileAvatar: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#F7E6D2', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginTop: 12, borderWidth: 1, borderColor: C.gold },
+  profileAvatarText: { color: C.ink, fontSize: 28, fontWeight: '800' },
+  profileName: { color: C.ink, fontSize: 18, fontWeight: '800', textAlign: 'center', marginTop: 10 },
+  profileEmail: { color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 4 },
+  profileSection: { marginTop: 22, paddingTop: 17, borderTopWidth: 1, borderTopColor: C.line },
+  profileLink: { backgroundColor: '#FFF8EF', borderWidth: 1, borderColor: C.line, borderRadius: 11, padding: 13, marginTop: 9 },
+  profileLinkTitle: { color: C.ink, fontSize: 13, fontWeight: '800' },
+  profileLinkSub: { color: C.muted, fontSize: 10, marginTop: 5 }
 });
