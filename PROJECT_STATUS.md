@@ -33,6 +33,49 @@ A separate successful backend run at b678c427765aaacfaca74481b1450012e2eaa2f3 ge
 4. Review Hindi mode end-to-end for English words accidentally leaking through backend values or report content.
 5. Validate astrology calculations against trusted Panchang/Jyotish references and clearly retain tradition/accuracy limitations.
 
+
+## Quality completion mission checkpoint — 2026-12-23
+
+Scope: finish checklist items 2, 3 and 4 only (Hindi localisation, calculation/Rishi validation, mobile usability). Final release audit item 5 and Nakshatra Shop remain explicitly deferred.
+
+### Current source checkpoints
+- Latest main branch commit at this checkpoint: `f9b6a21dd91febb6a62dad2a15b7332fa9a44795`.
+- Latest backend calculation/remedy source checkpoint: `560cbb351625bf3ce57a84a67279e9ab1649aa7e`.
+- Latest backend regression-test checkpoint: `30989ff6e2e9e135fba748e45aed8914a5e6d15e`.
+- Render still reports the previously live backend commit `cd162a7df4863493f275b47f99a8e30641bb6b14`; the new backend code is not yet verified live.
+- Latest frontend and backend CI runs are still in progress; do not report a pass until terminal results are checked.
+
+### Mission 1 — Hindi localisation: in progress
+- FeatureHub now selects `limbs_hi` for Hindi Panchang display and localises feature labels, explanatory text and the Panchang date display.
+- Remedies now return a separate `practice_hi` field and `options_hi`; the feature screen selects language-specific fields rather than showing Hindi-only remedy text in English mode.
+- Rishi Hindi system instructions are stronger. If an AI-generated Hindi answer contains too much Latin-script English, it falls back to the deterministic Hindi rule engine. An English fallback closing line was accidentally changed in an early commit; the regression was corrected in `220eec471ac7ff4888cafe7fffc62a0bc375cbfc`.
+- Added Hindi Rishi follow-up regression tests in `6ef23662e2850b4373a0cbdc2015cebd2b93e9bd`.
+- Remaining: audit every remaining UI/API/PDF string, verify generated Hindi PDFs visually and inspect their text. English remedy optional-options are currently omitted rather than showing Hindi-only text; this needs a proper English options set.
+
+### Mission 2 — calculation and Rishi validation: in progress
+- Birth-time localisation now rejects nonexistent and ambiguous DST wall-clock times rather than silently choosing an instant; regression tests cover New York spring-forward/fall-back and an unambiguous post-transition time.
+- Added multi-location/timezone chart invariant and reproducibility tests for Ajmer, New York and Sydney.
+- Remedy basis now distinguishes chart-linked suggestions from generic fallback suggestions when there are no planets in houses 6, 8 or 12.
+- Updated `backend/CALCULATION_ENGINE.md` to accurately document implemented Panchang and basic transit functionality, calculation conventions, DST behavior, and unimplemented techniques.
+- Independent validation remains limited: the suite has one Mars/JPL Horizons fixture for one epoch. It does not independently validate every planet, ascendant, D9, dasha, Ashtakoota table or Panchang event.
+- Ashtakoota remains one declared Muhurta Chintamani table variant; role direction is explicit, and Manglik is only a basic Mars-house screen.
+
+### Mission 3 — mobile usability: in progress
+- Added keyboard-aware scrolling, persistent tap handling and keyboard dismissal behavior to the main screen.
+- Increased the main navigation's minimum touch height; feature role controls now wrap on narrow screens and meet a 44-point minimum height.
+- Code-level responsive review only so far. No physical Android device or visual viewport run has been completed. Narrow/medium/large viewport screenshots, keyboard behavior and real mobile PDF open/download still require verification.
+
+### CI / deployment notes
+- An earlier backend CI run (`51149207371`) failed one pre-existing English Rishi expectation because the English closing prompt was inadvertently changed during Hindi work. The English prompt was restored; rerun the complete suite and verify the new test cases.
+- The preview workflow runs type-check, live API smoke tests and web export; latest run must be inspected before treating the frontend as deployed.
+- Render service remains free-tier and configured with `/health`; wait for automatic deployment and verify the deployed commit before claiming backend changes are live.
+
+### Exact resume order
+1. Finish Mission 1 string/API/PDF audit; inspect real English and Hindi PDF artifacts.
+2. Finish Mission 2 tests and external reference comparisons; record unresolved differences.
+3. Finish Mission 3 automated viewport checks and mobile workflow verification; disclose unavailable physical-device testing.
+4. Update this file with terminal CI/deploy outcomes. Do not start item 5 or Shop.
+
 ## Deferred feature
 Nakshatra Shop was explicitly deferred until the main priorities above are completed. The user's scope decision is: products “everything plus more categories”; both physical and digital fulfilment; operated only by the Nakshatra team (not a third-party seller marketplace). Plan the feature before implementation.
 
