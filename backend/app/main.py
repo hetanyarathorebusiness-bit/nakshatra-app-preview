@@ -1,73 +1,109 @@
 import os
-from datetime import date, datetime, time
 from io import BytesIO
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from geopy.geocoders import Nominatim
 from pydantic import BaseModel, Field
+from timezonefinder import TimezoneFinder
 
 from .vedic import build_chart
 from .reports import create_kundli_pdf
-from .rishi import answer_with_rishi\nfrom .security import sign_chart, verify_chart
-from geopy.geocoders import Nominatim
-from timezonefinder import TimezoneFinder
+from .rishi import answer_with_rishi
+from .security import sign_chart, verify_chart
 
-app = FastAPI(title="Nakshatra Services", version="0.1.0")
-origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081,http://localhost:19006").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["*"])
+app = FastAPI(title="Nakshatra Services", version="0.2.0")
+origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081").split(",") if x.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 class BirthInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    birth_date: date
-    birth_time: time
+    birth_date: str
+    birth_time: str
     place: str = Field(min_length=2, max_length=160)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
-    timezone: str = Field(min_length=3, max_length=80, description="IANA timezone, e.g. Asia/Kolkata")
+    timezone: str = Field(min_length=3, max_length=80)
 
 class PlaceBirthInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    birth_date: date
-    birth_time: time
+    birth_date: str
+    birth_time: str
     place: str = Field(min_length=2, max_length=160)
 
 class ChatInput(BaseModel):
     question: str = Field(min_length=2, max_length=6000)
     chart: dict
+    chart_signature: str = Field(min_length=64, max_length=64)
     language: Literal["en", "hi"] = "en"
     history: list[dict] = Field(default_factory=list, max_length=20)
 
 class ReportInput(BirthInput):
     chart: dict
+    chart_signature: str = Field(min_length=64, max_length=64)
     pages: int = Field(ge=15, le=100)
     language: Literal["en", "hi"] = "en"
 
+def _signed(chart_data):
+    try:
+        return {"chart": chart_data, "signature": sign_chart(chart_data)}
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "nakshatra-backend", "version": "0.1.0"}
+    return {"status": "ok", "service": "nakshatra-backend", "version": "0.2.0"}
 
 @app.post("/api/chart")
 def chart(payload: BirthInput):
     try:
-        calculated = build_chart(payload.model_dump())\n        return {"chart": calculated, "signature": sign_chart(calculated)}
+        return _signed(build_chart(payload.model_dump()))
+    except HTTPException:
+        raise
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Chart calculation failed. Check server logs.") from exc
 
+@app.post("/api/chart/from-place")
+def chart_from_place(payload: PlaceBirthInput):
+    try:
+        geocoder = Nominatim(user_agent="nakshatra-vedic-chart/0.2")
+        location = geocoder.geocode(payload.place, exactly_one=True, timeout=12)
+        if not location:
+            raise HTTPException(status_code=422, detail="Birthplace could not be found. Add city and country.")
+        timezone = TimezoneFinder().timezone_at(lat=location.latitude, lng=location.longitude)
+        if not timezone:
+            raise HTTPException(status_code=422, detail="Timezone could not be resolved for this birthplace.")
+        values = payload.model_dump()
+        values.update({"latitude": location.latitude, "longitude": location.longitude, "timezone": timezone, "place": location.address})
+        return _signed(build_chart(values))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Birthplace lookup or chart calculation failed. Please retry.") from exc
+
 @app.post("/api/rishi")
 async def rishi(payload: ChatInput):
     try:
+        if not verify_chart(payload.chart, payload.chart_signature):
+            raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
         return await answer_with_rishi(payload.model_dump())
+    except HTTPException:
+        raise
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 @app.post("/api/reports/kundli.pdf")
 def kundli_pdf(payload: ReportInput):
     try:
+        if not verify_chart(payload.chart, payload.chart_signature):
+            raise HTTPException(status_code=400, detail="Chart signature is invalid. Recalculate the birth chart.")
         data = create_kundli_pdf(payload.model_dump())
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail="PDF generation failed. Check server logs.") from exc
     filename = f"nakshatra-kundli-{payload.pages}-pages.pdf"
