@@ -66,6 +66,8 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
             assert mode in extracted[0]
         assert "Vimshottari Mahadasha at birth" in extracted[14]
         assert chart["vimshottari_dasha"]["mahadasha_at_birth"] in extracted[14]
+        assert re.search(r"remaining balance about [0-9]+\\.[0-9]{2} years", extracted[14])
+        assert " local time" in extracted[14]
         assert "Calculated ascendant" in extracted[2]
         assert "Moon placement" in extracted[3]
         assert "Body" in extracted[5]
@@ -141,6 +143,8 @@ def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
             elif mode == "Swiss Ephemeris files":
                 assert "स्विस इफेमेरिस" in extracted[0]
         assert "विंशोत्तरी महादशा" in extracted[14]
+        assert "स्थानीय समय" in extracted[14]
+        assert "T" not in extracted[14]
         assert "लग्न का गणना किया गया स्थान" in extracted[2]
         assert "चंद्रमा की स्थिति" in extracted[3]
         narrative_text = "\n".join(extracted[1:])
