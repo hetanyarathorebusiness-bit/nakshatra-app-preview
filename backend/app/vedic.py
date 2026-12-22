@@ -33,8 +33,15 @@ def build_chart(data):
     swe.set_sid_mode(swe.SIDM_LAHIRI)
     flags=swe.FLG_SWIEPH|swe.FLG_SIDEREAL|swe.FLG_SPEED
     planets={}
+    ephemeris_modes=set()
     for name,body in BODIES.items():
-        pos,_=swe.calc_ut(jd,body,flags)
+        pos,used_flags=swe.calc_ut(jd,body,flags)
+        if used_flags & swe.FLG_SWIEPH:
+            ephemeris_modes.add("Swiss Ephemeris files")
+        elif used_flags & swe.FLG_MOSEPH:
+            ephemeris_modes.add("Moshier analytical fallback")
+        else:
+            ephemeris_modes.add("Unidentified ephemeris mode")
         planets[name]=detail(pos[0])
         planets[name]["retrograde"]=pos[3]<0
     planets["Ketu"]=detail((planets["Rahu"]["longitude"]+180)%360)
