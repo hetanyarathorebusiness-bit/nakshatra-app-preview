@@ -123,10 +123,9 @@ jobs:
             })
           });
           const englishFollowup = await englishFollowupResponse.json();
-          console.log('English Rishi follow-up diagnostic:', JSON.stringify({ model: englishFollowup.model, answer: englishFollowup.answer }));
           if (!englishFollowupResponse.ok || !englishFollowup.answer ||
               !englishFollowup.answer.includes('Following up on our earlier conversation') ||
-              /[\\u0900-\\u097F]/.test(englishFollowup.answer)) {
+              /[\u0900-\u097F]/.test(englishFollowup.answer)) {
             throw new Error('English Rishi follow-up did not remain in English.');
           }
 
@@ -147,7 +146,7 @@ jobs:
           const hindiFollowup = await hindiFollowupResponse.json();
           if (!hindiFollowupResponse.ok || !hindiFollowup.answer ||
               !hindiFollowup.answer.includes('हमारी पिछली बातचीत') ||
-              /\\b[A-Za-z]{3,}\\b/.test(hindiFollowup.answer)) {
+              /\b[A-Za-z]{3,}\b/.test(hindiFollowup.answer)) {
             throw new Error('Hindi Rishi follow-up did not remain in Hindi.');
           }
           console.log('English and Hindi Rishi follow-up smoke tests passed.');
