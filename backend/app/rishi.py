@@ -1,24 +1,102 @@
+"""Rishi: chart-grounded Vedic interpretation with an optional AI layer.
+
+The deterministic path works without an API key. If OPENAI_API_KEY is configured,
+the optional conversational layer can be used; otherwise Rishi still answers from
+calculated chart facts and clearly labels traditional interpretation.
+"""
 import os
 from openai import AsyncOpenAI
 
-SYSTEM="""You are Rishi, Nakshatra's Vedic astrology guide. Respond in the user's selected language.
+SYSTEM = """You are Rishi, Nakshatra's Vedic astrology guide. Respond in the user's selected language.
 Use only facts explicitly present in the supplied calculated chart. Never invent planetary
 placements, house positions, yogas, divisional charts, dasha periods, dates or remedies.
-If required chart data is missing, say that it has not yet been calculated. Explain which
-chart facts support an interpretation. Label astrology as a traditional interpretive system,
-not scientific certainty. Never make guaranteed predictions or substitute for medical,
-legal, financial or safety professionals. Be warm, respectful and practical."""
+Explain which chart facts support an interpretation. Label astrology as a traditional
+interpretive system, not scientific certainty. Never make guaranteed predictions or
+substitute for medical, legal, financial or safety professionals. Be warm, respectful and practical."""
+
+TOPICS = {
+    "career": ("career, work and business", ["career", "job", "business", "work", "profession", "धंधा", "करियर", "नौकरी", "व्यवसाय"]),
+    "relationships": ("relationships and partnership", ["love", "relationship", "marriage", "partner", "शादी", "प्रेम", "रिश्ता", "विवाह"]),
+    "education": ("education and learning", ["education", "study", "college", "exam", "skill", "पढ़ाई", "शिक्षा", "परीक्षा"]),
+    "money": ("finances and resources", ["money", "finance", "wealth", "income", "आर्थिक", "धन", "पैसा", "कमाई"]),
+    "timing": ("current life period and traditional timing", ["when", "timing", "dasha", "period", "future", "कब", "दशा", "समय", "भविष्य"]),
+}
+
+SIGN_TRAITS = {
+    "Aries": "initiative, directness and momentum", "Taurus": "steadiness, patience and practical values",
+    "Gemini": "curiosity, communication and adaptability", "Cancer": "care, memory and emotional sensitivity",
+    "Leo": "visibility, creativity and leadership", "Virgo": "analysis, craft and attention to detail",
+    "Libra": "balance, negotiation and partnership", "Scorpio": "depth, persistence and transformation",
+    "Sagittarius": "learning, exploration and principles", "Capricorn": "discipline, structure and long-term effort",
+    "Aquarius": "systems thinking, originality and community", "Pisces": "imagination, empathy and reflection",
+}
+
+def _topic(question):
+    q = question.lower()
+    for key, (_, words) in TOPICS.items():
+        if any(word in q for word in words):
+            return key
+    return "general"
+
+def _offline_answer(data):
+    chart = data["chart"]
+    planets = chart.get("planets") or {}
+    lagna = chart.get("lagna_details") or {}
+    moon = planets.get("Moon") or {}
+    dasha = chart.get("vimshottari_dasha") or {}
+    language = data.get("language", "en")
+    topic = _topic(data.get("question", ""))
+    relevant_houses = {
+        "career": (10, 6, 2, 11), "relationships": (7, 5, 2, 8),
+        "education": (4, 5, 9), "money": (2, 11, 5, 9),
+        "timing": (),
+        "general": (1, 9, 10),
+    }[topic]
+    placements = []
+    for name in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"):
+        p = planets.get(name)
+        if p and p.get("sign"):
+            placements.append(f"{name}: {p['sign']} (house {p.get('whole_sign_house', 'not supplied')}, nakshatra {p.get('nakshatra', 'not supplied')})")
+    houses = []
+    for name in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"):
+        p = planets.get(name) or {}
+        house = p.get("whole_sign_house")
+        if house in relevant_houses:
+            houses.append(f"{name} occupies house {house} in {p.get('sign', 'an unreported sign')}")
+    current = dasha.get("current_mahadasha") or dasha.get("mahadasha_at_birth")
+    if language == "hi":
+        intro = "नमस्ते। मैं आपकी गणना की गई वैदिक कुंडली के आधार पर उत्तर दे रहा हूँ।"
+        chart_line = f"आपका लग्न {lagna.get('sign', 'उपलब्ध नहीं')} है और चंद्र राशि {moon.get('sign', 'उपलब्ध नहीं')} है।"
+        placement_line = "गणना में उपलब्ध ग्रह स्थितियाँ: " + ("; ".join(placements[:7]) if placements else "अभी ग्रह स्थिति उपलब्ध नहीं है।")
+        focus_line = "इस प्रश्न से संबंधित कुंडली संकेत: " + ("; ".join(houses) if houses else "इस विषय के लिए पर्याप्त ग्रह/भाव विवरण उपलब्ध नहीं है।")
+        timing_line = f"दशा डेटा: {current}." if current else "वर्तमान दशा की जानकारी उपलब्ध नहीं है।"
+        closing = "इसे पारंपरिक ज्योतिषीय व्याख्या समझें, निश्चित भविष्यवाणी नहीं। अधिक सटीक चर्चा के लिए बताइए—आप इस विषय में किस खास निर्णय या परिस्थिति को समझना चाहते हैं?"
+    else:
+        intro = "Namaste. I’m reading from the Vedic chart calculated for your birth details."
+        chart_line = f"Your ascendant is {lagna.get('sign', 'not available')} and your Moon sign is {moon.get('sign', 'not available')}."
+        placement_line = "Chart placements available to me: " + ("; ".join(placements[:7]) if placements else "Planetary placements are not available yet.")
+        focus_line = "Relevant chart factors for this question: " + ("; ".join(houses) if houses else "The chart data supplied does not include enough relevant house detail for a focused reading.")
+        timing_line = f"Available dasha context: {current}." if current else "A current dasha period was not supplied in the chart data."
+        closing = "Treat this as a traditional astrological interpretation, not a certain prediction. To make this useful, tell me the specific decision or situation you want to explore."
+    topic_label = TOPICS.get(topic, ("your overall chart", []))[0]
+    if language == "hi":
+        topic_label = {"career":"करियर और काम","relationships":"रिश्ते और साझेदारी","education":"शिक्षा और सीखना","money":"धन और संसाधन","timing":"वर्तमान दशा और समय","general":"आपकी कुंडली"}[topic]
+    return {"answer": "\n\n".join([intro, chart_line, f"आपके प्रश्न का विषय: {topic_label}." if language == "hi" else f"Your question is about {topic_label}.", placement_line, focus_line, timing_line, closing]), "model": "nakshatra-rule-engine", "grounded_in_chart": True, "ai_generated": False}
 
 async def answer_with_rishi(data):
-    key=os.getenv("OPENAI_API_KEY")
+    key = os.getenv("OPENAI_API_KEY")
     if not key:
-        raise RuntimeError("Rishi is not configured: OPENAI_API_KEY is missing from the backend secret store.")
-    client=AsyncOpenAI(api_key=key)
-    language="Hindi" if data["language"]=="hi" else "English"
-    messages=[{"role":"system","content":SYSTEM+"\nLanguage: "+language+"\nCalculated chart JSON: "+str(data["chart"])}]
-    for item in data.get("history",[])[-20:]:
-        if item.get("role") in ("user","assistant") and isinstance(item.get("content"),str):
-            messages.append({"role":item["role"],"content":item["content"][:6000]})
-    messages.append({"role":"user","content":data["question"]})
-    result=await client.chat.completions.create(model=os.getenv("OPENAI_MODEL","gpt-4.1-mini"),messages=messages,temperature=0.25)
-    return {"answer":result.choices[0].message.content,"model":result.model,"grounded_in_chart":True}
+        return _offline_answer(data)
+    client = AsyncOpenAI(api_key=key)
+    language = "Hindi" if data["language"] == "hi" else "English"
+    messages = [{"role": "system", "content": SYSTEM + "\nLanguage: " + language + "\nCalculated chart JSON: " + str(data["chart"])}]
+    for item in data.get("history", [])[-20:]:
+        if item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
+            messages.append({"role": item["role"], "content": item["content"][:6000]})
+    messages.append({"role": "user", "content": data["question"]})
+    result = await client.chat.completions.create(
+        model=os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),
+        messages=messages,
+        temperature=0.25,
+    )
+    return {"answer": result.choices[0].message.content, "model": result.model, "grounded_in_chart": True, "ai_generated": True}
