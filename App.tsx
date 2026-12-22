@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import FeatureHub from './FeatureHub';
 import { Animated, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
-type Tab = 'home' | 'charts' | 'rishi' | 'reports' | 'profile';
+type Tab = 'home' | 'charts' | 'rishi' | 'reports' | 'profile' | 'features';
 type BirthDetails = { name: string; date: string; time: string; place: string };
 type ReportPlan = 'short' | 'detailed';
 type PayMethod = 'UPI' | 'Card' | 'Netbanking';
@@ -94,6 +95,7 @@ export default function App() {
     return () => spin.stop();
   }, [orbitRotation]);
   const [notice, setNotice] = useState('');
+  const [featureName, setFeatureName] = useState('');
   const [details, setDetails] = useState<BirthDetails>({ name: '', date: '', time: '', place: '' });
   const [submitted, setSubmitted] = useState<BirthDetails | null>(null);
   const [error, setError] = useState('');
@@ -116,6 +118,7 @@ export default function App() {
   const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
+  const openFeature = (label: string) => { setFeatureName(label); setTab('features'); setNotice(''); };
   const update = (key: keyof BirthDetails, value: string) => {
     setDetails(current => ({ ...current, [key]: value }));
     setError('');
@@ -221,11 +224,11 @@ export default function App() {
             <Animated.View style={[s.orbit, { transform: [{ rotate: orbitRotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}><Text style={s.orbitText}>☉</Text></Animated.View>
           </View>
           <View style={s.sectionHead}><Text style={s.sectionTitle}>{t.today}</Text><Text style={s.date}>DAILY VIEW</Text></View>
-          <TouchableOpacity style={s.panchang} onPress={() => open(t.panchang)}>
+          <TouchableOpacity style={s.panchang} onPress={() => openFeature(t.panchang)}>
             <Text style={s.panchangIcon}>☼</Text><View style={{ flex: 1 }}><Text style={s.cardTitle}>{t.panchang}</Text><Text style={s.cardSub}>Tithi • Nakshatra • Yoga • Muhurat</Text></View><Text style={s.arrow}>›</Text>
           </TouchableOpacity>
           <Text style={s.sectionTitle}>{t.explore}</Text>
-          <View style={s.grid}>{features(t).map((f, i) => <TouchableOpacity key={i} style={s.feature} onPress={() => open(f[1])}>
+          <View style={s.grid}>{features(t).map((f, i) => <TouchableOpacity key={i} style={s.feature} onPress={() => openFeature(f[1])}>
             <Text style={s.featureIcon}>{f[0]}</Text><Text style={s.featureTitle}>{f[1]}</Text><Text style={s.featureSub}>{f[2]}</Text><Text style={s.featureArrow}>↗</Text>
           </TouchableOpacity>)}</View>
           <View style={s.note}><Text style={s.noteTitle}>{t.noteTitle}</Text><Text style={s.noteText}>{t.noteText}</Text></View>
