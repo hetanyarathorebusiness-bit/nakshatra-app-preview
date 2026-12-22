@@ -121,7 +121,8 @@ const HI: Record<string,string> = {
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
 const formatBirthDate = (raw: string) => { const digits = raw.replace(/\D/g, '').slice(0, 8); if (digits.length <= 2) return digits; if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2); return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4); };
-const normalizeBirthTime = (raw: string, lang: Lang) => { if (lang !== 'hi') return raw.trim(); const m=raw.trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if (!m) return raw.trim(); const h=Number(m[1]); return String(h%12 || 12).padStart(2,'0')+':'+m[2]+' '+(h>=12?'PM':'AM'); };
+const normalizeBirthTime = (raw: string, lang: Lang) => { const value=raw.trim(); if(lang!=='hi') return value; const h24=value.match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if(h24) return String(Number(h24[1])).padStart(2,'0')+':'+h24[2]; const h12=value.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i); if(!h12) return value; let hour=Number(h12[1])%12; if(h12[3].toUpperCase()==='PM') hour+=12; return String(hour).padStart(2,'0')+':'+h12[2]; };
+const toApiBirthTime = (value: string) => { const h24=value.match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if(h24) return String(Number(h24[1])).padStart(2,'0')+':'+h24[2]+':00'; const h12=value.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i); if(!h12) throw new Error('Please enter a valid birth time.'); let hour=Number(h12[1])%12; if(h12[3].toUpperCase()==='PM') hour+=12; return String(hour).padStart(2,'0')+':'+h12[2]+':00'; };
 
 const features = (t: typeof copy.en, lang: Lang) => [
   ['☼', t.panchang, lang === 'hi' ? 'तिथि • नक्षत्र • योग • मुहूर्त' : 'Tithi • Nakshatra • Yoga • Muhurat'],
@@ -195,11 +196,8 @@ export default function App() {
     setSubmitted(clean); setError(''); setApiError(''); setChartData(null);
     if (API_BASE_URL) {
       const [day, month, year] = clean.date.split('/');
-      const parsedTime = clean.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
-      if (!parsedTime) { setApiError('Please enter a valid birth time.'); return; }
-      let hour = Number(parsedTime[1]) % 12;
-      if (parsedTime[3].toUpperCase() === 'PM') hour += 12;
-      const birth_time = `${String(hour).padStart(2, '0')}:${parsedTime[2]}:00`;
+      let birth_time: string;
+      try { birth_time=toApiBirthTime(clean.time); } catch(e:any) { setApiError(lang==='hi'?'जन्म समय २४ घंटे की घड़ी में भरें।':e.message); return; }
       setApiBusy(true);
       try {
         const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/chart/from-place`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: clean.name, birth_date: `${year}-${month}-${day}`, birth_time, place: clean.place }) });
@@ -216,10 +214,8 @@ export default function App() {
     if (!API_BASE_URL) { setReportMessage('PDF service is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
     if (!chartData?.chart || !chartData?.signature || !submitted) { setReportMessage('Add your birth details and calculate your chart first.'); setTab('charts'); return; }
     const [day, month, year] = submitted.date.split('/');
-    const parsedTime = submitted.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
-    if (!parsedTime) { setReportMessage('Please correct the birth time in your Kundli details.'); return; }
-    let hour = Number(parsedTime[1]) % 12;
-    if (parsedTime[3].toUpperCase() === 'PM') hour += 12;
+    let birth_time: string;
+    try { birth_time=toApiBirthTime(submitted.time); } catch(e:any) { setReportMessage(lang==='hi'?'कुंडली के जन्म विवरण में समय २४ घंटे की घड़ी में सही करें।':'Please correct the birth time in your Kundli details.'); return; }
     const birth = chartData.chart.birth;
     setReportBusy(true); setReportMessage('');
     try {
@@ -227,7 +223,7 @@ export default function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: submitted.name, birth_date: `${year}-${month}-${day}`,
-          birth_time: `${String(hour).padStart(2, '0')}:${parsedTime[2]}:00`,
+          birth_time,
           place: birth.place, latitude: birth.latitude, longitude: birth.longitude,
           timezone: birth.timezone, chart: chartData.chart, chart_signature: chartData.signature,
           pages: pageCount, language: lang
