@@ -41,6 +41,9 @@ def test_panchang_day_and_timings_are_location_aware():
         start = datetime.fromisoformat(result["daily_timings"][name]["start"])
         end = datetime.fromisoformat(result["daily_timings"][name]["end"])
         assert start < end
+    brahma_start = datetime.fromisoformat(result["daily_timings"]["brahma_muhurta"]["start"])
+    brahma_end = datetime.fromisoformat(result["daily_timings"]["brahma_muhurta"]["end"])
+    assert brahma_start < brahma_end < sunrise
     assert result["daily_timings"]["abhijit_muhurta"] is not None
 
 
