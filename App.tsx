@@ -77,48 +77,48 @@ const HI: Record<string,string> = {
 'Which part matters most right now?':'इस समय आपके लिए सबसे महत्वपूर्ण क्या है?',
 'What time horizon should Rishi consider?':'ऋषि किस अवधि को ध्यान में रखें?',
 'How would you like your reading?':'आप अपना विश्लेषण किस तरह चाहते हैं?',
-'Choose the option that fits you best.':'अपने लिए सबसे उपयुक्त विकल्प चुनें।',
-'RISHI\'S PERSONAL READING':'ऋषि का व्यक्तिगत विश्लेषण',
+
+
 'RISHI\'S PERSONAL READING • ':'ऋषि का व्यक्तिगत विश्लेषण • ',
-'YOUR PERSONAL VEDIC GUIDE':'आपका व्यक्तिगत वैदिक मार्गदर्शक',
-'Meet Rishi':'ऋषि से मिलें',
-'Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.':'अपनी राशि, कुंडली, नक्षत्र, करियर, रिश्तों, शिक्षा या जीवन के फैसलों के बारे में पूछें।',
+
+
+
 'Connected to Nakshatra services. Your reading is grounded in your calculated chart and the built-in Vedic interpretation engine. Open-ended generative AI will be added when customer revenue funds it.':'नक्षत्र की सेवाओं से जुड़ा हुआ है। आपका विश्लेषण गणना की गई कुंडली और वैदिक व्याख्या प्रणाली पर आधारित है। ग्राहकों से आय मिलने पर मुक्त संवाद वाली कृत्रिम बुद्धिमत्ता जोड़ी जाएगी।',
 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.':'नमूना रूप: ऋषि की बातचीत सुविधा तैयार है। वास्तविक उत्तर चालू करने के लिए सेवा का पता निर्धारित करना बाकी है।',
-'CHOOSE YOUR EXPERIENCE':'अपना अनुभव चुनें',
-'Chat freely with Rishi, or answer a short guided interview to shape a personalised Kundli reading.':'ऋषि से खुलकर बात करें या व्यक्तिगत कुंडली विश्लेषण के लिए कुछ सवालों के जवाब दें।',
-'Free chat':'खुली बातचीत',
-'ABCD guided reading':'निर्देशित विश्लेषण',
-'Next question':'अगला सवाल',
+
+
+
+
+
 'Generate my Kundli reading →':'मेरा कुंडली विश्लेषण तैयार करें →',
-'Preparing your reading…':'आपका विश्लेषण तैयार हो रहा है…',
-'First calculate your birth chart in the Kundli tab. Your answers guide the interpretation; birth data powers the actual chart.':'पहले कुंडली वाले भाग में अपनी जन्म कुंडली की गणना करें। आपके जवाब विश्लेषण को दिशा देंगे और जन्म विवरण गणना का आधार होंगे।',
-'What would you like to ask Rishi?':'आप ऋषि से क्या पूछना चाहेंगे?',
-'Working…':'उत्तर तैयार हो रहा है…',
+
+
+
+
 'Send to Rishi →':'ऋषि को भेजें →',
-'Add birth details for your Kundli':'अपनी कुंडली के लिए जन्म विवरण जोड़ें',
+
 'Calculate your Kundli first and connect the live backend to receive a chart-based reading.':'कुंडली पर आधारित विश्लेषण पाने के लिए पहले अपनी जन्म कुंडली की गणना करें और सेवा से जुड़ें।',
 'Rishi could not prepare your reading.':'ऋषि आपका विश्लेषण तैयार नहीं कर सके।',
 'Could not reach Rishi.':'ऋषि से संपर्क नहीं हो सका।',
 'Live Rishi is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.':'ऋषि की वास्तविक सेवा चालू करने के लिए सर्वर का पता निर्धारित करना बाकी है।',
 'First create your birth chart in the Kundli tab.':'पहले कुंडली वाले भाग में अपनी जन्म कुंडली बनाएँ।',
 'Rishi could not respond.':'ऋषि उत्तर नहीं दे सके।',
-'Career, work & business':'करियर, काम और व्यवसाय',
-'Love, marriage & relationships':'प्रेम, विवाह और रिश्ते',
-'Education, skills & direction':'शिक्षा, कौशल और दिशा',
-'Overall life path':'जीवन की समग्र दिशा',
-'Understand my strengths':'अपनी खूबियाँ समझें',
-'Find challenges and patterns':'चुनौतियाँ और जीवन के ढर्रे समझें',
-'Explore timing and upcoming periods':'आने वाले समय और दशाओं को समझें',
-'Practical guidance and traditional remedies':'व्यावहारिक मार्गदर्शन और पारंपरिक उपाय',
-'The next 3–6 months':'अगले ३–६ महीने',
-'The next 1–2 years':'अगले १–२ साल',
-'The next 3–5 years':'अगले ३–५ साल',
-'My overall life themes':'मेरे जीवन के मुख्य विषय',
-'Simple and direct':'सरल और स्पष्ट',
-'Detailed with chart explanations':'कुंडली की व्याख्या सहित विस्तार से',
-'Balanced: insight plus practical steps':'समझ और व्यावहारिक कदमों का संतुलन',
-'Traditional Vedic interpretation':'पारंपरिक वैदिक व्याख्या'};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+};
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
 const formatBirthDate = (raw: string) => { const digits = raw.replace(/\D/g, '').slice(0, 8); if (digits.length <= 2) return digits; if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2); return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4); };
 const normalizeBirthTime = (raw: string, lang: Lang) => { if (lang !== 'hi') return raw.trim(); const m=raw.trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if (!m) return raw.trim(); const h=Number(m[1]); return String(h%12 || 12).padStart(2,'0')+':'+m[2]+' '+(h>=12?'PM':'AM'); };
