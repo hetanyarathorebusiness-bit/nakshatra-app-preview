@@ -66,3 +66,15 @@ def test_free_rishi_uses_devanagari_planet_and_sign_names():
     assert "शनि" in answer
     assert "Saturn" not in answer
     assert "Aries" not in answer
+
+def test_rishi_adds_house_context_for_topic_relevant_chart_factors():
+    data = {"chart": _chart(), "question": "What does my career look like?", "language": "en", "history": []}
+    answer = _offline_answer(data)["answer"]
+    assert "house traditionally relates to" in answer
+    assert "career" in answer.lower()
+
+def test_hindi_rishi_does_not_echo_english_question_text():
+    data = {"chart": _chart(), "question": "Tell me about my career", "language": "hi", "history": []}
+    answer = _offline_answer(data)["answer"]
+    assert "Tell me about my career" not in answer
+    assert "शनि" in answer
