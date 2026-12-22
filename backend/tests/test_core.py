@@ -6,7 +6,7 @@ import pytest
 
 import swisseph as swe
 
-from app.vedic import build_chart
+from app.vedic import build_chart, _birth_local_datetime
 from app.reports import create_kundli_pdf
 
 SAMPLE = {
@@ -61,3 +61,18 @@ def test_mars_position_matches_independent_jpl_horizons_fixture():
     position, _flags = swe.calc_ut(jd_ut, swe.MARS, swe.FLG_SWIEPH | swe.FLG_SPEED)
     assert abs(position[0] - 288.9700709) < 0.001
     assert abs(position[1] - (-2.0525054)) < 0.001
+
+
+def test_birth_timezone_rejects_nonexistent_daylight_saving_time():
+    with pytest.raises(ValueError, match="does not exist"):
+        _birth_local_datetime(date(2024, 3, 10), time(2, 30), "America/New_York")
+
+
+def test_birth_timezone_rejects_ambiguous_daylight_saving_time():
+    with pytest.raises(ValueError, match="ambiguous"):
+        _birth_local_datetime(date(2024, 11, 3), time(1, 30), "America/New_York")
+
+
+def test_birth_timezone_preserves_unambiguous_local_wall_time():
+    local = _birth_local_datetime(date(2024, 11, 3), time(3, 30), "America/New_York")
+    assert local.isoformat() == "2024-11-03T03:30:00-05:00"
