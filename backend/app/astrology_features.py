@@ -255,6 +255,18 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
       "traditional_exceptions_hi":[("भकूट के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if bhakoot_cancel else "चुने गए नियमों में भकूट अपवाद की पहचान नहीं हुई।"),("नाड़ी के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if nadi_cancel else "चुने गए नियमों में नाड़ी अपवाद की पहचान नहीं हुई।")]
     }
 
+PRACTICE_HI = {
+    "Sun":"यदि आपकी परंपरा में उचित हो तो उगते सूर्य को जल अर्पित करें; नियमित सुबह की दिनचर्या बनाएँ।",
+    "Moon":"नियमित नींद रखें, परिवार के साथ शांत समय बिताएँ और शाम को मन शांत करने वाली दिनचर्या अपनाएँ।",
+    "Mars":"अनुशासित व्यायाम और निःस्वार्थ सेवा के माध्यम से अपनी ऊर्जा का सकारात्मक उपयोग करें।",
+    "Mercury":"अध्ययन करें, लिखकर विचार स्पष्ट करें, सच बोलें और विद्यार्थियों की सहायता करें।",
+    "Jupiter":"सीखने, सिखाने, कृतज्ञता और शिक्षा-सहायता के लिए समय निकालें।",
+    "Venus":"सम्मानजनक रिश्तों, कला, स्वच्छता और उदारता को जीवन में स्थान दें।",
+    "Saturn":"धैर्य, नियमित कर्म और बुजुर्गों या वंचित लोगों की सेवा का अभ्यास करें।",
+    "Rahu":"जल्दबाजी में निर्णय कम करें, नियमित दिनचर्या रखें और बड़े फैसलों से पहले स्पष्टता प्राप्त करें।",
+    "Ketu":"ध्यान, एकाग्र अध्ययन और शांत सेवा का अभ्यास करें।"
+}
+
 def remedies(chart):
     planets=chart.get("planets",{})
     candidates=[]
@@ -277,7 +289,7 @@ def remedies(chart):
           "Ketu":[("दैनिक आदत","कुछ मिनट मौन, ध्यान या एकाग्र अध्ययन करें।"),("साप्ताहिक अभ्यास","किसी काम को बिना प्रशंसा की अपेक्षा के पूरा करें।"),("सरलीकरण","अनावश्यक वस्तुओं और प्रतिबद्धताओं की समीक्षा करें।"),("आत्मचिंतन","अलगाव महसूस हो तो भरोसेमंद व्यक्ति से संवाद करें।")]
         }
         options=options_by_planet.get(name,[])
-        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"options":[{"title":t,"detail":d} for t,d in options]})
+        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"practice_hi":PRACTICE_HI[name],"options":[{"title":t,"detail":d} for t,d in options] if False else [],"options_hi":[{"title":t,"detail":d} for t,d in options]})
     return {"items":out,
       "safety":"These are optional cultural and reflective practices, not proven treatments or guaranteed remedies. No costly gemstones, rituals, fasting, medication changes or financial decisions are prescribed.",
       "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इन्हें प्रमाणित उपचार न मानें। इनके परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास या दवा में बदलाव सुझाए नहीं जाते।",
