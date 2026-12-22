@@ -21,6 +21,17 @@ const HI: Record<string,string> = {
 'Flagged':'संकेत मिला','Not flagged':'संकेत नहीं मिला','House ':'भाव ','H from Lagna':'वाँ भाव लग्न से','Retrograde':'वक्री','ENDS':'समाप्ति','Calculation failed.':'गणना नहीं हो सकी।','Not calculated':'गणना उपलब्ध नहीं',
 'PLACE':'स्थान','WEEKDAY':'वार','SUNRISE':'सूर्योदय','SUNSET':'सूर्यास्त','MOONRISE':'चंद्रोदय','MOONSET':'चंद्रास्त',
 'English':'अंग्रेज़ी','Hindi':'हिंदी','Nakshatra':'नक्षत्र','Panchang':'पंचांग','Rahu':'राहु','Moon':'चंद्रमा','Sun':'सूर्य','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Ketu':'केतु','DD/MM/YYYY':'दिन/महीना/वर्ष','10:21 AM':'१०:२१ पूर्वाह्न','← Back to home':'← होम पर जाएँ',
+
+'Offer water to the rising Sun if this is part of your tradition; build a steady morning routine.':'यदि आपकी परंपरा में उचित हो तो उगते सूर्य को जल अर्पित करें; नियमित सुबह की दिनचर्या बनाएँ।',
+'Keep regular sleep, spend quiet time with family, and practice a calming evening routine.':'नियमित नींद रखें, परिवार के साथ शांत समय बिताएँ और शाम को मन शांत करने वाली दिनचर्या अपनाएँ।',
+'Channel energy into disciplined exercise and selfless service.':'अनुशासित व्यायाम और निःस्वार्थ सेवा के माध्यम से अपनी ऊर्जा का सकारात्मक उपयोग करें।',
+'Study, journal, communicate truthfully and help students.':'अध्ययन करें, लिखकर विचार स्पष्ट करें, सच बोलें और विद्यार्थियों की सहायता करें।',
+'Devote time to learning, teaching, gratitude and charitable support for education.':'सीखने, सिखाने, कृतज्ञता और शिक्षा-सहायता के लिए समय निकालें।',
+'Cultivate respectful relationships, art, cleanliness and generosity.':'सम्मानजनक रिश्तों, कला, स्वच्छता और उदारता को जीवन में स्थान दें।',
+'Practice patience, consistent work and service to elderly or disadvantaged people.':'धैर्य, नियमित कर्म और बुजुर्गों या वंचित लोगों की सेवा का अभ्यास करें।',
+'Reduce impulsive decisions, keep routines and seek clarity before major commitments.':'जल्दबाजी में निर्णय कम करें, नियमित दिनचर्या रखें और बड़े फैसलों से पहले स्पष्टता प्राप्त करें।',
+'Practice meditation, focused study and quiet service.':'ध्यान, एकाग्र अध्ययन और शांत सेवा का अभ्यास करें।'
+
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
 const localiseError = (value: string, language: 'en'|'hi') => {
@@ -140,8 +151,8 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       </> : null}
       {result.items ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Traditional practices</Text>
-        {result.items.map((p:any)=><View key={p.planet} style={{paddingVertical:8}}>{line(lang==='hi'?p.planet:p.planet+' • '+p.traditional_association,lang==='hi'?(p.practice_hi||p.practice):p.practice)}{(lang==='hi'?(p.options_hi||[]):(p.options||[])).map((option:any,i:number)=><View key={i}>{line(option.title,option.detail)}</View>)}</View>)}
-        <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.safety_hi:result.safety}</Text><Text style={{fontSize:10,color:'#806D68',marginTop:6}}>{lang==='hi'?result.basis_hi:result.basis}</Text>
+        {result.items.map((p:any)=><View key={p.planet} style={{paddingVertical:8}}>{line(lang==='hi'?p.planet:p.planet+' • '+p.traditional_association,lang==='hi'?(p.practice_hi||p.practice):p.practice)}{(lang==='hi'?(p.options_hi?.length?p.options_hi:(p.options||[])):(p.options||[]).filter((option:any)=>!/[ऀ-ॿ]/.test((option.title||'')+(option.detail||'')))).map((option:any,i:number)=><View key={i}>{line(option.title,option.detail)}</View>)}</View>)}
+        <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?(result.safety_hi||'ये वैकल्पिक सांस्कृतिक अभ्यास हैं, प्रमाणित उपचार या निश्चित परिणाम नहीं।'):result.safety}</Text><Text style={{fontSize:10,color:'#806D68',marginTop:6}}>{lang==='hi'?(result.basis_hi||'इन सुझावों को सामान्य मार्गदर्शन मानें; ये पूर्ण कुंडली-विश्लेषण का विकल्प नहीं हैं।'):result.basis}</Text>
       </> : null}
       {result.factors ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Ashtakoota • 36 Guna Milan</Text>
