@@ -240,8 +240,10 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
         groom_lord in FRIEND.get(bride_lord, set())
         and bride_lord in FRIEND.get(groom_lord, set())
     )
-    groom_navamsa = a.get("navamsa", {}).get("sign")
-    bride_navamsa = b.get("navamsa", {}).get("sign")
+    groom_moon = a if person_a_role == "groom" else b
+    bride_moon = b if person_a_role == "groom" else a
+    groom_navamsa = groom_moon.get("navamsa", {}).get("sign")
+    bride_navamsa = bride_moon.get("navamsa", {}).get("sign")
     navamsa_lords_mutual = False
     if groom_navamsa in SIGNS and bride_navamsa in SIGNS:
         groom_navamsa_lord = SIGN_LORDS[SIGNS.index(groom_navamsa)]
