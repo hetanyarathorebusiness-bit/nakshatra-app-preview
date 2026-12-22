@@ -37,12 +37,18 @@ try {
       }
     };
 
+    if (!(await page.getByText("Your Vedic astrology companion", { exact: true }).count())) {
+      failures.push(size.name + " English header tagline is not English");
+    }
     await checkOverflow("home-en");
     await page.screenshot({ path: path.join(output, size.name + "-home-en.png"), fullPage: true });
 
     const hindiToggle = page.getByText("हिंदी", { exact: true }).last();
     await hindiToggle.click();
     await page.waitForTimeout(250);
+    if (!(await page.getByText("आपका ज्योतिष साथी", { exact: true }).count())) {
+      failures.push(size.name + " Hindi header tagline missing");
+    }
     if (!(await page.getByText("तारों में छिपे संकेतों को", { exact: false }).count())) {
       failures.push(size.name + " Hindi home heading missing");
     }
