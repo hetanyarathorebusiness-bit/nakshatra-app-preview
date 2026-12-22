@@ -37,3 +37,10 @@ def test_pdf_page_count_matches_requested_length(page_count):
     reader = PdfReader(BytesIO(pdf))
     assert len(reader.pages) == page_count
     assert len(pdf) > 1000
+
+def test_pdf_renderer_accepts_generated_page_narratives():
+    chart = build_chart(SAMPLE)
+    generated = [{"page": i + 2, "title": f"Chapter {i + 1}", "content": " ".join(["A chart-grounded interpretive paragraph."] * 18)} for i in range(14)]
+    payload = {**SAMPLE, "chart": chart, "pages": 15, "language": "en", "generated_pages": generated}
+    reader = PdfReader(BytesIO(create_kundli_pdf(payload)))
+    assert len(reader.pages) == 15
