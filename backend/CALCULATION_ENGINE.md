@@ -21,7 +21,7 @@ The Swiss Ephemeris documentation explains that Horizons comparisons must use ma
 - https://www.astro.com/swisseph/swisseph3.htm
 - https://ssd.jpl.nasa.gov/horizons/manual.html
 
-A second independent spot-check covers Jaipur on 2026-12-22 using the published YogaPanchang daily values: Shukla Trayodashi at sunrise, Krittika Nakshatra and Sadhya Yoga, with published Tithi/Nakshatra/Yoga end times used as approximate reference points (15-minute tolerance). The source reports sunrise/sunset around 07:11/17:38 IST. This implementation deliberately uses Swiss Ephemeris `BIT_HINDU_RISING` (solar-disc center, no refraction), whereas Timeanddate's published sunrise is refraction-aware; exact sunrise/sunset minute equality is therefore not a valid pass criterion. Sources:
+A second independent spot-check covers Jaipur on 2026-12-22 using the published YogaPanchang daily values: Shukla Trayodashi at sunrise, Krittika Nakshatra and Sadhya Yoga, with published Tithi/Nakshatra/Yoga end times used as approximate reference points (2-minute tolerance for limb boundaries and 4-minute tolerance for traditional daylight windows). The source reports sunrise/sunset around 07:11/17:38 IST. This implementation deliberately uses Swiss Ephemeris `BIT_HINDU_RISING` (solar-disc center, no refraction), whereas Timeanddate's published sunrise is refraction-aware; exact sunrise/sunset minute equality is therefore not a valid pass criterion. Sources:
 - https://yogapanchang.com/panchang/dainik/jaipur
 - https://www.timeanddate.com/astronomy/india/jaipur
 
