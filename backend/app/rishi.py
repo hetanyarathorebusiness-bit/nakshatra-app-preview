@@ -73,7 +73,7 @@ def _offline_answer(data):
     house_meanings_hi={1:"व्यक्तित्व, पहल और अपनी बात रखने का तरीका",2:"परिवार, संसाधन, वाणी और मूल्य",3:"संवाद, प्रयास और व्यावहारिक साहस",4:"घर, जड़ें और भावनात्मक आधार",5:"सीखना, रचनात्मकता और विवेक",6:"काम की दिनचर्या, सेवा और अनुशासन",7:"साझेदारी, समझौते और सहयोग",8:"परिवर्तन, साझा संसाधन और गहन शोध",9:"मान्यताएँ, मार्गदर्शक और उच्च शिक्षा",10:"करियर, जिम्मेदारी और सार्वजनिक योगदान",11:"संपर्क, समुदाय और दीर्घकालिक लक्ष्य",12:"विश्राम, एकांत, खर्च और त्याग"}
     planet_meanings_en={"Sun":"purpose, confidence and leadership","Moon":"emotional rhythms and belonging","Mars":"initiative, energy and boundaries","Mercury":"learning, analysis and communication","Jupiter":"growth, guidance and meaning","Venus":"relationships, harmony and creativity","Saturn":"structure, patience and responsibility","Rahu":"ambition and unfamiliar experiences","Ketu":"detachment and focused reflection"}
     planet_meanings_hi={"Sun":"उद्देश्य, आत्मविश्वास और नेतृत्व","Moon":"भावनात्मक लय और अपनापन","Mars":"पहल, ऊर्जा और सीमाएँ","Mercury":"सीखना, विश्लेषण और संवाद","Jupiter":"विकास, मार्गदर्शन और अर्थ","Venus":"रिश्ते, सामंजस्य और रचनात्मकता","Saturn":"अनुशासन, धैर्य और जिम्मेदारी","Rahu":"महत्वाकांक्षा और नए अनुभव","Ketu":"वैराग्य और एकाग्र चिंतन"}
-    def pname(n): return HI_ASTROLOGY_TERMS[n] if hindi else n
+    def pname(n): return HI_ASTROLOGY_TERMS.get(n,n or ('उपलब्ध नहीं' if hindi else 'not available')) if hindi else n
     def placement(n,p):
         sign=_sign(p.get("sign"),language)
         house=p.get("whole_sign_house","?")
@@ -94,7 +94,11 @@ def _offline_answer(data):
         if topic=="timing":
             now=datetime.now(timezone.utc)
             active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and datetime.fromisoformat(md["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(md["end"]).astimezone(timezone.utc)),None)
-            lines.append(f"जन्म के समय महादशा: {dasha.get('mahadasha_at_birth','उपलब्ध नहीं')}।" + (f" उपलब्ध दशा-सारणी के अनुसार वर्तमान महादशा {active_md.get('lord')} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।"))
+            active_ad=next((ad for ad in (active_md or {}).get("antardashas",[]) if ad.get("start") and ad.get("end") and datetime.fromisoformat(ad["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(ad["end"]).astimezone(timezone.utc)),None)
+            md_name=pname(active_md.get("lord")) if active_md else "उपलब्ध नहीं"
+            ad_name=pname(active_ad.get("lord")) if active_ad else "उपलब्ध नहीं"
+            birth_md=pname(dasha.get("mahadasha_at_birth"))
+            lines.append(f"जन्म के समय महादशा: {birth_md}।" + (f" उपलब्ध समय-सारणी के अनुसार वर्तमान महादशा {md_name} और अंतर्दशा {ad_name} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।"))
         if followup and previous_answer:
             prior_topic=topic_hi.get(_topic(previous_user),"आपकी कुंडली")
             lines.append(f"हमारी पिछली बातचीत {prior_topic} के बारे में थी। उसी संदर्भ को आगे बढ़ाते हुए, संबंधित भाव और उसमें स्थित ग्रह को साथ पढ़ना उपयोगी होगा।")
