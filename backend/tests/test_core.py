@@ -26,6 +26,11 @@ def test_chart_has_calculated_vedic_fields():
     chart = build_chart(SAMPLE)
     assert chart["system"]["ayanamsa"] == "Lahiri"
     assert chart["system"]["validation_status"] == "partial_independent_reference_check"
+    modes_by_body = chart["system"]["ephemeris_mode_by_body"]
+    assert set(modes_by_body) == set(chart["planets"])
+    assert modes_by_body["Ketu"] == "Derived from mean Rahu node"
+    assert all(mode in {"Swiss Ephemeris files", "Moshier analytical fallback", "Unidentified ephemeris mode"} for name, mode in modes_by_body.items() if name != "Ketu")
+    assert chart["system"]["ephemeris_modes"] == sorted(set(mode for name, mode in modes_by_body.items() if name != "Ketu"))
     assert len(chart["planets"]) == 9
     assert len(chart["houses"]) == 12
     assert chart["lagna_details"]["sign"] in ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
