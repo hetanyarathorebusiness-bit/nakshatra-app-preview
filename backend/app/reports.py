@@ -67,7 +67,7 @@ def create_kundli_pdf(data):
     heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=13,leading=18,spaceAfter=8)
     body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=9,leading=14,spaceAfter=7)
     if hindi:
-        cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र • लाहिड़ी अयनांश • स्विस इफेमेरिस • पूर्ण राशि भाव"
+        cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र | लाहिड़ी अयनांश | स्विस इफेमेरिस | पूर्ण राशि भाव"
         disclaimer="यह पारंपरिक ज्योतिषीय व्याख्या है, वैज्ञानिक निश्चितता नहीं। यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है और भविष्य की घटनाओं की गारंटी नहीं देती।"
         asc_label="गणना किया गया लग्न"; moon_label="गणना किया गया चंद्रमा"; body_header="ग्रह"; sign_header="राशि"; nak_header="नक्षत्र"; house_header="भाव"; d9_header="नवांश"
         method_note="पद्धति टिप्पणी: व्याख्या केवल उपलब्ध गणना किए गए कुंडली तथ्यों पर आधारित है। जिन तकनीकों की गणना नहीं हुई, उन्हें मानकर नहीं चला गया है।"
@@ -81,7 +81,7 @@ def create_kundli_pdf(data):
     birth_data=chart.get("birth",{})
     name=_mixed_markup(data.get("name",""),font) if hindi else escape(str(data.get("name","")))
     place=_mixed_markup(data.get("place",birth_data.get("place","")),font) if hindi else escape(str(data.get("place",birth_data.get("place",""))))
-    birth_time=_mixed_markup(str(data["birth_time"]).replace("AM","पूर्वाह्न").replace("PM","अपराह्न"),font) if hindi else escape(str(data["birth_time"]))
+    birth_time=_mixed_markup(_hi_digits(str(data["birth_time"]).replace("AM","पूर्वाह्न").replace("PM","अपराह्न")),font) if hindi else escape(str(data["birth_time"]))
     story=[Spacer(1,25*mm),Paragraph("नक्षत्र" if hindi else "NAKSHATRA",title),Paragraph(cover_sub,heading),Spacer(1,8*mm),
       Paragraph(f"{prepared}: {name}",body),
       Paragraph(f"{birth}: {(_hi_digits(str(data['birth_date'])[8:10]+'/'+str(data['birth_date'])[5:7]+'/'+str(data['birth_date'])[:4]) if hindi and len(str(data['birth_date']))>=10 else escape(str(data['birth_date'])))} • {birth_time} • {place}",body),
