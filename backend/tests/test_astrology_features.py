@@ -75,3 +75,29 @@ def test_all_eight_koota_factors_include_plain_language_explanations():
     result = compatibility(chart("Taurus", 4), chart("Taurus", 4, pada=2))
     assert len(result["factors"]) == 8
     assert all(item.get("meaning") and item.get("meaning_hi") for item in result["factors"])
+
+
+def test_manglik_screen_reports_lagna_moon_venus_and_its_limitations():
+    from app.astrology_features import _manglik
+
+    result = _manglik({
+        "planets": {
+            "Mars": {"sign": "Virgo", "whole_sign_house": 4},
+            "Moon": {"sign": "Pisces"},
+            "Venus": {"sign": "Aries"},
+        }
+    })
+    assert result["from_lagna"] is True
+    assert result["from_moon"] is True
+    assert result["from_venus"] is False
+    assert result["mars_house_from_lagna"] == 4
+    assert "cancellation conditions are not calculated" in result["note"]
+
+
+def test_manglik_screen_does_not_invent_missing_reference_houses():
+    from app.astrology_features import _manglik
+
+    result = _manglik({"planets": {"Mars": {"sign": "Virgo"}}})
+    assert result["from_lagna"] is None
+    assert result["from_moon"] is None
+    assert result["from_venus"] is None
