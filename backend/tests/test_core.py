@@ -234,3 +234,39 @@ def test_navamsa_boundaries_follow_sign_modality_mapping():
 )
 def test_navamsa_first_segment_mapping_for_all_twelve_signs(longitude, expected_sign):
     assert navamsa(longitude)["sign"] == expected_sign
+
+
+def test_report_topics_include_matching_chart_context_and_pdf_sections():
+    chart = build_chart(SAMPLE)
+    payload = {**SAMPLE, "chart": chart, "pages": 16, "language": "en"}
+    generated = asyncio.run(generate_report_pages(payload))
+
+    assert generated[0]["topic_key"] == "Chart foundations"
+    assert "Calculation basis:" in generated[0]["content"]
+    assert generated[1]["topic_key"] == "Ascendant"
+    assert "Calculated ascendant:" in generated[1]["content"]
+    assert generated[2]["topic_key"] == "Moon and Nakshatra"
+    assert "Moon placement:" in generated[2]["content"]
+    assert generated[4]["topic_key"] == "Planetary map"
+    assert "Planetary placement summary:" in generated[4]["content"]
+    assert "Sun: Core placement" not in generated[0]["title"]
+
+    pdf = create_kundli_pdf({**payload, "generated_pages": generated})
+    page_texts = [page.extract_text() or "" for page in PdfReader(BytesIO(pdf)).pages]
+    assert "Calculated ascendant" in page_texts[2]
+    assert "Calculated Moon" in page_texts[3]
+    assert "Body" in page_texts[5]
+
+
+def test_hindi_report_topic_contexts_are_localised():
+    chart = build_chart(SAMPLE)
+    payload = {**SAMPLE, "chart": chart, "pages": 16, "language": "hi"}
+    generated = asyncio.run(generate_report_pages(payload))
+    assert generated[1]["topic_key"] == "Ascendant"
+    assert "लग्न का गणना किया गया स्थान" in generated[1]["content"]
+    assert generated[2]["topic_key"] == "Moon and Nakshatra"
+    assert "चंद्रमा की स्थिति" in generated[2]["content"]
+    assert generated[4]["topic_key"] == "Planetary map"
+    assert "ग्रह-स्थिति सारांश" in generated[4]["content"]
+    combined = " ".join(page["title"] + " " + page["content"] for page in generated)
+    assert not re.search(r"\\b[A-Za-z]{3,}\\b", combined)
