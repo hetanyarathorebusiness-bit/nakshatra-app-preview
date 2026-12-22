@@ -29,7 +29,7 @@ def test_chart_has_calculated_vedic_fields():
     assert chart["vimshottari_dasha"]["mahadasha_at_birth"]
     assert chart["vimshottari_dasha"]["balance_at_birth_years"] > 0
 
-@pytest.mark.parametrize("page_count", [15, 50, 100])
+@pytest.mark.parametrize("page_count", [15, 50, 100, 200])
 def test_pdf_page_count_matches_requested_length(page_count):
     chart = build_chart(SAMPLE)
     payload = {**SAMPLE, "chart": chart, "pages": page_count, "language": "en"}
