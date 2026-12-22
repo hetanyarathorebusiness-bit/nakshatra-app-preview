@@ -67,8 +67,8 @@ def create_kundli_pdf(data):
             table=Table(rows,repeatRows=1,colWidths=[20*mm,25*mm,25*mm,35*mm,17*mm,18*mm])
             table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#64243A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.35,colors.HexColor("#DCCBBE")),("FONTSIZE",(0,0),(-1,-1),6.5),("PADDING",(0,0),(-1,-1),3)]))
             story.append(table)
-        for paragraph in content.split("\\n\\n"):
-            cleaned=escape(paragraph.strip()).replace("\\n","<br/>")
+        for paragraph in content.split("\n\n"):
+            cleaned=escape(paragraph.strip()).replace("\n","<br/>")
             if cleaned:
                 story.append(Paragraph(cleaned,body))
         if page_no%5==0:
