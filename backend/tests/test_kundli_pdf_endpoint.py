@@ -66,7 +66,7 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
             assert mode in extracted[0]
         assert "Vimshottari Mahadasha at birth" in extracted[14]
         assert chart["vimshottari_dasha"]["mahadasha_at_birth"] in extracted[14]
-        assert re.search(r"remaining balance about [0-9]+\\.[0-9]{2} years", extracted[14])
+        assert re.search(r"remaining balance about [0-9]+\.[0-9]{2} years", extracted[14])
         assert " local time" in extracted[14]
         assert "Calculated ascendant" in extracted[2]
         assert "Moon placement" in extracted[3]
