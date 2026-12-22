@@ -64,8 +64,8 @@ def create_kundli_pdf(data):
       title="नक्षत्र व्यक्तिगत कुंडली" if hindi else "Nakshatra Personal Kundli")
     styles=getSampleStyleSheet(); font=_font_name() if hindi else "Helvetica"
     title=ParagraphStyle("NakTitle",parent=styles["Title"],fontName=font,textColor=colors.HexColor("#64243A"),fontSize=22,leading=29,alignment=TA_CENTER)
-    heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=14,leading=20,spaceAfter=9)
-    body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=10,leading=16,spaceAfter=8)
+    heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=13,leading=18,spaceAfter=8)
+    body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=9,leading=14,spaceAfter=7)
     if hindi:
         cover_sub="व्यक्तिगत वैदिक ज्योतिष रिपोर्ट"; prepared="तैयार की गई"; birth="जन्म"; requested="रिपोर्ट के पृष्ठ"; method="निरयन राशि चक्र | लाहिड़ी अयनांश | स्विस इफेमेरिस | पूर्ण राशि भाव"
         disclaimer="यह पारंपरिक ज्योतिषीय व्याख्या है, वैज्ञानिक निश्चितता नहीं। यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है और भविष्य की घटनाओं की गारंटी नहीं देती।"
