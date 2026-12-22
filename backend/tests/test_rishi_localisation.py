@@ -121,4 +121,4 @@ def test_english_rishi_follow_up_stays_in_english():
     })
     assert result["ai_generated"] is False
     assert "Following up on our earlier conversation" in result["answer"]
-    assert not any("\\u0900" <= char <= "\\u097f" for char in result["answer"])
+    assert not any(0x0900 <= ord(char) <= 0x097F for char in result["answer"])
