@@ -236,12 +236,40 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
     total=round(sum(x["score"] for x in factors),1)
     same_sign=ra==rb; same_nak=na==nb
     same_pada=a.get("pada")==b.get("pada")
-    bhakoot_cancel=(bhakoot_score==0 and (groom_lord==bride_lord or (groom_lord in FRIEND.get(bride_lord,set()) and bride_lord in FRIEND.get(groom_lord,set()))) and nadi_score>0)
-    nadi_cancel=nadi_score==0 and ((same_sign and not same_nak) or (same_nak and not same_sign) or (same_nak and same_sign and not same_pada))
+    rasi_lords_mutual = groom_lord == bride_lord or (
+        groom_lord in FRIEND.get(bride_lord, set())
+        and bride_lord in FRIEND.get(groom_lord, set())
+    )
+    groom_navamsa = a.get("navamsa", {}).get("sign")
+    bride_navamsa = b.get("navamsa", {}).get("sign")
+    navamsa_lords_mutual = False
+    if groom_navamsa in SIGNS and bride_navamsa in SIGNS:
+        groom_navamsa_lord = SIGN_LORDS[SIGNS.index(groom_navamsa)]
+        bride_navamsa_lord = SIGN_LORDS[SIGNS.index(bride_navamsa)]
+        navamsa_lords_mutual = groom_navamsa_lord == bride_navamsa_lord or (
+            groom_navamsa_lord in FRIEND.get(bride_navamsa_lord, set())
+            and bride_navamsa_lord in FRIEND.get(groom_navamsa_lord, set())
+        )
+    bhakoot_cancel = bhakoot_score == 0 and rasi_lords_mutual and nadi_score > 0
+    same_sign_different_nak = same_sign and not same_nak
+    same_nak_different_sign = same_nak and not same_sign
+    same_nak_same_sign_different_pada = same_nak and same_sign and not same_pada
+    nadi_cancel = nadi_score == 0 and (
+        same_sign_different_nak or same_nak_different_sign or same_nak_same_sign_different_pada
+    )
+    # Muhurta Chintamani also lists Gana exceptions for the same-sign /
+    # different-star, same-star / different-sign, and same-star / same-sign /
+    # different-pada cases, or when both Rasi and Navamsa lords are mutual friends.
+    gana_cancel = gana_score < 6 and (
+        same_sign_different_nak or same_nak_different_sign
+        or same_nak_same_sign_different_pada
+        or (rasi_lords_mutual and navamsa_lords_mutual)
+    )
     exceptions=[]
     if bhakoot_cancel: exceptions.append("A traditional Bhakoot exception may apply because the sign lords are identical or mutual friends and Nadi is not the same. Verify with the chosen lineage.")
     if nadi_cancel: exceptions.append("A traditional Nadi exception may apply based on sign, nakshatra or pada difference. Verify with the chosen lineage.")
-    if not exceptions: exceptions.append("No listed Bhakoot/Nadi exception was identified by this selected rule set.")
+    if gana_cancel: exceptions.append("A traditional Gana exception may apply based on matching sign/star conditions or friendly Rasi and Navamsa lords. It does not change the numeric score; verify with the chosen lineage.")
+    if not exceptions: exceptions.append("No listed Bhakoot, Nadi or Gana exception was identified by this selected rule set.")
     manglik_a,manglik_b=_manglik(chart_a),_manglik(chart_b)
     return {
       "method":"Ashtakoota / 36-guna Milan — Muhurta Chintamani table variant",
@@ -249,11 +277,11 @@ def compatibility(chart_a, chart_b, person_a_role="groom"):
       "score":total,"maximum":36,"factors":factors,
       "person_a":{"moon_sign":a.get("sign"),"nakshatra":a.get("nakshatra"),"pada":a.get("pada")},
       "person_b":{"moon_sign":b.get("sign"),"nakshatra":b.get("nakshatra"),"pada":b.get("pada")},
-      "dosha_indicators":{"bhakoot":bhakoot_score==0,"nadi":nadi_score==0,"manglik_person_a":manglik_a,"manglik_person_b":manglik_b},
+      "dosha_indicators":{"bhakoot":bhakoot_score==0,"nadi":nadi_score==0,"gana":gana_score<6,"gana_cancelled":gana_cancel,"manglik_person_a":manglik_a,"manglik_person_b":manglik_b},
       "traditional_exceptions":exceptions,
       "limitations":["Published traditions use differing Vashya/Yoni/Gana tables; this result declares one table variant rather than pretending all schools agree.","Mangal dosha here is only a basic Mars-house screen; cancellation, aspects and full chart synthesis are not included.","A guna score is not a verdict on a relationship. Communication, consent, values and lived compatibility matter."],
       "limitations_hi":["वश्य, योनि और गण की तालिकाएँ अलग-अलग परंपराओं में भिन्न हो सकती हैं; यहाँ एक घोषित तालिका-पद्धति अपनाई गई है।","यहाँ मंगल दोष केवल मंगल के भाव की प्रारंभिक जाँच है; दोष-भंग, दृष्टि और संपूर्ण कुंडली का संयुक्त विश्लेषण शामिल नहीं है।","गुण-अंक किसी रिश्ते का अंतिम निर्णय नहीं हैं। संवाद, सहमति, मूल्य और वास्तविक अनुकूलता महत्वपूर्ण हैं।"],
-      "traditional_exceptions_hi":[("भकूट के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if bhakoot_cancel else "चुने गए नियमों में भकूट अपवाद की पहचान नहीं हुई।"),("नाड़ी के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if nadi_cancel else "चुने गए नियमों में नाड़ी अपवाद की पहचान नहीं हुई।")]
+      "traditional_exceptions_hi":[("भकूट के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if bhakoot_cancel else "चुने गए नियमों में भकूट अपवाद की पहचान नहीं हुई।"),("नाड़ी के लिए पारंपरिक अपवाद लागू हो सकता है; चुनी गई परंपरा के अनुसार पुष्टि करें।" if nadi_cancel else "चुने गए नियमों में नाड़ी अपवाद की पहचान नहीं हुई।"),("गण के लिए पारंपरिक अपवाद लागू हो सकता है; इससे कुल गुण-अंक नहीं बदलते। चुनी गई परंपरा के अनुसार पुष्टि करें।" if gana_cancel else "चुने गए नियमों में गण अपवाद की पहचान नहीं हुई।")]
     }
 
 PRACTICE_HI = {
