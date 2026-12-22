@@ -75,6 +75,7 @@ const HI: Record<string,string> = {
 'Career, work & business':'करियर, काम और व्यवसाय','Love, marriage & relationships':'प्रेम, विवाह और रिश्ते','Education, skills & direction':'शिक्षा, कौशल और दिशा','Overall life path':'जीवन की समग्र दिशा','Understand my strengths':'अपनी खूबियाँ समझें','Find challenges and patterns':'चुनौतियाँ और जीवन के ढर्रे समझें','Explore timing and upcoming periods':'आने वाले समय और दशाओं को समझें','Practical guidance and traditional remedies':'व्यावहारिक मार्गदर्शन और पारंपरिक उपाय','The next 3–6 months':'अगले ३–६ महीने','The next 1–2 years':'अगले १–२ साल','The next 3–5 years':'अगले ३–५ साल','My overall life themes':'मेरे जीवन के मुख्य विषय','Simple and direct':'सरल और स्पष्ट','Detailed with chart explanations':'कुंडली की व्याख्या सहित विस्तार से','Balanced: insight plus practical steps':'समझ और व्यावहारिक कदमों का संतुलन','Traditional Vedic interpretation':'पारंपरिक वैदिक व्याख्या'};
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
 const formatBirthDate = (raw: string) => { const digits = raw.replace(/\D/g, '').slice(0, 8); if (digits.length <= 2) return digits; if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2); return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4); };
+const normalizeBirthTime = (raw: string, lang: Lang) => { if (lang !== 'hi') return raw.trim(); const m=raw.trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/); if (!m) return raw.trim(); const h=Number(m[1]); return String(h%12 || 12).padStart(2,'0')+':'+m[2]+' '+(h>=12?'PM':'AM'); };
 
 const features = (t: typeof copy.en, lang: Lang) => [
   ['☼', t.panchang, lang === 'hi' ? 'तिथि • नक्षत्र • योग • मुहूर्त' : 'Tithi • Nakshatra • Yoga • Muhurat'],
@@ -141,10 +142,10 @@ export default function App() {
     if (!/^\d{2}\/\d{2}\/\d{4}$/.test(details.date.trim())) {
       setError(t.dateError); return;
     }
-    if (!/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim())) {
+    if (!/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim()) && !(lang === 'hi' && /^([01]?\d|2[0-3]):([0-5]\d)$/.test(details.time.trim()))) {
       setError(t.timeError); return;
     }
-    const clean = { ...details, name: details.name.trim(), date: details.date.trim(), time: details.time.trim(), place: details.place.trim() };
+    const clean = { ...details, name: details.name.trim(), date: details.date.trim(), time: normalizeBirthTime(details.time, lang), place: details.place.trim() };
     setSubmitted(clean); setError(''); setApiError(''); setChartData(null);
     if (API_BASE_URL) {
       const [day, month, year] = clean.date.split('/');
