@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import swisseph as swe
 
 SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
+HOUSE_ORDINALS_HI = {1:"पहले",2:"दूसरे",3:"तीसरे",4:"चौथे",5:"पाँचवें",6:"छठे",7:"सातवें",8:"आठवें",9:"नौवें",10:"दसवें",11:"ग्यारहवें",12:"बारहवें"}
 SIGN_LORDS = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"]
 VARNA = ["Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin","Kshatriya","Vaishya","Shudra","Brahmin"]
 VARNA_RANK = {"Shudra":0,"Vaishya":1,"Kshatriya":2,"Brahmin":3}
@@ -179,8 +180,8 @@ def horoscope(chart):
         theme=planet_topics.get(name,"a planetary theme")
         transit_interpretations.append({"planet":name,"house_from_lagna":house,"focus":focus,"focus_hi":{1:"व्यक्तित्व",2:"परिवार और संसाधन",3:"संवाद और प्रयास",4:"घर और भावनात्मक आधार",5:"सीखना और रचनात्मकता",6:"काम और दिनचर्या",7:"साझेदारी",8:"परिवर्तन और साझा संसाधन",9:"मान्यताएँ और उच्च शिक्षा",10:"करियर और जिम्मेदारी",11:"संपर्क और लक्ष्य",12:"विश्राम और खर्च"}.get(house,"जीवन का क्षेत्र"),"theme":theme,
           "explanation":f"Traditional transit reading: {name} moving through house {house} brings attention to {focus}, viewed through themes of {theme}. This is a symbolic lens, not an event prediction.",
-          "explanation_hi":f"पारंपरिक गोचर-पठन में {name} का {house}वें भाव से गुजरना {house_topics_hi.get(house, 'जीवन के एक क्षेत्र')} पर ध्यान दिलाता है। इसे {planet_topics_hi.get(name, 'ग्रह के पारंपरिक संकेत')} के संदर्भ में देखा जाता है। यह प्रतीकात्मक संदर्भ है, घटना की भविष्यवाणी नहीं।"})
-        return {
+          "explanation_hi":f"पारंपरिक गोचर-पठन में {_hi_term(name)} का {HOUSE_ORDINALS_HI.get(house, 'अज्ञात')} भाव से गुजरना {house_topics_hi.get(house, 'जीवन के एक क्षेत्र')} पर ध्यान दिलाता है। इसे {planet_topics_hi.get(name, 'ग्रह के पारंपरिक संकेत')} के संदर्भ में देखा जाता है। यह प्रतीकात्मक संदर्भ है, घटना की भविष्यवाणी नहीं।"})
+    return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
       "lagna":lagna.get("sign"),"themes":themes,
