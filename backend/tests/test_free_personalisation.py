@@ -34,7 +34,9 @@ def test_free_report_engine_generates_50_and_200_chart_grounded_pages(monkeypatc
 def test_free_report_engine_writes_hindi_in_devanagari():
     data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":15,"language":"hi","chart":_chart()}
     pages=asyncio.run(generate_report_pages(data))
-    assert "सूर्य" in pages[0]["title"]
+    assert pages[0]["topic_key"] == "Chart foundations"
+    assert "गणना की नींव" in pages[0]["title"]
+    assert "सूर्य" in pages[0]["content"]
     assert "लग्न" in pages[0]["content"]
 
 
