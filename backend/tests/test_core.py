@@ -4,6 +4,8 @@ from io import BytesIO
 from pypdf import PdfReader
 import pytest
 
+import swisseph as swe
+
 from app.vedic import build_chart
 from app.reports import create_kundli_pdf
 
@@ -20,6 +22,7 @@ SAMPLE = {
 def test_chart_has_calculated_vedic_fields():
     chart = build_chart(SAMPLE)
     assert chart["system"]["ayanamsa"] == "Lahiri"
+    assert chart["system"]["validation_status"] == "partial_independent_reference_check"
     assert len(chart["planets"]) == 9
     assert len(chart["houses"]) == 12
     assert chart["lagna_details"]["sign"] in ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
@@ -44,3 +47,17 @@ def test_pdf_renderer_accepts_generated_page_narratives():
     payload = {**SAMPLE, "chart": chart, "pages": 15, "language": "en", "generated_pages": generated}
     reader = PdfReader(BytesIO(create_kundli_pdf(payload)))
     assert len(reader.pages) == 15
+
+
+def test_mars_position_matches_independent_jpl_horizons_fixture():
+    # JPL Horizons published apparent geocentric ecliptic coordinates for Mars
+    # at JD 2457686.5 TT (2016-10-25 00:00 TT), quantities 2 and 31.
+    # Source: Swiss Ephemeris Appendix C, section 8.3.5, which reproduces the
+    # NASA JPL Horizons fixture and documents the reference-frame difference.
+    jd_tt = 2457686.5
+    jd_ut = jd_tt
+    for _ in range(4):
+        jd_ut = jd_tt - swe.deltat(jd_ut)
+    position, _flags = swe.calc_ut(jd_ut, swe.MARS, swe.FLG_SWIEPH | swe.FLG_SPEED)
+    assert abs(position[0] - 288.9700709) < 0.001
+    assert abs(position[1] - (-2.0525054)) < 0.001
