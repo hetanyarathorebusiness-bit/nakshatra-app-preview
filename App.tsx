@@ -140,6 +140,7 @@ const HI: Record<string,string> = {
 'Birth time does not exist in this timezone because of a daylight-saving clock change.':'इस समय-क्षेत्र में घड़ी बदलने के कारण यह जन्म समय मौजूद नहीं है।',
 'Birth time is ambiguous in this timezone because clocks change. A precise UTC offset is required.':'घड़ी बदलने के कारण इस समय-क्षेत्र में जन्म समय के दो अर्थ हो सकते हैं। सही UTC अंतर आवश्यक है।'
 
+'Following up on our previous exchange: the earlier point should be read through the relevant house and the planet placed there, rather than as a stand-alone prediction.':'हमारी पिछली बातचीत को आगे बढ़ाते हुए, पहले बताए गए संकेत को संबंधित भाव और उसमें स्थित ग्रह के साथ समझना उपयोगी होगा; इसे अलग से निश्चित भविष्यवाणी न मानें।',
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
 const localiseError = (value: string, language: Lang) => { if (language !== 'hi') return value; const translated = translateHi(value); const words = translated.match(/[A-Za-z]{3,}/g) || []; const allowed = new Set(['API','PDF','UTC','AI']); return words.some(word => !allowed.has(word.toUpperCase())) ? 'अनुरोध पूरा नहीं हो सका। कृपया विवरण जाँचें और दोबारा प्रयास करें।' : translated; };
