@@ -33,10 +33,13 @@ def _mixed_markup(value, devanagari_font):
     """Keep Latin names, times and place names visible in Hindi PDFs."""
     escaped = escape(str(value))
     parts = re.split(r"([\\u0900-\\u097F]+)", escaped)
-    return "".join(
-        f'<font name="{devanagari_font if re.search(r"[\\u0900-\\u097F]", part) else "Helvetica"}">{part}</font>'
-        for part in parts if part
-    )
+    formatted = []
+    for part in parts:
+        if not part:
+            continue
+        selected_font = devanagari_font if re.search(r"[\\u0900-\\u097F]", part) else "Helvetica"
+        formatted.append(f'<font name="{selected_font}">{part}</font>')
+    return "".join(formatted)
 
 def _hi_sign(value):
     signs=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
