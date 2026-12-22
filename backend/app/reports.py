@@ -79,7 +79,7 @@ def create_kundli_pdf(data):
             story.append(Paragraph(escape(text),body))
         elif page_no==3:
             moon=planets.get("Moon",{})
-            text=f"{moon_label}: {_hi_sign(moon.get('sign',unavailable))} • {_hi_nak(moon.get('nakshatra','—'))} • पाद {_hi_digits(moon.get('pada','—'))}. जन्म के समय महादशा: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}।" if hindi else f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • pada {moon.get('pada','—')}. Mahadasha at birth: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}."
+            text=f"{moon_label}: {_hi_sign(moon.get('sign',unavailable))} • {_hi_nak(moon.get('nakshatra','—'))} • पाद {_hi_digits(moon.get('pada','—'))}. जन्म के समय महादशा: {PLANETS_HI.get(chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth'),unavailable)}।" if hindi else f"{moon_label}: {moon.get('sign',unavailable)} • {moon.get('nakshatra','—')} • pada {moon.get('pada','—')}. Mahadasha at birth: {chart.get('vimshottari_dasha',{}).get('mahadasha_at_birth',unavailable)}."
             story.append(Paragraph(escape(text),body))
         elif page_no==4:
             rows=[[body_header,sign_header,"अंश°" if hindi else "Longitude°",nak_header,house_header,d9_header]]
