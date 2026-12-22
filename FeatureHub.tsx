@@ -52,7 +52,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
   const birthPayload = (p: Person) => {
     const m = p.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
     const h24 = lang === 'hi' ? p.time.match(/^([01]?\d|2[0-3]):([0-5]\d)$/) : null;
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(p.date) || (!m && !h24)) throw new Error(lang === 'hi' ? 'तिथि दिन/महीना/वर्ष में और समय २४ घंटे की घड़ी में भरें।' : 'Use DD/MM/YYYY and a time such as 10:21 AM.');
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(p.date) || (lang==='hi' ? !h24 : !m)) throw new Error(lang === 'hi' ? 'तिथि दिन/महीना/वर्ष में और समय २४ घंटे की घड़ी में भरें।' : 'Use DD/MM/YYYY and a time such as 10:21 AM.');
     let h = h24 ? Number(h24[1]) : Number(m![1]) % 12; if (m && m[3].toUpperCase() === 'PM') h += 12;
     const minute = h24 ? h24[2] : m![2];
     const [d,mo,y] = p.date.split('/');
