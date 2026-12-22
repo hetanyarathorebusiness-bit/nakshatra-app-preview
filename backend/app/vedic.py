@@ -57,18 +57,22 @@ def build_chart(data):
     flags=swe.FLG_SWIEPH|swe.FLG_SIDEREAL|swe.FLG_SPEED
     planets={}
     ephemeris_modes=set()
+    ephemeris_mode_by_body={}
     for name,body in BODIES.items():
         pos,used_flags=swe.calc_ut(jd,body,flags)
         if used_flags & swe.FLG_SWIEPH:
-            ephemeris_modes.add("Swiss Ephemeris files")
+            mode="Swiss Ephemeris files"
         elif used_flags & swe.FLG_MOSEPH:
-            ephemeris_modes.add("Moshier analytical fallback")
+            mode="Moshier analytical fallback"
         else:
-            ephemeris_modes.add("Unidentified ephemeris mode")
+            mode="Unidentified ephemeris mode"
+        ephemeris_modes.add(mode)
+        ephemeris_mode_by_body[name]=mode
         planets[name]=detail(pos[0])
         planets[name]["retrograde"]=pos[3]<0
     planets["Ketu"]=detail((planets["Rahu"]["longitude"]+180)%360)
     planets["Ketu"]["retrograde"]=planets["Rahu"]["retrograde"]
+    ephemeris_mode_by_body["Ketu"]="Derived from mean Rahu node"
     # Ascendant is computed in the sidereal zodiac. Whole-sign houses are
     # derived from the sidereal ascendant sign, a common Jyotish convention.
     _,ascmc=swe.houses_ex(jd,data["latitude"],data["longitude"],b'P')
@@ -83,7 +87,7 @@ def build_chart(data):
     for p in planets.values():
         p["whole_sign_house"]=((int(p["longitude"]//30)-asc_sign)%12)+1
         p["navamsa"]=navamsa(p["longitude"])
-    return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris_library":"Swiss Ephemeris","ephemeris_modes":sorted(ephemeris_modes),"calculation_version":"0.2.2","validation_status":"partial_independent_reference_check","node":"Mean lunar node"},
+    return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris_library":"Swiss Ephemeris","ephemeris_modes":sorted(ephemeris_modes),"ephemeris_mode_by_body":ephemeris_mode_by_body,"calculation_version":"0.2.2","validation_status":"partial_independent_reference_check","node":"Mean lunar node"},
       "birth":{"name":data["name"],"local_datetime":local.isoformat(),"utc_datetime":utc.isoformat(),"place":data["place"],"latitude":data["latitude"],"longitude":data["longitude"],"timezone":data["timezone"]},
       "lagna":asc_lon,"lagna_details":asc,"lagna_navamsa":navamsa(asc_lon),"planets":planets,"houses":houses,
       "vimshottari_dasha":vimshottari(planets["Moon"]["longitude"],local),
