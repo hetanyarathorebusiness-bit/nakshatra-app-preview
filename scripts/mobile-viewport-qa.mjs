@@ -73,6 +73,9 @@ try {
     if (!(await page.getByText("तारों में छिपे संकेतों को", { exact: false }).count())) {
       failures.push(size.name + " Hindi home heading missing");
     }
+    for (const englishTab of ["Home", "Charts", "Reports", "Profile"]) {
+      if (await page.getByText(englishTab, { exact: true }).count()) failures.push(size.name + " English navigation label leaked in Hindi mode: " + englishTab);
+    }
     await checkOverflow("home-hi");
     await page.screenshot({ path: path.join(output, size.name + "-home-hi.png"), fullPage: true });
 
