@@ -71,9 +71,11 @@ def _house_summary(chart, house_numbers, hindi=False):
     parts = []
     for number in house_numbers:
         item = houses.get(number, {})
-        sign = item.get("sign", "not calculated")
+        sign = item.get("sign")
         if hindi:
-            sign = _hi_sign(sign)
+            sign = _hi_sign(sign) if sign else "उपलब्ध नहीं"
+        else:
+            sign = sign or "not calculated"
             label = HOUSE_ORDINALS_HI.get(number, "अज्ञात")
             occupants = [PLANETS_HI.get(name, name) for name, placement in planets.items() if placement.get("whole_sign_house") == number]
             names = "، ".join(occupants) if occupants else "कोई गणना किया गया ग्रह दर्ज नहीं है"
