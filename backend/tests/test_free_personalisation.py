@@ -38,6 +38,9 @@ def test_free_report_engine_writes_hindi_in_devanagari():
     assert "गणना की नींव" in pages[0]["title"]
     assert "सूर्य" in pages[0]["content"]
     assert "लग्न" in pages[0]["content"]
+    house_page = next(page for page in pages if page["topic_key"] == "House themes")
+    assert "पहले भाव: राशि मेष" in house_page["content"]
+    assert "दसवें भाव: राशि मकर" in house_page["content"]
 
 
 from app.rishi import _offline_answer
