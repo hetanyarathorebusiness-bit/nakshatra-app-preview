@@ -1,32 +1,28 @@
 import asyncio
 import os
 import re
+from datetime import date, time
 from io import BytesIO
 
 from pypdf import PdfReader
 
 from app.main import ReportInput, kundli_pdf
 from app.security import sign_chart
+from app.vedic import build_chart
 
 
 def _chart():
-    return {
-        "birth": {"place": "Jaipur"},
-        "lagna_details": {"sign": "Aries", "degrees_in_sign": 12.3, "nakshatra": "Ashwini"},
-        "lagna_navamsa": {"sign": "Leo"},
-        "planets": {
-            "Sun": {"sign": "Aries", "longitude": 12.3, "whole_sign_house": 1, "nakshatra": "Ashwini", "navamsa": {"sign": "Leo"}, "retrograde": False},
-            "Moon": {"sign": "Taurus", "longitude": 45.2, "whole_sign_house": 2, "nakshatra": "Rohini", "pada": 2, "navamsa": {"sign": "Cancer"}, "retrograde": False},
-            "Mars": {"sign": "Gemini", "longitude": 70.1, "whole_sign_house": 3, "nakshatra": "Mrigashira", "navamsa": {"sign": "Libra"}, "retrograde": True},
-            "Mercury": {"sign": "Pisces", "longitude": 340.0, "whole_sign_house": 12, "nakshatra": "Revati", "navamsa": {"sign": "Virgo"}, "retrograde": False},
-            "Jupiter": {"sign": "Cancer", "longitude": 100.0, "whole_sign_house": 4, "nakshatra": "Pushya", "navamsa": {"sign": "Scorpio"}, "retrograde": False},
-            "Venus": {"sign": "Taurus", "longitude": 50.0, "whole_sign_house": 2, "nakshatra": "Rohini", "navamsa": {"sign": "Capricorn"}, "retrograde": False},
-            "Saturn": {"sign": "Aquarius", "longitude": 310.0, "whole_sign_house": 11, "nakshatra": "Shatabhisha", "navamsa": {"sign": "Taurus"}, "retrograde": False},
-            "Rahu": {"sign": "Pisces", "longitude": 340.0, "whole_sign_house": 12, "nakshatra": "Revati", "navamsa": {"sign": "Virgo"}, "retrograde": True},
-            "Ketu": {"sign": "Virgo", "longitude": 160.0, "whole_sign_house": 6, "nakshatra": "Hasta", "navamsa": {"sign": "Pisces"}, "retrograde": True},
-        },
-        "vimshottari_dasha": {"mahadasha_at_birth": "Venus"},
-    }
+    # Use the real calculation engine for the PDF review fixture so the sample
+    # report includes consistent houses, D9, Dasha and ephemeris metadata.
+    return build_chart({
+        "name": "Test User",
+        "birth_date": date(2000, 1, 1),
+        "birth_time": time(12, 0),
+        "place": "Jaipur, Rajasthan, India",
+        "latitude": 26.9124,
+        "longitude": 75.7873,
+        "timezone": "Asia/Kolkata",
+    })
 
 
 def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
