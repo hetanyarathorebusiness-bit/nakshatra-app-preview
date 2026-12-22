@@ -115,8 +115,6 @@ const HI: Record<string,string> = {
 
 
 
-,
-
 'Your personal space for birth details, saved readings and report preferences.':'जन्म विवरण, सहेजे गए विश्लेषण और रिपोर्ट की पसंद के लिए आपका निजी स्थान।',
 'View or edit birth details':'जन्म विवरण देखें या बदलें',
 'No birth details added yet. Add them to prepare your personal Kundli.':'अभी जन्म विवरण नहीं जोड़े गए हैं। अपनी कुंडली तैयार करने के लिए विवरण जोड़ें।',
