@@ -6,8 +6,6 @@ const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', 
 type Lang = 'en' | 'hi';
 type Tab = 'home' | 'charts' | 'rishi' | 'reports' | 'profile' | 'features';
 type BirthDetails = { name: string; date: string; time: string; place: string };
-type ReportPlan = 'short' | 'detailed';
-type PayMethod = 'UPI' | 'Card' | 'Netbanking';
 
 type GuidedAnswer = { question: string; answer: string };
 const guidedQuestions = [
@@ -35,7 +33,7 @@ const copy = {
     edit: 'Edit details', status: 'FIRST STEP COMPLETE', note: 'Your details are shown here only for this preview. They are not being sent to a server or used to calculate a Kundli yet.',
     noteTitle: 'Made for clarity, rooted in tradition.',
     noteText: 'Nakshatra is being built with English and Hindi support. Independent astronomical validation is the next major milestone.',
-    back: 'Back to home', reportSub: 'Choose a Kundli report. Checkout is a demonstration only; no payment will be collected.',
+    back: 'Back to home', reportSub: 'Choose a Kundli report. Your personalised PDF will be generated and downloaded directly.',
     report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages', choose: 'Choose report', selected: 'Selected report', payWith: 'Payment method', payNow: 'Continue to payment', demo: 'Prototype checkout — no money will be charged.', demoDone: 'Demo checkout complete. No payment was made.', secure: 'Payment gateway integration will be connected before launch.',
     report50desc: 'Essential birth-chart overview and key Vedic insights.', report200desc: 'Expanded Kundli with deeper interpretations and detailed sections.',
     backPlans: 'Back to reports',
@@ -58,7 +56,7 @@ const copy = {
     edit: 'विवरण बदलें', status: 'पहला चरण पूरा', note: 'इस प्रीव्यू में आपका विवरण केवल इसी स्क्रीन पर दिखता है। इसे सर्वर पर नहीं भेजा जा रहा और अभी कुंडली की गणना नहीं हो रही है।',
     noteTitle: 'परंपरा से जुड़ा, स्पष्टता के लिए बनाया गया।',
     noteText: 'नक्षत्र को हिंदी और अंग्रेज़ी में बनाया जा रहा है। सत्यापित खगोलीय गणनाएँ अगला बड़ा चरण हैं।',
-    back: 'होम पर जाएँ', reportSub: 'कुंडली रिपोर्ट चुनें। भुगतान स्क्रीन केवल डेमो है; कोई पैसा नहीं लिया जाएगा।',
+    back: 'होम पर जाएँ', reportSub: 'कुंडली रिपोर्ट चुनें। आपकी व्यक्तिगत पीडीएफ सीधे तैयार होकर डाउनलोड होगी।',
     report50: '50-पेज कुंडली रिपोर्ट', report200: '200-पेज विस्तृत कुंडली रिपोर्ट', pages: 'पेज', choose: 'रिपोर्ट चुनें', selected: 'चुनी गई रिपोर्ट', payWith: 'भुगतान का तरीका', payNow: 'भुगतान पर आगे बढ़ें', demo: 'प्रोटोटाइप चेकआउट — कोई पैसा नहीं कटेगा।', demoDone: 'डेमो चेकआउट पूरा। कोई भुगतान नहीं हुआ।', secure: 'लॉन्च से पहले पेमेंट गेटवे जोड़ा जाएगा।',
     report50desc: 'जन्म कुंडली का आवश्यक सार और प्रमुख वैदिक जानकारी।', report200desc: 'विस्तृत व्याख्या और अतिरिक्त अनुभागों सहित कुंडली।',
     backPlans: 'रिपोर्ट पर वापस जाएँ',
@@ -157,9 +155,6 @@ export default function App() {
   const [details, setDetails] = useState<BirthDetails>({ name: '', date: '', time: '', place: '' });
   const [submitted, setSubmitted] = useState<BirthDetails | null>(null);
   const [error, setError] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState<ReportPlan | null>(null);
-  const [payMethod, setPayMethod] = useState<PayMethod>('UPI');
-  const [checkoutMessage, setCheckoutMessage] = useState('');
   const [rishiInput, setRishiInput] = useState('');
   const [guidedMode, setGuidedMode] = useState(false);
   const [guidedStep, setGuidedStep] = useState(0);
@@ -173,6 +168,8 @@ export default function App() {
   const [customPages, setCustomPages] = useState('15');
   const [reportBusy, setReportBusy] = useState(false);
   const [reportMessage, setReportMessage] = useState('');
+  const [reportUrl, setReportUrl] = useState('');
+  const [reportFilename, setReportFilename] = useState('');
   const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
   const Text = ({ children, ...props }: any) => <NativeText {...props}>{typeof children === 'string' && lang === 'hi' ? translateHi(children) : Array.isArray(children) ? children.map((child:any) => typeof child === 'string' && lang === 'hi' ? translateHi(child) : child) : children}</NativeText>;
@@ -208,40 +205,38 @@ export default function App() {
       finally { setApiBusy(false); }
     }
   };
-  const generateCustomReport = async () => {
-    const pageCount = Number(customPages);
-    if (!Number.isInteger(pageCount) || pageCount < 15 || pageCount > 200) { setReportMessage('Choose a whole number between 15 and 200 pages.'); return; }
-    if (!API_BASE_URL) { setReportMessage('PDF service is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
-    if (!chartData?.chart || !chartData?.signature || !submitted) { setReportMessage('Add your birth details and calculate your chart first.'); setTab('charts'); return; }
+  const generateReport = async (pageCount: number) => {
+    if (!Number.isInteger(pageCount) || pageCount < 15 || pageCount > 200) {
+      setReportMessage(lang === 'hi' ? '१५ से २०० के बीच पूरी संख्या में पृष्ठ चुनें।' : 'Choose a whole number between 15 and 200 pages.'); return;
+    }
+    if (!API_BASE_URL) { setReportMessage(lang === 'hi' ? 'पीडीएफ सेवा से जुड़ाव उपलब्ध नहीं है।' : 'PDF service is not configured in this preview.'); return; }
+    if (!chartData?.chart || !chartData?.signature || !submitted) {
+      setReportMessage(lang === 'hi' ? 'पहले जन्म विवरण भरें और कुंडली की गणना करें।' : 'Add your birth details and calculate your chart first.'); setTab('charts'); return;
+    }
     const [day, month, year] = submitted.date.split('/');
     let birth_time: string;
-    try { birth_time=toApiBirthTime(submitted.time); } catch(e:any) { setReportMessage(lang==='hi'?'कुंडली के जन्म विवरण में समय २४ घंटे की घड़ी में सही करें।':'Please correct the birth time in your Kundli details.'); return; }
+    try { birth_time = toApiBirthTime(submitted.time); }
+    catch { setReportMessage(lang === 'hi' ? 'कुंडली के जन्म विवरण में समय सही करें।' : 'Please correct the birth time in your Kundli details.'); return; }
     const birth = chartData.chart.birth;
-    setReportBusy(true); setReportMessage('');
+    setReportBusy(true); setReportMessage(lang === 'hi' ? 'आपकी पीडीएफ तैयार हो रही है…' : 'Generating your PDF…');
     try {
-      const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/reports/kundli.pdf`, {
+      const response = await fetch(API_BASE_URL.replace(/\/$/, '') + '/api/reports/kundli.pdf', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: submitted.name, birth_date: `${year}-${month}-${day}`,
-          birth_time,
-          place: birth.place, latitude: birth.latitude, longitude: birth.longitude,
-          timezone: birth.timezone, chart: chartData.chart, chart_signature: chartData.signature,
-          pages: pageCount, language: lang
-        })
+        body: JSON.stringify({ name: submitted.name, birth_date: year + '-' + month + '-' + day, birth_time, place: birth.place, latitude: birth.latitude, longitude: birth.longitude, timezone: birth.timezone, chart: chartData.chart, chart_signature: chartData.signature, pages: pageCount, language: lang })
       });
-      if (!response.ok) { const errorBody = await response.json(); throw new Error(errorBody.detail || 'PDF generation failed.'); }
+      if (!response.ok) { let message = 'PDF generation failed.'; try { const body = await response.json(); message = body.detail || message; } catch {} throw new Error(message); }
       const pdf = await response.blob();
-      if (typeof window !== 'undefined' && window.URL?.createObjectURL) {
-        const url = window.URL.createObjectURL(pdf);
-        const anchor = window.document.createElement('a');
-        anchor.href = url; anchor.download = `nakshatra-kundli-${pageCount}-pages.pdf`;
-        window.document.body.appendChild(anchor); anchor.click(); anchor.remove();
-        window.URL.revokeObjectURL(url);
-        setReportMessage(`${pageCount}-page Kundli generated. Your download should begin now.`);
-      } else {
-        setReportMessage('The PDF was generated by the server. Native Android file saving and sharing will be connected in the app build.');
-      }
-    } catch (e: any) { setReportMessage(e?.message || 'Could not generate the PDF.'); }
+      if (!pdf.size || (pdf.type && !pdf.type.includes('pdf'))) throw new Error('The server returned an invalid PDF file.');
+      if (typeof window === 'undefined' || !window.URL?.createObjectURL) throw new Error('Please open the Nakshatra web preview in your browser to download the PDF.');
+      const url = window.URL.createObjectURL(pdf);
+      const filename = 'nakshatra-kundli-' + pageCount + '-pages-' + lang + '.pdf';
+      if (reportUrl) window.URL.revokeObjectURL(reportUrl);
+      setReportUrl(url); setReportFilename(filename);
+      const anchor = window.document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.style.display = 'none';
+      window.document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      setReportMessage(lang === 'hi' ? pageCount + ' पृष्ठों की पीडीएफ तैयार है। डाउनलोड शुरू होना चाहिए।' : pageCount + '-page PDF is ready. Your download should begin now. You can also open it below.');
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 120000);
+    } catch (e: any) { setReportMessage(e?.message || (lang === 'hi' ? 'पीडीएफ तैयार नहीं हो सकी।' : 'Could not generate the PDF.')); }
     finally { setReportBusy(false); }
   };
 
@@ -379,35 +374,28 @@ export default function App() {
             <View style={s.planCard}>
               <View style={s.planTop}><Text style={s.planName}>{t.report50}</Text><Text style={s.planPrice}>₹21</Text></View>
               <Text style={s.planDesc}>{t.report50desc}</Text>
-              <TouchableOpacity style={s.primary} onPress={() => { setSelectedPlan('short'); setCheckoutMessage(''); }}><Text style={s.primaryText}>{t.choose} →</Text></TouchableOpacity>
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(50)}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate & download 50-page PDF →'}</Text></TouchableOpacity>
             </View>
             <View style={s.planCard}>
               <View style={s.planTop}><Text style={s.planName}>{t.report200}</Text><Text style={s.planPrice}>₹499</Text></View>
               <Text style={s.planDesc}>{t.report200desc}</Text>
-              <TouchableOpacity style={s.primary} onPress={() => { setSelectedPlan('detailed'); setCheckoutMessage(''); }}><Text style={s.primaryText}>{t.choose} →</Text></TouchableOpacity>
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(200)}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate & download 200-page PDF →'}</Text></TouchableOpacity>
             </View>
             <View style={s.planCard}>
               <Text style={s.planName}>Custom personalised Kundli (15–200 pages)</Text>
               <Text style={s.planDesc}>Generate a personalised PDF from your calculated chart. Requires a calculated birth chart and live backend connection.</Text>
               <Text style={s.inputLabel}>Number of pages</Text>
               <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder="15 to 200" placeholderTextColor="#A0A1A7" style={s.textInput} />
-              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={generateCustomReport}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate personalised PDF →'}</Text></TouchableOpacity>
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(Number(customPages))}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate personalised PDF →'}</Text></TouchableOpacity>
               {reportMessage !== '' && <Text style={s.noteText}>{reportMessage}</Text>}
             </View>
           </View>
-          {selectedPlan !== null && <View style={[s.panel, { marginTop: 15 }]}>
-            <Text style={s.panelEyebrow}>DEMO PAYMENT GATEWAY</Text>
-            <Text style={s.panelTitle}>{t.selected}</Text>
-            <View style={s.checkoutRow}><Text style={s.planName}>{selectedPlan === 'short' ? t.report50 : t.report200}</Text><Text style={s.planPrice}>{selectedPlan === 'short' ? '₹21' : '₹499'}</Text></View>
-            <Text style={s.inputLabel}>{t.payWith}</Text>
-            {(['UPI', 'Card', 'Netbanking'] as PayMethod[]).map(method => <TouchableOpacity key={method} style={[s.method, payMethod === method && s.methodSelected]} onPress={() => setPayMethod(method)}>
-              <Text style={s.methodText}>{payMethod === method ? '◉' : '○'}  {method}</Text>
-            </TouchableOpacity>)}
-            <Text style={s.demoText}>{t.demo}</Text>
-            <Text style={s.hint}>{t.secure}</Text>
-            <TouchableOpacity style={s.primary} onPress={() => setCheckoutMessage(t.demoDone)}><Text style={s.primaryText}>{t.payNow} →</Text></TouchableOpacity>
-            {checkoutMessage !== '' && <View style={s.status}><Text style={s.statusText}>{checkoutMessage}</Text></View>}
-            <TouchableOpacity style={s.secondary} onPress={() => { setSelectedPlan(null); setCheckoutMessage(''); }}><Text style={s.secondaryText}>{t.backPlans}</Text></TouchableOpacity>
+          {reportMessage !== '' && <View style={s.status}><Text style={s.statusText}>{reportMessage}</Text></View>}
+          {reportUrl !== '' && <View style={s.planCard}>
+            <Text style={s.planName}>{lang === 'hi' ? 'आपकी पीडीएफ तैयार है' : 'Your PDF is ready'}</Text>
+            <Text style={s.planDesc}>{reportFilename}</Text>
+            <TouchableOpacity style={s.primary} onPress={() => { if (typeof window !== 'undefined' && reportUrl) window.open(reportUrl, '_blank'); }}><Text style={s.primaryText}>{lang === 'hi' ? 'पीडीएफ खोलें →' : 'Open PDF →'}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.secondary} onPress={() => { if (typeof window === 'undefined' || !reportUrl) return; const link = window.document.createElement('a'); link.href = reportUrl; link.download = reportFilename; window.document.body.appendChild(link); link.click(); link.remove(); }}><Text style={s.secondaryText}>{lang === 'hi' ? 'फिर से डाउनलोड करें' : 'Download again'}</Text></TouchableOpacity>
           </View>}
         </View> : tab === 'features' ? <FeatureHub featureName={featureName} chartData={chartData} submitted={submitted} apiBaseUrl={API_BASE_URL} lang={lang} onBack={() => setTab('home')} /> : <View style={s.panel}>
           <Text style={s.panelEyebrow}>YOUR NAKSHATRA ACCOUNT</Text>
