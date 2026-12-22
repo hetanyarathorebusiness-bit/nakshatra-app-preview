@@ -270,6 +270,6 @@ def remedies(chart):
         out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"options":[{"title":t,"detail":d} for t,d in options]})
     return {"items":out,
       "safety":"These are optional cultural and reflective practices, not proven treatments or guaranteed remedies. No costly gemstones, rituals, fasting, medication changes or financial decisions are prescribed.",
-      "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इनके प्रभाव का वैज्ञानिक प्रमाण या परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास, दवा में बदलाव या आर्थिक निर्णय सुझाए नहीं जाते।",
+      "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इन्हें प्रमाणित उपचार न मानें। इनके परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास या दवा में बदलाव सुझाए नहीं जाते।",
       "basis":"Suggestions are linked only to available placements in houses 6, 8 and 12. This is not a full Shadbala, dosha or remedy-strength assessment.",
       "basis_hi":"ये संकेत केवल उपलब्ध कुंडली में छठे, आठवें और बारहवें भाव की ग्रह-स्थितियों से जुड़े हैं; यह पूर्ण षड्बल, दोष या उपाय-क्षमता का आकलन नहीं है।"}
