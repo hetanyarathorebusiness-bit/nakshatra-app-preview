@@ -204,11 +204,11 @@ The mission boundaries remain unchanged: calculation validation is still partial
 
 ### Mission status
 1. **Hindi localisation — substantially improved; editorial review remains.** Static UI, Rishi errors, Panchang, remedies and PDF narratives have bilingual coverage. Live English/Hindi API checks pass, and the PDF leakage tests are in CI. Still review the full 200-page report for editorial repetition and practitioner-level quality.
-2. **Calculation/Rishi validation — progressing, not complete.** Per-body ephemeris source disclosure is live; independent Venus/Mars and ascendant fixtures pass; Rishi no longer uses unrelated placements as topic evidence. The corrected explicit Vimshottari timeline fixture awaits final CI. The live Rishi remains deterministic.
+2. **Calculation/Rishi validation — progressing, not complete.** Per-body ephemeris source disclosure is live; independent Venus/Mars and ascendant fixtures pass; Rishi no longer uses unrelated placements as topic evidence. The corrected explicit Vimshottari timeline fixture passed in run `51161283769` (72 passed, 1 warning). The live Rishi remains deterministic.
 3. **Android-first QA — browser automation passes; physical-device testing remains.** Automated viewport and language-switch tests pass at three sizes. No physical Android device test, native APK/Play Store validation or real-device PDF open/share test has been completed.
 
 ### Exact next steps
-1. Confirm backend run `51161283769` passes with the corrected Vimshottari timeline fixture; investigate any failure before claiming completion.
+1. Keep the 72-test suite green while expanding independent references for additional bodies, epochs, Lahiri conversion and Panchang boundaries.
 2. Continue independent calculation comparisons for additional bodies/epochs and validate Lahiri conversion, D9 and Panchang boundary cases.
 3. Review 200-page PDF content for repetition and practitioner-level accuracy; keep its deterministic/non-AI status explicit.
 4. Complete physical Android QA when a device is available. Only then move to the final release audit and the deferred Nakshatra Shop work.
