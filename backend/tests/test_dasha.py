@@ -37,5 +37,5 @@ def test_vimshottari_timeline_matches_explicit_moon_longitude_fixture():
     assert datetime.fromisoformat(active_ad["start"]) == birth
     assert abs(
         (datetime.fromisoformat(active_ad["end"]) - birth).total_seconds()
-        - (1.5 - (10 * 10 / 120) - (10 * 7 / 120)) * 365.2425 * 86400
+        - ((10 * 18 / 120) - (1.5 - (10 * 10 / 120) - (10 * 7 / 120))) * 365.2425 * 86400
     ) < 0.01
