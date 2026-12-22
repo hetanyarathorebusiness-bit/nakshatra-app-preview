@@ -24,7 +24,10 @@ const copy = {
     edit: 'Edit details', status: 'FIRST STEP COMPLETE', note: 'Your details are shown here only for this preview. They are not being sent to a server or used to calculate a Kundli yet.',
     noteTitle: 'Made for clarity, rooted in tradition.',
     noteText: 'Nakshatra is being built with English and Hindi support. Verified astronomical calculations are the next major milestone.',
-    back: 'Back to home', reportSub: 'Choose a Kundli report. Checkout is a demonstration only; no payment will be collected.',\n    report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages', choose: 'Choose report', selected: 'Selected report', payWith: 'Payment method', payNow: 'Continue to payment', demo: 'Prototype checkout — no money will be charged.', demoDone: 'Demo checkout complete. No payment was made.', secure: 'Payment gateway integration will be connected before launch.',\n    report50desc: 'Essential birth-chart overview and key Vedic insights.', report200desc: 'Expanded Kundli with deeper interpretations and detailed sections.',\n    backPlans: 'Back to reports',\n    
+    back: 'Back to home', reportSub: 'Choose a Kundli report. Checkout is a demonstration only; no payment will be collected.',
+    report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages', choose: 'Choose report', selected: 'Selected report', payWith: 'Payment method', payNow: 'Continue to payment', demo: 'Prototype checkout — no money will be charged.', demoDone: 'Demo checkout complete. No payment was made.', secure: 'Payment gateway integration will be connected before launch.',
+    report50desc: 'Essential birth-chart overview and key Vedic insights.', report200desc: 'Expanded Kundli with deeper interpretations and detailed sections.',
+    backPlans: 'Back to reports',\n    
   },
   hi: {
     greeting: 'आपका ज्योतिष साथी', title: 'तारों में छिपे संकेतों को\nसमझें।',
@@ -43,7 +46,10 @@ const copy = {
     edit: 'विवरण बदलें', status: 'पहला चरण पूरा', note: 'इस प्रीव्यू में आपका विवरण केवल इसी स्क्रीन पर दिखता है। इसे सर्वर पर नहीं भेजा जा रहा और अभी कुंडली की गणना नहीं हो रही है।',
     noteTitle: 'परंपरा से जुड़ा, स्पष्टता के लिए बनाया गया।',
     noteText: 'नक्षत्र को हिंदी और अंग्रेज़ी में बनाया जा रहा है। सत्यापित खगोलीय गणनाएँ अगला बड़ा चरण हैं।',
-    back: 'होम पर जाएँ', reportSub: 'कुंडली रिपोर्ट चुनें। भुगतान स्क्रीन केवल डेमो है; कोई पैसा नहीं लिया जाएगा।',\n    report50: '50-पेज कुंडली रिपोर्ट', report200: '200-पेज विस्तृत कुंडली रिपोर्ट', pages: 'पेज', choose: 'रिपोर्ट चुनें', selected: 'चुनी गई रिपोर्ट', payWith: 'भुगतान का तरीका', payNow: 'भुगतान पर आगे बढ़ें', demo: 'प्रोटोटाइप चेकआउट — कोई पैसा नहीं कटेगा।', demoDone: 'डेमो चेकआउट पूरा। कोई भुगतान नहीं हुआ।', secure: 'लॉन्च से पहले पेमेंट गेटवे जोड़ा जाएगा।',\n    report50desc: 'जन्म कुंडली का आवश्यक सार और प्रमुख वैदिक जानकारी।', report200desc: 'विस्तृत व्याख्या और अतिरिक्त अनुभागों सहित कुंडली।',\n    backPlans: 'रिपोर्ट पर वापस जाएँ',\n    
+    back: 'होम पर जाएँ', reportSub: 'कुंडली रिपोर्ट चुनें। भुगतान स्क्रीन केवल डेमो है; कोई पैसा नहीं लिया जाएगा।',
+    report50: '50-पेज कुंडली रिपोर्ट', report200: '200-पेज विस्तृत कुंडली रिपोर्ट', pages: 'पेज', choose: 'रिपोर्ट चुनें', selected: 'चुनी गई रिपोर्ट', payWith: 'भुगतान का तरीका', payNow: 'भुगतान पर आगे बढ़ें', demo: 'प्रोटोटाइप चेकआउट — कोई पैसा नहीं कटेगा।', demoDone: 'डेमो चेकआउट पूरा। कोई भुगतान नहीं हुआ।', secure: 'लॉन्च से पहले पेमेंट गेटवे जोड़ा जाएगा।',
+    report50desc: 'जन्म कुंडली का आवश्यक सार और प्रमुख वैदिक जानकारी।', report200desc: 'विस्तृत व्याख्या और अतिरिक्त अनुभागों सहित कुंडली।',
+    backPlans: 'रिपोर्ट पर वापस जाएँ',\n    
   }
 };
 
@@ -226,7 +232,8 @@ const s = StyleSheet.create({
   navIcon: { fontSize: 19, color: C.muted },
   navLabel: { fontSize: 9, color: C.muted, marginTop: 3 },
   active: { color: '#A77C31', fontWeight: '800' },
-  panel: { backgroundColor: C.white, borderRadius: 20, padding: 22, borderWidth: 1, borderColor: C.line },\n  planCard: { backgroundColor: '#FBF9F4', borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 15, marginTop: 12 },\n  planTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },\n  planName: { color: C.ink, fontSize: 14, fontWeight: '800', flex: 1, paddingRight: 8 },\n  planPrice: { color: '#98702D', fontSize: 22, fontWeight: '800' },\n  planDesc: { color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 8 },\n  checkoutRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: C.line, marginBottom: 15 },\n  method: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, marginTop: 8 },\n  methodSelected: { borderColor: '#A77C31', backgroundColor: '#F8F1E4' },\n  methodText: { color: C.ink, fontSize: 13, fontWeight: '700' },\n  demoText: { color: '#8A672B', fontSize: 11, fontWeight: '700', marginTop: 15 },
+  panel: { backgroundColor: C.white, borderRadius: 20, padding: 22, borderWidth: 1, borderColor: C.line },
+  planCard: { backgroundColor: '#FBF9F4', borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 15, marginTop: 12 },\n  planTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },\n  planName: { color: C.ink, fontSize: 14, fontWeight: '800', flex: 1, paddingRight: 8 },\n  planPrice: { color: '#98702D', fontSize: 22, fontWeight: '800' },\n  planDesc: { color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 8 },\n  checkoutRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: C.line, marginBottom: 15 },\n  method: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, marginTop: 8 },\n  methodSelected: { borderColor: '#A77C31', backgroundColor: '#F8F1E4' },\n  methodText: { color: C.ink, fontSize: 13, fontWeight: '700' },\n  demoText: { color: '#8A672B', fontSize: 11, fontWeight: '700', marginTop: 15 },
   panelEyebrow: { fontSize: 10, letterSpacing: 2, color: '#A77C31', fontWeight: '800' },
   panelTitle: { fontSize: 25, color: C.ink, fontWeight: '800', marginTop: 12 },
   panelSub: { fontSize: 13, color: C.muted, lineHeight: 20, marginTop: 8, marginBottom: 12 },
