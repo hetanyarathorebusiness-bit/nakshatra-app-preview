@@ -66,13 +66,23 @@ const copy = {
   }
 };
 
-const features = (t: typeof copy.en) => [
-  ['☼', t.panchang, 'Tithi • Nakshatra • Yoga • Muhurat'],
-  ['☾', t.horoscope, 'Insights for all twelve zodiac signs'],
-  ['✧', t.kundli, 'Your Vedic birth chart and planetary positions'],
-  ['♡', t.matching, 'Compatibility and guna milan'],
-  ['▤', t.reports, 'Detailed 50-page and 200-page reports'],
-  ['✺', t.remedies, 'Traditional guidance and remedies']
+const HI: Record<string,string> = {
+'YOUR COSMIC COMPANION':'आपका ज्योतिष साथी','VEDIC ASTROLOGY':'वैदिक ज्योतिष','TODAY IN THE COSMOS':'आज का पंचांग','DAILY VIEW':'दैनिक जानकारी','Tithi':'तिथि','Nakshatra':'नक्षत्र','Yoga':'योग','Muhurat':'मुहूर्त','YOUR PERSONAL CHART':'आपकी व्यक्तिगत कुंडली','CALCULATED • VALIDATION IN PROGRESS':'गणना पूरी • सत्यापन जारी','PLANETARY POSITIONS':'ग्रहों की स्थिति','House':'भाव','Navamsa Lagna':'नवांश लग्न','Mahadasha at birth':'जन्म के समय महादशा','Ephemeris':'ग्रह गणना प्रणाली','Independent validation is still in progress.':'स्वतंत्र सत्यापन अभी जारी है।','Calculating your sidereal birth chart…':'आपकी निरयन जन्म कुंडली की गणना हो रही है…',
+'YOUR PERSONAL VEDIC GUIDE':'आपका व्यक्तिगत वैदिक मार्गदर्शक','Meet Rishi':'ऋषि से मिलें','Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.':'अपनी राशि, कुंडली, नक्षत्र, करियर, रिश्तों, शिक्षा या जीवन के फैसलों के बारे में पूछें।','CHOOSE YOUR EXPERIENCE':'अपना अनुभव चुनें','Chat freely with Rishi, or answer a short guided interview to shape a personalised Kundli reading.':'ऋषि से खुलकर बात करें या व्यक्तिगत कुंडली विश्लेषण के लिए कुछ सवालों के जवाब दें।','Free chat':'खुली बातचीत','ABCD guided reading':'निर्देशित विश्लेषण','RISHI\'S PERSONAL READING':'ऋषि का व्यक्तिगत विश्लेषण','Choose the option that fits you best.':'अपने अनुसार विकल्प चुनें।','Back':'पीछे जाएँ','Next question':'अगला सवाल','Generate my Kundli reading':'मेरा कुंडली विश्लेषण तैयार करें','Preparing your reading…':'आपका विश्लेषण तैयार हो रहा है…','First calculate your birth chart in the Kundli tab. Your answers guide the interpretation; birth data powers the actual chart.':'पहले कुंडली वाले भाग में अपनी जन्म कुंडली की गणना करें। आपके जवाब विश्लेषण को दिशा देंगे और जन्म विवरण गणना का आधार होंगे।','What would you like to ask Rishi?':'आप ऋषि से क्या पूछना चाहेंगे?','Working…':'काम हो रहा है…','Send to Rishi':'ऋषि को भेजें','Add birth details for your Kundli':'अपनी कुंडली के लिए जन्म विवरण जोड़ें',
+'NAKSHATRA':'नक्षत्र','PREMIUM':'विशेष','Custom AI-generated Kundli (15–200 pages)':'अपनी पसंद की कुंडली रिपोर्ट (१५–२०० पृष्ठ)','Generate a personalised PDF from your calculated chart. Requires a calculated birth chart and live backend connection.':'अपनी गणना की गई कुंडली से व्यक्तिगत रिपोर्ट बनाएँ। इसके लिए जन्म कुंडली की गणना और सेवा से जुड़ाव आवश्यक है।','Number of pages':'पृष्ठों की संख्या','15 to 200':'१५ से २००','Generating PDF…':'रिपोर्ट तैयार हो रही है…','Generate personalised PDF':'व्यक्तिगत रिपोर्ट बनाएँ','DEMO PAYMENT GATEWAY':'भुगतान का नमूना','YOUR NAKSHATRA ACCOUNT':'आपका नक्षत्र खाता','Your personal space for birth details, saved readings and report preferences.':'जन्म विवरण, सहेजे गए विश्लेषण और रिपोर्ट की पसंद के लिए आपका निजी स्थान।','Guest account':'अतिथि खाता','Preview account • Sign-in will be connected before launch':'नमूना खाता • शुरुआत से पहले साइन-इन जोड़ा जाएगा','BIRTH DETAILS':'जन्म विवरण','View or edit birth details':'जन्म विवरण देखें या बदलें','No birth details added yet. Add them to prepare your personal Kundli.':'अभी जन्म विवरण नहीं जोड़े गए हैं। अपनी कुंडली तैयार करने के लिए विवरण जोड़ें।','Add birth details':'जन्म विवरण जोड़ें','YOUR NAKSHATRA':'आपका नक्षत्र','Rishi AI Astrologer':'ऋषि ज्योतिषी','Continue exploring your questions':'अपने सवालों पर आगे बढ़ें','My Kundli Reports':'मेरी कुंडली रिपोर्ट','50-page, 200-page and custom reports':'५० पृष्ठ, २०० पृष्ठ और अपनी पसंद की रिपोर्ट','Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.':'नमूना खाता: प्रोफ़ाइल का विवरण अभी इसी सत्र में रहता है। सुरक्षित साइन-इन, ऑनलाइन समन्वय और रिपोर्ट इतिहास बाद में जोड़े जाएँगे।',
+'Home':'होम','Charts':'कुंडली','Reports':'रिपोर्ट','Profile':'प्रोफ़ाइल','Rishi':'ऋषि','PDF':'पीडीएफ','AI':'कृत्रिम बुद्धिमत्ता','UPI':'यूपीआई','Card':'कार्ड','Netbanking':'इंटरनेट बैंकिंग','AM':'पूर्वाह्न','PM':'अपराह्न','English':'अंग्रेज़ी','Hindi':'हिंदी',
+'Panchang':'पंचांग','Daily Panchang':'दैनिक पंचांग','Daily Horoscope':'दैनिक राशिफल','Kundli & Birth Chart':'कुंडली और जन्म पत्रिका','Kundli Matching':'कुंडली मिलान','Personalised Reports':'व्यक्तिगत रिपोर्ट','Remedies & Guidance':'उपाय और मार्गदर्शन',
+'Career, work & business':'करियर, काम और व्यवसाय','Love, marriage & relationships':'प्रेम, विवाह और रिश्ते','Education, skills & direction':'शिक्षा, कौशल और दिशा','Overall life path':'जीवन की समग्र दिशा','Understand my strengths':'अपनी खूबियाँ समझें','Find challenges and patterns':'चुनौतियाँ और जीवन के ढर्रे समझें','Explore timing and upcoming periods':'आने वाले समय और दशाओं को समझें','Practical guidance and traditional remedies':'व्यावहारिक मार्गदर्शन और पारंपरिक उपाय','The next 3–6 months':'अगले ३–६ महीने','The next 1–2 years':'अगले १–२ साल','The next 3–5 years':'अगले ३–५ साल','My overall life themes':'मेरे जीवन के मुख्य विषय','Simple and direct':'सरल और स्पष्ट','Detailed with chart explanations':'कुंडली की व्याख्या सहित विस्तार से','Balanced: insight plus practical steps':'समझ और व्यावहारिक कदमों का संतुलन','Traditional Vedic interpretation':'पारंपरिक वैदिक व्याख्या'};
+const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; for (const k of Object.keys(HI).sort((a,b)=>b.length-a.length)) out=out.split(k).join(HI[k]); return out; };
+const formatBirthDate = (raw: string) => { const digits = raw.replace(/\D/g, '').slice(0, 8); if (digits.length <= 2) return digits; if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2); return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4); };
+
+const features = (t: typeof copy.en, lang: Lang) => [
+  ['☼', t.panchang, lang === 'hi' ? 'तिथि • नक्षत्र • योग • मुहूर्त' : 'Tithi • Nakshatra • Yoga • Muhurat'],
+  ['☾', t.horoscope, lang === 'hi' ? 'सभी बारह राशियों का फल' : 'Insights for all twelve zodiac signs'],
+  ['✧', t.kundli, lang === 'hi' ? 'वैदिक जन्म कुंडली और ग्रह स्थिति' : 'Your Vedic birth chart and planetary positions'],
+  ['♡', t.matching, lang === 'hi' ? 'गुण मिलान और अनुकूलता' : 'Compatibility and guna milan'],
+  ['▤', t.reports, lang === 'hi' ? 'विस्तृत ५० और २०० पृष्ठों की रिपोर्ट' : 'Detailed 50-page and 200-page reports'],
+  ['✺', t.remedies, lang === 'hi' ? 'पारंपरिक उपाय और मार्गदर्शन' : 'Traditional guidance and remedies']
 ];
 
 export default function App() {
@@ -117,7 +127,7 @@ export default function App() {
   const [reportMessage, setReportMessage] = useState('');
   const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
-  const Text = ({ children, ...props }: any) => <NativeText {...props}>{typeof children === 'string' && lang === 'hi' ? translateHi(children) : Array.isArray(children) ? children.map((child:any,i:number) => typeof child === 'string' && lang === 'hi' ? translateHi(child) : child) : children}</NativeText>;
+  const Text = ({ children, ...props }: any) => <NativeText {...props}>{typeof children === 'string' && lang === 'hi' ? translateHi(children) : Array.isArray(children) ? children.map((child:any) => typeof child === 'string' && lang === 'hi' ? translateHi(child) : child) : children}</NativeText>;
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const openFeature = (label: string) => { const key=label.toLowerCase(); setNotice(''); if (key.includes('kundli') || key.includes('birth chart')) { setTab('charts'); return; } if (key.includes('report')) { setTab('reports'); return; } setFeatureName(label); setTab('features'); };
   const update = (key: keyof BirthDetails, value: string) => {
@@ -197,8 +207,10 @@ export default function App() {
       <Text style={s.inputLabel}>{label}</Text>
       <TextInput
         value={details[key]}
-        onChangeText={value => update(key, value)}
-        placeholder={placeholder}
+        onChangeText={value => update(key, key === 'date' ? formatBirthDate(value) : value)}
+        maxLength={key === 'date' ? 10 : undefined}
+        keyboardType={key === 'date' ? 'number-pad' : keyboardType}
+        placeholder={key === 'date' && lang === 'hi' ? 'दिन/महीना/वर्ष' : placeholder}
         placeholderTextColor="#A0A1A7"
         keyboardType={keyboardType}
         autoCapitalize={key === 'name' || key === 'place' ? 'words' : 'none'}
@@ -212,8 +224,8 @@ export default function App() {
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" backgroundColor={C.ink} />
       <View style={s.top}>
-        <View><Text style={s.brand}>✦ NAKSHATRA</Text><Text style={s.tag}>{t.greeting}</Text></View>
-        <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'EN'}</Text></TouchableOpacity>
+        <View><Text style={s.brand}>✦ {lang === 'hi' ? 'नक्षत्र' : 'NAKSHATRA'}</Text><Text style={s.tag}>{t.greeting}</Text></View>
+        <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'अंग्रेज़ी'}</Text></TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <Animated.View style={{ opacity: screenOpacity, transform: [{ translateY: screenOffset }] }}>
@@ -229,7 +241,7 @@ export default function App() {
             <Text style={s.panchangIcon}>☼</Text><View style={{ flex: 1 }}><Text style={s.cardTitle}>{t.panchang}</Text><Text style={s.cardSub}>Tithi • Nakshatra • Yoga • Muhurat</Text></View><Text style={s.arrow}>›</Text>
           </TouchableOpacity>
           <Text style={s.sectionTitle}>{t.explore}</Text>
-          <View style={s.grid}>{features(t).map((f, i) => <TouchableOpacity key={i} style={s.feature} onPress={() => openFeature(f[1])}>
+          <View style={s.grid}>{features(t, lang).map((f, i) => <TouchableOpacity key={i} style={s.feature} onPress={() => openFeature(f[1])}>
             <Text style={s.featureIcon}>{f[0]}</Text><Text style={s.featureTitle}>{f[1]}</Text><Text style={s.featureSub}>{f[2]}</Text><Text style={s.featureArrow}>↗</Text>
           </TouchableOpacity>)}</View>
           <View style={s.note}><Text style={s.noteTitle}>{t.noteTitle}</Text><Text style={s.noteText}>{t.noteText}</Text></View>
