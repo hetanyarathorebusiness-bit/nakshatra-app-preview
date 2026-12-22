@@ -102,7 +102,8 @@ def health():
         "version": "0.2.1",
         "rishi_ready": chart_ready,
         "chart_ready": chart_ready,
-        "ai_ready": ai_ready,\n        "rishi_mode": "ai" if ai_ready else ("rule_based" if chart_ready else "unavailable"),
+        "ai_ready": ai_ready,
+        "rishi_mode": "ai" if ai_ready else ("rule_based" if chart_ready else "unavailable"),
     }
 
 @app.post("/api/chart")
