@@ -54,5 +54,6 @@ def build_chart(data):
         p["navamsa"]=navamsa(p["longitude"])
     return {"system":{"zodiac":"sidereal","ayanamsa":"Lahiri","house_system":"Whole-sign houses","ephemeris":"Swiss Ephemeris","calculation_version":"0.2.0","node":"Mean lunar node"},
       "birth":{"name":data["name"],"local_datetime":local.isoformat(),"utc_datetime":utc.isoformat(),"place":data["place"],"latitude":data["latitude"],"longitude":data["longitude"],"timezone":data["timezone"]},
-      "lagna":asc_lon,"lagna_details":asc,"lagna_navamsa":navamsa(asc_lon),"planets":planets,"houses":houses,\n      "vimshottari_dasha":vimshottari(planets["Moon"]["longitude"],local),
+      "lagna":asc_lon,"lagna_details":asc,"lagna_navamsa":navamsa(asc_lon),"planets":planets,"houses":houses,
+      "vimshottari_dasha":vimshottari(planets["Moon"]["longitude"],local),
       "calculation_notes":["Planetary longitudes and ascendant are calculated using Swiss Ephemeris with Lahiri sidereal mode.","Whole-sign houses are derived from the sidereal ascendant sign.","Rahu uses the mean lunar node; Ketu is exactly opposite.","Vimshottari Mahadasha and Antardasha timing and Navamsa placements are included in this calculation version. Other divisional charts and strength calculations are not yet included and must not be inferred by Rishi."]}
