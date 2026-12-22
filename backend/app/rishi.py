@@ -24,6 +24,7 @@ HI_ASTROLOGY_TERMS = {
     "Libra":"तुला","Scorpio":"वृश्चिक","Sagittarius":"धनु","Capricorn":"मकर","Aquarius":"कुंभ","Pisces":"मीन",
     "Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र",
     "Saturn":"शनि","Rahu":"राहु","Ketu":"केतु","house":"भाव","nakshatra":"नक्षत्र","Mahadasha":"महादशा",
+    "Ashwini":"अश्विनी","Bharani":"भरणी","Krittika":"कृत्तिका","Rohini":"रोहिणी","Mrigashira":"मृगशिरा","Ardra":"आर्द्रा","Punarvasu":"पुनर्वसु","Pushya":"पुष्य","Ashlesha":"आश्लेषा","Magha":"मघा","Purva Phalguni":"पूर्वा फाल्गुनी","Uttara Phalguni":"उत्तरा फाल्गुनी","Hasta":"हस्त","Chitra":"चित्रा","Swati":"स्वाती","Vishakha":"विशाखा","Anuradha":"अनुराधा","Jyeshtha":"ज्येष्ठा","Mula":"मूल","Purva Ashadha":"पूर्वाषाढ़ा","Uttara Ashadha":"उत्तराषाढ़ा","Shravana":"श्रवण","Dhanishta":"धनिष्ठा","Shatabhisha":"शतभिषा","Purva Bhadrapada":"पूर्वाभाद्रपद","Uttara Bhadrapada":"उत्तराभाद्रपद","Revati":"रेवती",
 }
 HI_SIGNS = list(HI_ASTROLOGY_TERMS.values())[:12]
 PLANETS = ("Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu")
@@ -67,6 +68,10 @@ def _offline_answer(data):
     focus=[(n,p) for n,p in found if p.get("whole_sign_house") in relevant]
     if not focus:
         focus=found[:3]
+    house_meanings_en={1:"identity, initiative and self-presentation",2:"family resources, speech and values",3:"communication, effort and practical courage",4:"home, roots and emotional foundations",5:"learning, creativity and discernment",6:"work routines, service and daily discipline",7:"partnerships, agreements and cooperation",8:"change, shared resources and deeper research",9:"beliefs, mentors and higher learning",10:"career, responsibility and public contribution",11:"networks, communities and long-term aims",12:"rest, retreat, expenses and letting go"}
+    house_meanings_hi={1:"व्यक्तित्व, पहल और अपनी बात रखने का तरीका",2:"परिवार, संसाधन, वाणी और मूल्य",3:"संवाद, प्रयास और व्यावहारिक साहस",4:"घर, जड़ें और भावनात्मक आधार",5:"सीखना, रचनात्मकता और विवेक",6:"काम की दिनचर्या, सेवा और अनुशासन",7:"साझेदारी, समझौते और सहयोग",8:"परिवर्तन, साझा संसाधन और गहन शोध",9:"मान्यताएँ, मार्गदर्शक और उच्च शिक्षा",10:"करियर, जिम्मेदारी और सार्वजनिक योगदान",11:"संपर्क, समुदाय और दीर्घकालिक लक्ष्य",12:"विश्राम, एकांत, खर्च और त्याग"}
+    planet_meanings_en={"Sun":"purpose, confidence and leadership","Moon":"emotional rhythms and belonging","Mars":"initiative, energy and boundaries","Mercury":"learning, analysis and communication","Jupiter":"growth, guidance and meaning","Venus":"relationships, harmony and creativity","Saturn":"structure, patience and responsibility","Rahu":"ambition and unfamiliar experiences","Ketu":"detachment and focused reflection"}
+    planet_meanings_hi={"Sun":"उद्देश्य, आत्मविश्वास और नेतृत्व","Moon":"भावनात्मक लय और अपनापन","Mars":"पहल, ऊर्जा और सीमाएँ","Mercury":"सीखना, विश्लेषण और संवाद","Jupiter":"विकास, मार्गदर्शन और अर्थ","Venus":"रिश्ते, सामंजस्य और रचनात्मकता","Saturn":"अनुशासन, धैर्य और जिम्मेदारी","Rahu":"महत्वाकांक्षा और नए अनुभव","Ketu":"वैराग्य और एकाग्र चिंतन"}
     def pname(n): return HI_ASTROLOGY_TERMS[n] if hindi else n
     def placement(n,p):
         sign=_sign(p.get("sign"),language)
@@ -81,8 +86,13 @@ def _offline_answer(data):
           f"आपका लग्न {_sign(lagna.get('sign'),language)} है और चंद्र राशि {_sign(moon.get('sign'),language)} है।",
           f"आपके प्रश्न का विषय {topic_label} है। इससे जुड़े कुंडली संकेत:"]
         lines += [placement(n,p) for n,p in focus[:4]]
+        for n,p in focus[:3]:
+            h=p.get("whole_sign_house")
+            if isinstance(h,int) and 1<=h<=12:
+                lines.append(f"{pname(n)} के भाव का पारंपरिक विषय {house_meanings_hi[h]} है; इस ग्रह के संकेत {planet_meanings_hi[n]} के संदर्भ में पढ़े जाते हैं।")
         if topic=="timing":
-            lines.append(f"जन्म के समय महादशा: {dasha.get('mahadasha_at_birth','उपलब्ध नहीं')}। वर्तमान दशा की पुष्टि के लिए वर्तमान तारीख के अनुसार पूरी दशा-सारणी आवश्यक है।")
+            active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and md["start"] <= __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat() <= md["end"]),None)
+            lines.append(f"जन्म के समय महादशा: {dasha.get('mahadasha_at_birth','उपलब्ध नहीं')}।" + (f" उपलब्ध दशा-सारणी के अनुसार वर्तमान महादशा {active_md.get('lord')} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।"))
         if followup and previous_answer:
             lines.append("आपके पिछले प्रश्न को आगे बढ़ाते हुए: पहले बताए गए संकेत का अर्थ यही है कि हमें संबंधित भाव और उसमें स्थित ग्रह को साथ पढ़ना चाहिए।")
         lines.append("मैं इसे निश्चित भविष्यवाणी नहीं, पारंपरिक ज्योतिषीय संकेत मानता हूँ। अब एक बात स्पष्ट कीजिए: इस विषय में आपकी सबसे बड़ी चिंता या सामने मौजूद निर्णय क्या है?")
@@ -91,8 +101,15 @@ def _offline_answer(data):
           f"Your ascendant is {_sign(lagna.get('sign'),language)} and your Moon sign is {_sign(moon.get('sign'),language)}.",
           f"The focus is {topic_label}. The chart factors most relevant to that topic are:"]
         lines += [placement(n,p) for n,p in focus[:4]]
+        for n,p in focus[:3]:
+            h=p.get("whole_sign_house")
+            if isinstance(h,int) and 1<=h<=12:
+                lines.append(f"{n}'s house traditionally relates to {house_meanings_en[h]}; consider this placement through themes of {planet_meanings_en[n]}. These are reflective themes, not fixed outcomes.")
         if topic=="timing":
-            lines.append(f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}. Confirming the current running period requires evaluating the full dasha timeline against today's date.")
+            from datetime import datetime, timezone
+            now=datetime.now(timezone.utc)
+            active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and datetime.fromisoformat(md["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(md["end"]).astimezone(timezone.utc)),None)
+            lines.append(f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}." + (f" The supplied timeline places you in {active_md.get('lord')} Mahadasha." if active_md else " The current running Mahadasha cannot be confirmed from the supplied timeline."))
         if followup and previous_answer:
             lines.append("Following up on our previous exchange: the earlier point should be read through the relevant house and the planet placed there, rather than as a stand-alone prediction.")
         lines.append("Treat this as a traditional astrological interpretation, not certainty. Tell me the specific situation or decision you are facing, and I’ll narrow the reading to it.")
