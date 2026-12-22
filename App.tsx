@@ -501,7 +501,7 @@ const s = StyleSheet.create({
   rishiMessage: { color: C.ink, fontSize: 12, lineHeight: 18 },
   rishiInput: { minHeight: 74, textAlignVertical: 'top', borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 10, marginTop: 8 },
   nav: { height: 68, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
-  navItem: { alignItems: 'center', flex: 1 },
+  navItem: { alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: 48 },
   navIcon: { fontSize: 19, color: C.muted },
   navLabel: { fontSize: 9, color: C.muted, marginTop: 3 },
   active: { color: '#A64B25', fontWeight: '800' },
