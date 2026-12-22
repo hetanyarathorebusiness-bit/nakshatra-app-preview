@@ -47,7 +47,7 @@ jobs:
           exit 1
       - name: Export web app
         env:
-          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
         run: npx expo export --platform web
       - name: Prevent GitHub Pages Jekyll from ignoring Expo assets
         run: touch dist/.nojekyll
