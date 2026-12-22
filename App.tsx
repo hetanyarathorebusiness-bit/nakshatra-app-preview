@@ -34,7 +34,7 @@ const copy = {
     noteTitle: 'Made for clarity, rooted in tradition.',
     noteText: 'Nakshatra is being built with English and Hindi support. Independent astronomical validation is the next major milestone.',
     back: 'Back to home', reportSub: 'Choose a Kundli report. Your personalised PDF will be generated and downloaded directly.',
-    report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages', choose: 'Choose report', selected: 'Selected report', payWith: 'Payment method', payNow: 'Continue to payment', demo: 'Prototype checkout — no money will be charged.', demoDone: 'Demo checkout complete. No payment was made.', secure: 'Payment gateway integration will be connected before launch.',
+    report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages',
     report50desc: 'Essential birth-chart overview and key Vedic insights.', report200desc: 'Expanded Kundli with deeper interpretations and detailed sections.',
     backPlans: 'Back to reports',
 
@@ -57,7 +57,7 @@ const copy = {
     noteTitle: 'परंपरा से जुड़ा, स्पष्टता के लिए बनाया गया।',
     noteText: 'नक्षत्र को हिंदी और अंग्रेज़ी में बनाया जा रहा है। सत्यापित खगोलीय गणनाएँ अगला बड़ा चरण हैं।',
     back: 'होम पर जाएँ', reportSub: 'कुंडली रिपोर्ट चुनें। आपकी व्यक्तिगत पीडीएफ सीधे तैयार होकर डाउनलोड होगी।',
-    report50: '50-पेज कुंडली रिपोर्ट', report200: '200-पेज विस्तृत कुंडली रिपोर्ट', pages: 'पेज', choose: 'रिपोर्ट चुनें', selected: 'चुनी गई रिपोर्ट', payWith: 'भुगतान का तरीका', payNow: 'भुगतान पर आगे बढ़ें', demo: 'प्रोटोटाइप चेकआउट — कोई पैसा नहीं कटेगा।', demoDone: 'डेमो चेकआउट पूरा। कोई भुगतान नहीं हुआ।', secure: 'लॉन्च से पहले पेमेंट गेटवे जोड़ा जाएगा।',
+    report50: '50-पेज कुंडली रिपोर्ट', report200: '200-पेज विस्तृत कुंडली रिपोर्ट', pages: 'पृष्ठ',
     report50desc: 'जन्म कुंडली का आवश्यक सार और प्रमुख वैदिक जानकारी।', report200desc: 'विस्तृत व्याख्या और अतिरिक्त अनुभागों सहित कुंडली।',
     backPlans: 'रिपोर्ट पर वापस जाएँ',
 
@@ -374,19 +374,19 @@ export default function App() {
             <View style={s.planCard}>
               <View style={s.planTop}><Text style={s.planName}>{t.report50}</Text><Text style={s.planPrice}>₹51</Text></View>
               <Text style={s.planDesc}>{t.report50desc}</Text>
-              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(50)}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate & download 50-page PDF →'}</Text></TouchableOpacity>
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(50)}><Text style={s.primaryText}>{reportBusy ? (lang === 'hi' ? 'पीडीएफ बन रही है…' : 'Generating PDF…') : (lang === 'hi' ? '५०-पृष्ठ की पीडीएफ बनाएँ और डाउनलोड करें →' : 'Generate & download 50-page PDF →')}</Text></TouchableOpacity>
             </View>
             <View style={s.planCard}>
               <View style={s.planTop}><Text style={s.planName}>{t.report200}</Text><Text style={s.planPrice}>₹499</Text></View>
               <Text style={s.planDesc}>{t.report200desc}</Text>
-              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(200)}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate & download 200-page PDF →'}</Text></TouchableOpacity>
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(200)}><Text style={s.primaryText}>{reportBusy ? (lang === 'hi' ? 'पीडीएफ बन रही है…' : 'Generating PDF…') : (lang === 'hi' ? '२००-पृष्ठ की पीडीएफ बनाएँ और डाउनलोड करें →' : 'Generate & download 200-page PDF →')}</Text></TouchableOpacity>
             </View>
             <View style={s.planCard}>
-              <Text style={s.planName}>Custom personalised Kundli (15–200 pages)</Text>
-              <Text style={s.planDesc}>Generate a personalised PDF from your calculated chart. Requires a calculated birth chart and live backend connection.</Text>
-              <Text style={s.inputLabel}>Number of pages</Text>
-              <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder="15 to 200" placeholderTextColor="#A0A1A7" style={s.textInput} />
-              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(Number(customPages))}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate personalised PDF →'}</Text></TouchableOpacity>
+              <Text style={s.planName}>{lang === 'hi' ? 'अपनी पसंद की कुंडली (१५–२०० पृष्ठ)' : 'Custom personalised Kundli (15–200 pages)'}</Text>
+              <Text style={s.planDesc}>{lang === 'hi' ? 'आपकी गणना की गई कुंडली से व्यक्तिगत पीडीएफ बनेगी। इसके लिए जन्म कुंडली की गणना और सक्रिय सेवा आवश्यक है।' : 'Generate a personalised PDF from your calculated chart. Requires a calculated birth chart and live backend connection.'}</Text>
+              <Text style={s.inputLabel}>{lang === 'hi' ? 'पृष्ठों की संख्या' : 'Number of pages'}</Text>
+              <TextInput value={customPages} onChangeText={setCustomPages} keyboardType="number-pad" placeholder={lang === 'hi' ? '१५ से २००' : '15 to 200'} placeholderTextColor="#A0A1A7" style={s.textInput} />
+              <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(Number(customPages))}><Text style={s.primaryText}>{reportBusy ? (lang === 'hi' ? 'पीडीएफ बन रही है…' : 'Generating PDF…') : (lang === 'hi' ? 'व्यक्तिगत पीडीएफ बनाएँ →' : 'Generate personalised PDF →')}</Text></TouchableOpacity>
               {reportMessage !== '' && <Text style={s.noteText}>{reportMessage}</Text>}
             </View>
           </View>
@@ -489,7 +489,6 @@ const s = StyleSheet.create({
   planName: { color: C.ink, fontSize: 14, fontWeight: '800', flex: 1, paddingRight: 8 },
   planPrice: { color: '#A64B25', fontSize: 22, fontWeight: '800' },
   planDesc: { color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 8 },
-  checkoutRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: C.line, marginBottom: 15 },
   method: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, marginTop: 8 },
   methodSelected: { borderColor: '#A64B25', backgroundColor: '#FCE8D1' },
   methodText: { color: C.ink, fontSize: 13, fontWeight: '700' },
