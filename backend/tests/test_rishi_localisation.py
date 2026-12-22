@@ -30,6 +30,7 @@ def test_hindi_rishi_follow_up_stays_in_devanagari():
     assert "हमारी पिछली बातचीत" in result["answer"]
     assert "Following up" not in result["answer"]
     assert "Treat this as" not in result["answer"]
+    assert not any(char.isascii() and char.isalpha() for char in result["answer"])
 
 
 def test_rishi_hindi_localises_chart_terms():
