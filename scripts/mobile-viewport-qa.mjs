@@ -43,6 +43,27 @@ try {
     await checkOverflow("home-en");
     await page.screenshot({ path: path.join(output, size.name + "-home-en.png"), fullPage: true });
 
+    // Exercise the English birth form before switching language.
+    await page.getByText("Charts", { exact: true }).last().click();
+    await page.waitForTimeout(150);
+    const englishName = page.getByPlaceholder("e.g. Aanya Sharma");
+    const englishDate = page.getByPlaceholder("24/04/2007");
+    const englishTime = page.getByPlaceholder("10:21 PM");
+    const englishPlace = page.getByPlaceholder("Jaipur, Rajasthan, India");
+    for (const [label, input] of [["name", englishName], ["date", englishDate], ["time", englishTime], ["place", englishPlace]]) {
+      if (!(await input.count()) || !(await input.isVisible())) failures.push(size.name + " English birth form field missing: " + label);
+    }
+    if (await englishName.count()) await englishName.fill("Preview Test");
+    if (await englishDate.count()) await englishDate.fill("24/04/2007");
+    if (await englishTime.count()) await englishTime.fill("10:21 PM");
+    if (await englishPlace.count()) await englishPlace.fill("Jaipur, Rajasthan, India");
+    const englishContinue = page.getByText("Continue →", { exact: true });
+    if (!(await englishContinue.count()) || !(await englishContinue.last().isVisible())) failures.push(size.name + " English birth form continue action missing");
+    await checkOverflow("birth-form-en");
+    await page.screenshot({ path: path.join(output, size.name + "-birth-form-en.png"), fullPage: true });
+    await page.getByText("Home", { exact: true }).last().click();
+    await page.waitForTimeout(120);
+
     const hindiToggle = page.getByText("हिंदी", { exact: true }).last();
     await hindiToggle.click();
     await page.waitForTimeout(250);
