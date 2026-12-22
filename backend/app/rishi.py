@@ -78,7 +78,9 @@ def _offline_answer(data):
         sign=_sign(p.get("sign"),language)
         house=p.get("whole_sign_house","?")
         nak=p.get("nakshatra","—")
-        if hindi: return f"{pname(n)} {sign} राशि के {house}वें भाव में है; नक्षत्र {nak}।"
+        if hindi:
+            nak=_localize_astrology_terms(nak, language)
+            return f"{pname(n)} {sign} राशि के {house}वें भाव में है; नक्षत्र {nak}।"
         return f"{n} is in {sign}, house {house}, Nakshatra {nak}."
     topic_hi={"career":"काम और करियर","relationships":"रिश्ते और साझेदारी","education":"शिक्षा","money":"धन और संसाधन","timing":"दशा और समय","general":"आपकी कुंडली"}
     topic_label=topic_hi.get(topic,"आपकी कुंडली") if hindi else TOPICS.get(topic,("your overall chart",[]))[0]
