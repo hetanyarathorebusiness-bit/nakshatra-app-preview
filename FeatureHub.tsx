@@ -114,6 +114,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         {Object.entries(result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=><View key={k}>{line(k.toUpperCase(),v)}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
         {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?timeAt(String(v)):'After this Panchang day'))}
         {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=><View key={k}>{line(k.replaceAll('_',' ').toUpperCase(),timeAt(v.start)+' – '+timeAt(v.end))}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{result.explanations?.[k]?.[lang] || ''}</Text></View>)}
+        <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.sunrise_convention_hi:result.sunrise_convention}</Text>
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.calculation_note_hi:result.calculation_note}</Text>
       </> : null}
       {result.themes ? <>
