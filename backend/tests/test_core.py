@@ -1,4 +1,6 @@
 from datetime import date, time
+import asyncio
+import re
 from io import BytesIO
 
 from pypdf import PdfReader
@@ -8,6 +10,7 @@ import swisseph as swe
 
 from app.vedic import build_chart, _birth_local_datetime
 from app.reports import create_kundli_pdf
+from app.report_ai import generate_report_pages
 
 SAMPLE = {
     "name": "Preview User",
@@ -124,3 +127,17 @@ def test_chart_calculation_is_reproducible_for_identical_input():
     assert first["lagna_details"] == second["lagna_details"]
     assert first["planets"] == second["planets"]
     assert first["houses"] == second["houses"]
+
+
+def test_hindi_report_narratives_and_pdf_use_hindi_text():
+    chart = build_chart(SAMPLE)
+    payload = {**SAMPLE, "chart": chart, "pages": 15, "language": "hi"}
+    generated = asyncio.run(generate_report_pages(payload))
+    assert len(generated) == 14
+    all_narrative = " ".join(page["title"] + " " + page["content"] for page in generated)
+    assert "कुंडली" in all_narrative or "ग्रह" in all_narrative
+    assert not re.search(r"\\b[A-Za-z]{3,}\\b", all_narrative)
+    pdf = create_kundli_pdf({**payload, "generated_pages": generated})
+    extracted = " ".join(page.extract_text() or "" for page in PdfReader(BytesIO(pdf)).pages)
+    assert "नक्षत्र" in extracted or "कुंडली" in extracted
+    assert "Reading focus" not in extracted
