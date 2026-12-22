@@ -28,7 +28,20 @@ const HI: Record<string,string> = {
 'Cultivate respectful relationships, art, cleanliness and generosity.':'सम्मानजनक रिश्तों, कला, स्वच्छता और उदारता को जीवन में स्थान दें।',
 'Practice patience, consistent work and service to elderly or disadvantaged people.':'धैर्य, नियमित कर्म और बुजुर्गों या वंचित लोगों की सेवा का अभ्यास करें।',
 'Reduce impulsive decisions, keep routines and seek clarity before major commitments.':'जल्दबाजी में निर्णय कम करें, नियमित दिनचर्या रखें और बड़े फैसलों से पहले स्पष्टता प्राप्त करें।',
-'Practice meditation, focused study and quiet service.':'ध्यान, एकाग्र अध्ययन और शांत सेवा का अभ्यास करें।'
+'Practice meditation, focused study and quiet service.':'ध्यान, एकाग्र अध्ययन और शांत सेवा का अभ्यास करें।',
+'Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.':'गणनाएँ और पारंपरिक व्याख्याएँ अलग-अलग दिखाई जाती हैं। परिणाम निश्चित भविष्यवाणी नहीं हैं।',
+'City / place':'शहर / स्थान','Date (YYYY-MM-DD)':'तिथि (वर्ष-महीना-दिन)','Uses the selected city\'s timezone and Hindu sunrise convention.':'चुने गए शहर के स्थानीय समय और हिंदू सूर्योदय पद्धति का उपयोग होता है।',
+'Person 1: ':'पहला व्यक्ति: ','Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण की पारंपरिक गणना के लिए भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।',
+'Second person’s name':'दूसरे व्यक्ति का नाम','Full name':'पूरा नाम','Date of birth':'जन्म तिथि','Time of birth':'जन्म का समय','Place of birth':'जन्म स्थान',
+'Your calculated birth chart is ready.':'आपकी जन्म कुंडली की गणना पूरी है।','Your chart themes':'आपकी कुंडली के मुख्य संकेत','Current sidereal transits':'वर्तमान निरयन गोचर','Traditional practices':'पारंपरिक उपाय',
+'Ashtakoota • 36 Guna Milan':'अष्टकूट • ३६ गुण मिलान','TOTAL SCORE':'कुल गुण','SCORING ORIENTATION':'गणना का आधार',
+'BHAKOOT DOSHA INDICATOR':'भकूट दोष संकेत','NADI DOSHA INDICATOR':'नाड़ी दोष संकेत','GANA DOSHA INDICATOR':'गण दोष संकेत',
+'Traditional exception indicated':'पारंपरिक अपवाद का संकेत','Flagged':'संकेत मिला','Not flagged':'संकेत नहीं मिला',
+'Not occurring in this local date':'इस स्थानीय तिथि में नहीं','After this Panchang day':'इस पंचांग दिवस के बाद',
+'TRANSITS AS OF UTC':'गोचर गणना समय (यूटीसी)','CURRENT MAHADASHA':'वर्तमान महादशा','CURRENT ANTARDASHA':'वर्तमान अंतर्दशा',
+'Your saved chart':'आपकी सहेजी गई कुंडली','Calculate your birth chart first in the Kundli section.':'पहले कुंडली वाले भाग में अपनी जन्म कुंडली की गणना करें।',
+'Calculate now →':'अभी गणना करें →','Calculate compatibility →':'कुंडली मिलान करें →','Calculating…':'गणना हो रही है…',
+'← Back to home':'← होम पर जाएँ','Retrograde':'वक्री','House ':'भाव ','H from Lagna':'वाँ भाव लग्न से',
 
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
