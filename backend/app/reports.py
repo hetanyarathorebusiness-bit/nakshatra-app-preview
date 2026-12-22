@@ -43,7 +43,7 @@ def create_kundli_pdf(data):
     buf=BytesIO()
     doc=SimpleDocTemplate(buf,pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=17*mm,bottomMargin=18*mm,
       title="नक्षत्र व्यक्तिगत कुंडली" if hindi else "Nakshatra Personal Kundli")
-    styles=getSampleStyleSheet(); font=_font_name()
+    styles=getSampleStyleSheet(); font=_font_name() if hindi else "Helvetica"
     title=ParagraphStyle("NakTitle",parent=styles["Title"],fontName=font,textColor=colors.HexColor("#64243A"),fontSize=22,leading=29,alignment=TA_CENTER)
     heading=ParagraphStyle("NakHeading",parent=styles["Heading2"],fontName=font,textColor=colors.HexColor("#7A263F"),fontSize=13,leading=18,spaceAfter=8)
     body=ParagraphStyle("NakBody",parent=styles["BodyText"],fontName=font,fontSize=9,leading=14,spaceAfter=7)
