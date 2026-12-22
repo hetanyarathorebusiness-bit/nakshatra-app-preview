@@ -1,0 +1,50 @@
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+import swisseph as swe
+
+from app.panchang import calculate_panchang, _jd
+
+
+def test_hindu_sunrise_uses_center_no_refraction_convention():
+    day = datetime(2026, 12, 22, 0, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    jd = _jd(day)
+    ordinary_rc, ordinary = swe.rise_trans(
+        jd, swe.SUN, swe.CALC_RISE, (74.6399, 26.4499, 0.0), 0.0, 15.0, swe.FLG_SWIEPH
+    )
+    hindu_rc, hindu = swe.rise_trans(
+        jd, swe.SUN, swe.CALC_RISE | swe.BIT_HINDU_RISING,
+        (74.6399, 26.4499, 0.0), 0.0, 15.0, swe.FLG_SWIEPH
+    )
+    assert ordinary_rc == 0 and hindu_rc == 0
+    assert hindu[0] > ordinary[0]
+    assert 150 < (hindu[0] - ordinary[0]) * 86400 < 360
+
+
+def test_panchang_day_and_timings_are_location_aware():
+    result = calculate_panchang(date(2026, 12, 22), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
+    tz = ZoneInfo("Asia/Kolkata")
+    sunrise = datetime.fromisoformat(result["sunrise"])
+    sunset = datetime.fromisoformat(result["sunset"])
+    next_sunrise = datetime.fromisoformat(result["next_sunrise"])
+    assert result["ayanamsa"] == "Lahiri (Chitrapaksha)"
+    assert result["day_definition"] == "Sunrise to next sunrise"
+    assert sunrise.tzinfo is not None and sunrise.tzinfo == tz
+    assert sunrise < sunset < next_sunrise
+    assert set(result["limbs"]) >= {"tithi", "nakshatra", "yoga", "karana"}
+    assert set(result["ends_at"]) == {"tithi", "nakshatra", "yoga", "karana"}
+    for value in result["ends_at"].values():
+        if value:
+            boundary = datetime.fromisoformat(value)
+            assert sunrise < boundary <= next_sunrise
+    for name in ("rahu_kaal", "yamaganda", "gulika_kaal", "brahma_muhurta"):
+        start = datetime.fromisoformat(result["daily_timings"][name]["start"])
+        end = datetime.fromisoformat(result["daily_timings"][name]["end"])
+        assert start < end
+    assert result["daily_timings"]["abhijit_muhurta"] is not None
+
+
+def test_abhijit_is_suppressed_on_wednesday():
+    # 23 Dec 2026 is Wednesday.
+    result = calculate_panchang(date(2026, 12, 23), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
+    assert result["daily_timings"]["abhijit_muhurta"] is None
