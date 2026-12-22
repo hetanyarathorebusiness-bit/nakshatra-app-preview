@@ -1,4 +1,5 @@
 import os
+from datetime import date, time
 from io import BytesIO
 from typing import Literal
 
@@ -20,8 +21,8 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=Fals
 
 class BirthInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    birth_date: str
-    birth_time: str
+    birth_date: date
+    birth_time: time
     place: str = Field(min_length=2, max_length=160)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
@@ -29,8 +30,8 @@ class BirthInput(BaseModel):
 
 class PlaceBirthInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    birth_date: str
-    birth_time: str
+    birth_date: date
+    birth_time: time
     place: str = Field(min_length=2, max_length=160)
 
 class ChatInput(BaseModel):
