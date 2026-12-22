@@ -70,7 +70,7 @@ def create_kundli_pdf(data):
         page=generated[idx] if idx<len(generated) else None
         page_title=escape(str(page.get("title","व्यक्तिगत कुंडली विश्लेषण" if hindi else "Personal chart interpretation") if page else ("सीमाएँ और उपलब्ध तथ्य" if hindi else "Limits and available facts")))
         content=str(page.get("content","") if page else (method_note))
-        story.append(Paragraph(f"{page_no-1}. {page_title}",heading))
+        story.append(Paragraph(f"{_hi_digits(page_no-1) if hindi else page_no-1}. {page_title}",heading))
         if page_no==2:
             asc=chart.get("lagna_details",{})
             text=f"{asc_label}: {_hi_sign(asc.get('sign',unavailable))} • {_hi_digits(asc.get('degrees_in_sign','—'))}° • {_hi_nak(asc.get('nakshatra','—'))}. नवांश: {_hi_sign(chart.get('lagna_navamsa',{}).get('sign',unavailable))}." if hindi else f"{asc_label}: {asc.get('sign',unavailable)} at {asc.get('degrees_in_sign','—')}°; Nakshatra {asc.get('nakshatra','—')}; Navamsa {chart.get('lagna_navamsa',{}).get('sign',unavailable)}."
