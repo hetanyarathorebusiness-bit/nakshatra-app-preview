@@ -32,6 +32,12 @@ def _rise(jd, lat, lon, body, tz):
         raise ValueError("Sunrise or sunset could not be calculated for this location and date.")
     return datetime.fromtimestamp((times[0] - 2440587.5) * 86400, timezone.utc).astimezone(tz)
 
+def _moon_event(jd, mode, lat, lon, tz):
+    result, times = swe.rise_trans(jd, swe.MOON, mode, (lon, lat, 0.0), 0.0, 15.0, swe.FLG_SWIEPH)
+    if result < 0:
+        return None
+    return datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
+
 def _limbs(jd):
     sun, moon = _sun_moon(jd)
     elong = (moon - sun) % 360
@@ -70,6 +76,8 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
     if result < 0: raise ValueError("Sunset could not be calculated.")
     sunset = datetime.fromtimestamp((times[0]-2440587.5)*86400, timezone.utc).astimezone(tz)
     next_sunrise = _rise(_jd(local_midnight + timedelta(days=1)), latitude, longitude, swe.SUN, tz)
+    moonrise = _moon_event(_jd(local_midnight), swe.CALC_RISE, latitude, longitude, tz)
+    moonset = _moon_event(_jd(local_midnight), swe.CALC_SET, latitude, longitude, tz)
     limbs = _limbs(_jd(sunrise))
     transitions = {k:_next_boundary(sunrise,next_sunrise,k) for k in ("tithi","nakshatra","yoga","karana")}
     weekday = sunrise.weekday()
@@ -91,6 +99,7 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
       "date":day.isoformat(),"place":place,"timezone":timezone_name,"method":"Drik-style astronomical calculation",
       "ayanamsa":"Lahiri (Chitrapaksha)","day_definition":"Sunrise to next sunrise",
       "sunrise":sunrise.isoformat(),"sunset":sunset.isoformat(),"next_sunrise":next_sunrise.isoformat(),
+      "moonrise":moonrise.isoformat() if moonrise else None,"moonset":moonset.isoformat() if moonset else None,
       "weekday":WEEKDAYS[weekday], "limbs":limbs,
       "ends_at":{k:(v.isoformat() if v else None) for k,v in transitions.items()},
       "daily_timings":{"rahu_kaal":window(rahu_i),"yamaganda":window(yama_i),"gulika_kaal":window(gulika_i),"abhijit_muhurta":abhijit,"brahma_muhurta":brahma},
