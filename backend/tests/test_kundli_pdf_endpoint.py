@@ -64,7 +64,7 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
             (index + 1, len(text.strip())) for index, text in enumerate(extracted)
             if len(text.strip()) < 100
         ]
-        assert all("Reading focus" in text for text in extracted[1:])
+        assert len({text.strip() for text in extracted[1:]}) == page_count - 1
 
 
 def test_kundli_endpoint_rejects_invalid_chart_signature(monkeypatch):
