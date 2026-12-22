@@ -103,6 +103,8 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Ashtakoota • 36 Guna Milan</Text>
         {line('TOTAL SCORE',result.score+' / '+result.maximum)}
         {line('SCORING ORIENTATION',result.orientation?.person_a_role+' / '+result.orientation?.person_b_role)}
+        {line('PERSON 1 MOON',result.person_a?.moon_sign+' • '+result.person_a?.nakshatra)}
+        {line('PERSON 2 MOON',result.person_b?.moon_sign+' • '+result.person_b?.nakshatra)}
         {result.factors.map((p:any)=>line(p.name,p.score+'/'+p.maximum+' • '+p.details))}
         {line('BHAKOOT DOSHA INDICATOR',result.dosha_indicators?.bhakoot?'Flagged':'Not flagged')}
         {line('NADI DOSHA INDICATOR',result.dosha_indicators?.nadi?'Flagged':'Not flagged')}
