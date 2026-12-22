@@ -11,6 +11,11 @@ NAKSHATRAS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Puna
 YOGAS = ["Vishkumbha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyana","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"]
 KARANAS = ["Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Shakuni","Chatushpada","Naga","Kimstughna"]
 WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+WEEKDAYS_HI = ["सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार","रविवार"]
+TITHI_HI = ["शुक्ल प्रतिपदा","शुक्ल द्वितीया","शुक्ल तृतीया","शुक्ल चतुर्थी","शुक्ल पंचमी","शुक्ल षष्ठी","शुक्ल सप्तमी","शुक्ल अष्टमी","शुक्ल नवमी","शुक्ल दशमी","शुक्ल एकादशी","शुक्ल द्वादशी","शुक्ल त्रयोदशी","शुक्ल चतुर्दशी","पूर्णिमा","कृष्ण प्रतिपदा","कृष्ण द्वितीया","कृष्ण तृतीया","कृष्ण चतुर्थी","कृष्ण पंचमी","कृष्ण षष्ठी","कृष्ण सप्तमी","कृष्ण अष्टमी","कृष्ण नवमी","कृष्ण दशमी","कृष्ण एकादशी","कृष्ण द्वादशी","कृष्ण त्रयोदशी","कृष्ण चतुर्दशी","अमावस्या"]
+NAKSHATRAS_HI = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]
+YOGAS_HI = ["विष्कुम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"]
+KARANA_HI = {"Bava":"बव","Balava":"बालव","Kaulava":"कौलव","Taitila":"तैतिल","Garaja":"गरज","Vanija":"वणिज","Vishti":"विष्टि","Shakuni":"शकुनि","Chatushpada":"चतुष्पद","Naga":"नाग","Kimstughna":"किंस्तुघ्न"}
 RAHU = [6,0,5,3,4,2,1]
 YAMA = [4,3,2,1,0,6,5]
 GULIKA = [6,5,4,3,2,1,0]
@@ -105,6 +110,9 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
       "ends_at":{k:(v.isoformat() if v else None) for k,v in transitions.items()},
       "daily_timings":{"rahu_kaal":window(rahu_i),"yamaganda":window(yama_i),"gulika_kaal":window(gulika_i),"abhijit_muhurta":abhijit,"brahma_muhurta":brahma},
       "calculation_note":"Astronomical values are computed, not copied. Festival/vrata observance rules and regional calendar conventions are not yet included. Validate against the selected regional Panchang before relying on ritual dates.",
+      "weekday_hi":WEEKDAYS_HI[weekday],
+      "limbs_hi":{"tithi":TITHI_HI[limbs["tithi_index"]-1],"nakshatra":NAKSHATRAS_HI[limbs["nakshatra_index"]-1],"yoga":YOGAS_HI[YOGAS.index(limbs["yoga"])],"karana":KARANA_HI.get(limbs["karana"],limbs["karana"])},
+      "calculation_note_hi":"खगोलीय मानों की गणना की गई है, उन्हें किसी पंचांग से नकल नहीं किया गया। पर्व, व्रत और क्षेत्रीय पंचांग की परंपराएँ अभी शामिल नहीं हैं। धार्मिक तिथियों के लिए अपने क्षेत्र के मान्य पंचांग से पुष्टि करें।",
       "explanations":{
         "tithi":{"en":"Tithi is the lunar day, calculated from the angular distance between the Moon and Sun. Each tithi spans 12 degrees of elongation; its name and ending time can change during the sunrise-to-sunrise Panchang day.","hi":"तिथि चंद्र और सूर्य के बीच कोणीय दूरी से निकला चंद्र दिवस है। प्रत्येक तिथि १२ अंश की दूरी पर आधारित होती है; उसका नाम और समाप्ति समय सूर्योदय से अगले सूर्योदय वाले दिन के भीतर बदल सकता है।"},
         "nakshatra":{"en":"Nakshatra is the Moon's position in one of 27 equal sections of the sidereal zodiac. It is a traditional lunar reference, not a standalone prediction.","hi":"नक्षत्र निरयन राशि चक्र के २७ समान भागों में चंद्रमा की स्थिति बताता है। यह पारंपरिक चंद्र संदर्भ है, अपने आप में भविष्यवाणी नहीं।"},
