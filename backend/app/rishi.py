@@ -1,6 +1,7 @@
 """Rishi: free chart-grounded conversational Vedic interpretation."""
 import os
 import re
+from datetime import datetime, timezone
 from openai import AsyncOpenAI
 
 SYSTEM = """You are Rishi, Nakshatra's Vedic astrology guide. Respond in the user's selected language.
@@ -82,7 +83,7 @@ def _offline_answer(data):
     topic_hi={"career":"काम और करियर","relationships":"रिश्ते और साझेदारी","education":"शिक्षा","money":"धन और संसाधन","timing":"दशा और समय","general":"आपकी कुंडली"}
     topic_label=topic_hi.get(topic,"आपकी कुंडली") if hindi else TOPICS.get(topic,("your overall chart",[]))[0]
     if hindi:
-        lines=[f"नमस्ते। आपने पूछा: “{question}”। मैं आपकी गणना की गई कुंडली के आधार पर बात कर रहा हूँ।",
+        lines=["नमस्ते। मैं आपके प्रश्न को आपकी गणना की गई कुंडली के संदर्भ में समझ रहा हूँ। यह सामान्य राशि-फल नहीं है।",
           f"आपका लग्न {_sign(lagna.get('sign'),language)} है और चंद्र राशि {_sign(moon.get('sign'),language)} है।",
           f"आपके प्रश्न का विषय {topic_label} है। इससे जुड़े कुंडली संकेत:"]
         lines += [placement(n,p) for n,p in focus[:4]]
@@ -91,7 +92,8 @@ def _offline_answer(data):
             if isinstance(h,int) and 1<=h<=12:
                 lines.append(f"{pname(n)} के भाव का पारंपरिक विषय {house_meanings_hi[h]} है; इस ग्रह के संकेत {planet_meanings_hi[n]} के संदर्भ में पढ़े जाते हैं।")
         if topic=="timing":
-            active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and md["start"] <= __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat() <= md["end"]),None)
+            now=datetime.now(timezone.utc)
+            active_md=next((md for md in dasha.get("mahadashas",[]) if md.get("start") and md.get("end") and datetime.fromisoformat(md["start"]).astimezone(timezone.utc)<=now<datetime.fromisoformat(md["end"]).astimezone(timezone.utc)),None)
             lines.append(f"जन्म के समय महादशा: {dasha.get('mahadasha_at_birth','उपलब्ध नहीं')}।" + (f" उपलब्ध दशा-सारणी के अनुसार वर्तमान महादशा {active_md.get('lord')} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।"))
         if followup and previous_answer:
             lines.append("आपके पिछले प्रश्न को आगे बढ़ाते हुए: पहले बताए गए संकेत का अर्थ यही है कि हमें संबंधित भाव और उसमें स्थित ग्रह को साथ पढ़ना चाहिए।")
