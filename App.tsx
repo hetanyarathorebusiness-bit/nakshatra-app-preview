@@ -547,7 +547,7 @@ const s = StyleSheet.create({
   profileName: { color: C.ink, fontSize: 18, fontWeight: '800', textAlign: 'center', marginTop: 10 },
   profileEmail: { color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 4 },
   profileSection: { marginTop: 22, paddingTop: 17, borderTopWidth: 1, borderTopColor: C.line },
-  profileLink: { backgroundColor: '#FFF8EF', borderWidth: 1, borderColor: C.line, borderRadius: 11, padding: 13, minHeight: 48, justifyContent: 'center', marginTop: 9 }
+  profileLink: { backgroundColor: '#FFF8EF', borderWidth: 1, borderColor: C.line, borderRadius: 11, padding: 13, minHeight: 48, justifyContent: 'center', marginTop: 9 },
   profileLinkTitle: { color: C.ink, fontSize: 13, fontWeight: '800' },
   profileLinkSub: { color: C.muted, fontSize: 10, marginTop: 5 }
 });
