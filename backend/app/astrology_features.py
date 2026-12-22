@@ -152,11 +152,18 @@ def horoscope(chart):
             break
     swe.set_sid_mode(swe.SIDM_LAHIRI)
     jd=swe.julday(now.year,now.month,now.day,now.hour+now.minute/60+now.second/3600)
-    body_ids={"Sun":swe.SUN,"Moon":swe.MOON,"Mars":swe.MARS,"Mercury":swe.MERCURY,"Jupiter":swe.JUPITER,"Venus":swe.VENUS,"Saturn":swe.SATURN}
+    body_ids={"Sun":swe.SUN,"Moon":swe.MOON,"Mars":swe.MARS,"Mercury":swe.MERCURY,"Jupiter":swe.JUPITER,"Venus":swe.VENUS,"Saturn":swe.SATURN,"Rahu":swe.MEAN_NODE}
     transits={}
     for body,body_id in body_ids.items():
         position=swe.calc_ut(jd,body_id,swe.FLG_SWIEPH|swe.FLG_SIDEREAL|swe.FLG_SPEED)[0]
-        transits[body]={"sign":SIGNS[int((position[0]%360)//30)],"longitude":round(position[0]%360,5),"retrograde":position[3]<0}
+        transit_sign=int((position[0]%360)//30)
+        natal_lagna=lagna.get("sign")
+        natal_moon=moon.get("sign")
+        transits[body]={"sign":SIGNS[transit_sign],"longitude":round(position[0]%360,5),"retrograde":position[3]<0,
+          "house_from_lagna":((transit_sign-SIGNS.index(natal_lagna))%12)+1 if natal_lagna in SIGNS else None,
+          "house_from_moon":((transit_sign-SIGNS.index(natal_moon))%12)+1 if natal_moon in SIGNS else None}
+    if "Rahu" in transits:
+        transits["Ketu"]={**transits["Rahu"],"longitude":round((transits["Rahu"]["longitude"]+180)%360,5),"sign":SIGNS[int(((transits["Rahu"]["longitude"]+180)%360)//30)]}
     return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
