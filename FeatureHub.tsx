@@ -132,7 +132,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       </> : null}
       {result.items ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Traditional practices</Text>
-        {result.items.map((p:any)=><View key={p.planet} style={{paddingVertical:8}}>{line(lang==='hi'?p.planet:p.planet+' • '+p.traditional_association,p.practice)}{(p.options||[]).map((option:any,i:number)=><View key={i}>{line(option.title,option.detail)}</View>)}</View>)}
+        {result.items.map((p:any)=><View key={p.planet} style={{paddingVertical:8}}>{line(lang==='hi'?p.planet:p.planet+' • '+p.traditional_association,lang==='hi'?(p.practice_hi||p.practice):p.practice)}{(lang==='hi'?(p.options_hi||[]):(p.options||[])).map((option:any,i:number)=><View key={i}>{line(option.title,option.detail)}</View>)}</View>)}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.safety_hi:result.safety}</Text><Text style={{fontSize:10,color:'#806D68',marginTop:6}}>{lang==='hi'?result.basis_hi:result.basis}</Text>
       </> : null}
       {result.factors ? <>
