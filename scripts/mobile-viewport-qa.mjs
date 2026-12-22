@@ -159,6 +159,7 @@ try {
     if (await horoscopeCard.count()) {
       await horoscopeCard.click();
       await page.waitForTimeout(180);
+      if (!(await page.getByText("दैनिक राशिफल", { exact: true }).last().isVisible())) failures.push(size.name + " Hindi horoscope screen title is not visible at the top");
       if (!(await page.getByText("अभी गणना करें →", { exact: true }).count())) failures.push(size.name + " Hindi horoscope calculate action missing");
       await checkOverflow("horoscope-feature");
       await page.screenshot({ path: path.join(output, size.name + "-horoscope.png"), fullPage: true });
@@ -169,6 +170,7 @@ try {
     if (await matchCard.count()) {
       await matchCard.click();
       await page.waitForTimeout(180);
+      if (!(await page.getByText("कुंडली मिलान", { exact: true }).last().isVisible())) failures.push(size.name + " Hindi compatibility title is not visible at the top");
       for (const label of ["पहला व्यक्ति वर के रूप में", "पहला व्यक्ति वधू के रूप में"]) {
         if (!(await page.getByText(label, { exact: true }).count())) failures.push(size.name + " Hindi compatibility role option missing: " + label);
       }
@@ -188,6 +190,7 @@ try {
     if (await remediesCard.count()) {
       await remediesCard.click();
       await page.waitForTimeout(180);
+      if (!(await page.getByText("उपाय और मार्गदर्शन", { exact: true }).last().isVisible())) failures.push(size.name + " Hindi remedies screen title is not visible at the top");
       if (!(await page.getByText("अभी गणना करें →", { exact: true }).count())) failures.push(size.name + " Hindi remedies calculate action missing");
       await checkOverflow("remedies-feature");
       await page.screenshot({ path: path.join(output, size.name + "-remedies.png"), fullPage: true });
