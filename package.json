@@ -20,7 +20,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "playwright": "^1.56.0"
   },
   "engines": {
     "node": ">=20.19.4"
