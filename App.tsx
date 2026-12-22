@@ -372,7 +372,7 @@ export default function App() {
             <Text style={s.panelTitle}>{t.reportsTab}</Text>
             <Text style={s.panelSub}>{t.reportSub}</Text>
             <View style={s.planCard}>
-              <View style={s.planTop}><Text style={s.planName}>{t.report50}</Text><Text style={s.planPrice}>₹21</Text></View>
+              <View style={s.planTop}><Text style={s.planName}>{t.report50}</Text><Text style={s.planPrice}>₹51</Text></View>
               <Text style={s.planDesc}>{t.report50desc}</Text>
               <TouchableOpacity style={s.primary} disabled={reportBusy} onPress={() => generateReport(50)}><Text style={s.primaryText}>{reportBusy ? 'Generating PDF…' : 'Generate & download 50-page PDF →'}</Text></TouchableOpacity>
             </View>
