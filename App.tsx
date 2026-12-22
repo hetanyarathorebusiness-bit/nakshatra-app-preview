@@ -201,7 +201,7 @@ export default function App() {
   const t = copy[lang];
   const Text = ({ children, ...props }: any) => <NativeText {...props}>{typeof children === 'string' && lang === 'hi' ? translateHi(children) : Array.isArray(children) ? children.map((child:any) => typeof child === 'string' && lang === 'hi' ? translateHi(child) : child) : children}</NativeText>;
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
-  const openFeature = (label: string) => { const key=label.toLowerCase(); setNotice(''); if (key.includes('kundli') || key.includes('birth chart') || key.includes('कुंडली')) { setTab('charts'); return; } if (key.includes('report') || key.includes('रिपोर्ट')) { setTab('reports'); return; } setFeatureName(label); setTab('features'); };
+  const openFeature = (label: string) => { const key=label.toLowerCase(); setNotice(''); if (key.includes('matching') || key.includes('मिलान')) { setFeatureName(label); setTab('features'); return; } if (key.includes('kundli') || key.includes('birth chart') || key.includes('कुंडली')) { setTab('charts'); return; } if (key.includes('report') || key.includes('रिपोर्ट')) { setTab('reports'); return; } setFeatureName(label); setTab('features'); };
   const update = (key: keyof BirthDetails, value: string) => {
     setDetails(current => ({ ...current, [key]: value }));
     setError('');
