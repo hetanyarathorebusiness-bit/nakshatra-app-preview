@@ -55,3 +55,11 @@ The backend regression suite now also exercises:
 - English remedy options checked for Devanagari code points, so a Hindi-script leak cannot pass because of an incorrectly escaped test range.
 
 These are implementation-invariant tests, not independent astronomical reference comparisons. They improve regression coverage but do not replace multi-body, multi-epoch JPL Horizons comparisons or expert review.
+
+
+
+## Swiss Ephemeris licensing gate
+
+Swiss Ephemeris is distributed under a dual-licensing model. Its official documentation says a developer using it must choose either the AGPL or the Swiss Ephemeris Professional License before distributing software containing it or activating a public service that uses it. The public Nakshatra repositories currently do not contain a visible LICENSE/COPYING declaration documenting the selected route. This is a release/compliance gate: confirm the applicable licence and fulfil its obligations before commercial launch or further public distribution. Do not assume that installing the Python binding alone resolves the underlying Swiss Ephemeris licensing choice.
+
+Official documentation: https://www.astro.com/swisseph/swisseph.htm (sections 1.1 and 2.1.3).
