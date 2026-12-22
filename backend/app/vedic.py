@@ -23,11 +23,34 @@ def navamsa(longitude):
     start=sign if modality==0 else (sign+8)%12 if modality==1 else (sign+4)%12
     return {"sign":SIGNS[(start+part)%12],"segment_1_based":part+1,"degrees_in_navamsa_sign":round((lon % (30/9)) * 9,6)}
 
-def build_chart(data):
+def _birth_local_datetime(birth_date, birth_time, timezone_name):
+    """Attach an IANA timezone while rejecting DST gaps and folds.
+
+    The API accepts a local wall-clock birth time but has no explicit fold
+    selector. Reject ambiguous/nonexistent local times rather than silently
+    calculating a chart for the wrong UTC instant.
+    """
+    if birth_time.tzinfo is not None:
+        raise ValueError("Birth time must be a local wall-clock time without a UTC offset.")
     try:
-        local=datetime.combine(data["birth_date"],data["birth_time"]).replace(tzinfo=ZoneInfo(data["timezone"]))
+        zone = ZoneInfo(timezone_name)
     except Exception as exc:
         raise ValueError("Use a valid IANA timezone such as Asia/Kolkata.") from exc
+    naive = datetime.combine(birth_date, birth_time)
+    first = naive.replace(tzinfo=zone, fold=0)
+    second = naive.replace(tzinfo=zone, fold=1)
+    utc = ZoneInfo("UTC")
+    valid_first = first.astimezone(utc).astimezone(zone).replace(tzinfo=None) == naive
+    valid_second = second.astimezone(utc).astimezone(zone).replace(tzinfo=None) == naive
+    if not valid_first and not valid_second:
+        raise ValueError("Birth time does not exist in this timezone because of a daylight-saving clock change.")
+    if valid_first and valid_second and first.utcoffset() != second.utcoffset():
+        raise ValueError("Birth time is ambiguous in this timezone because clocks change. A precise UTC offset is required.")
+    return first if valid_first else second
+
+
+def build_chart(data):
+    local=_birth_local_datetime(data["birth_date"],data["birth_time"],data["timezone"])
     utc=local.astimezone(ZoneInfo("UTC"))
     jd=swe.julday(utc.year,utc.month,utc.day,utc.hour+utc.minute/60+utc.second/3600)
     swe.set_sid_mode(swe.SIDM_LAHIRI)
