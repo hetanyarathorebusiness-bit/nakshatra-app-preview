@@ -220,3 +220,22 @@ The mission boundaries remain unchanged: calculation validation is still partial
 - Commit: `8903ca476e684153ed593a21bfdf4627d3d89b08` — “Fix decimal-point matcher in Dasha PDF regression test”.
 - GitHub Actions preview workflow `51162787990` is running on this commit; dependency installation was in progress at checkpoint. Do not mark this regression verified until the workflow and PDF checks finish.
 - The preceding Dasha formatting change keeps birth-relative Vimshottari dates readable in the birth location's local timezone and adds a local-time label in both English and Hindi. The chart engine carries the birth IANA timezone through the timezone-aware birth datetime.
+
+
+## Quality completion continuation — 2026-12-23 (02:xx IST)
+
+### Workflow cancellation investigation
+- Preview workflow run `51162787990` was cancelled during dependency installation. The workflow had `concurrency.group: pages` and `cancel-in-progress: true`; later pushes to the same group automatically cancelled older preview builds. This was a workflow concurrency cancellation, not evidence of a Dasha test failure.
+- The Dasha regression itself passed in backend run `51162787961` on commit `8903ca476e684153ed593a21bfdf4627d3d89b08`. The subsequent full preview workflow `51163025288` on commit `185a7647987193894c67dddd633c1d7cd63b0e0e` also completed successfully, including type-check, live API smoke tests, mobile viewport QA and Pages deployment.
+- Changed preview concurrency to `cancel-in-progress: false` in commit `c128ffe1e4bc09a155d0098bdd081bc9cefd48a6`, so an active QA/deploy run is not automatically cancelled by a newer push.
+
+### New Hindi/English regression found and fixed
+- Source audit found an English Rishi follow-up branch that accidentally appended a Hindi sentence when the selected language was English.
+- Fixed the sentence to English in `backend/app/rishi.py`, commit `85ec1fccc658564e95ebdd2b98e7c9e24cd4005e`.
+- Added a regression test to `backend/tests/test_rishi_localisation.py` asserting that an English follow-up remains English and contains no Devanagari code points. The test assertion uses explicit Unicode code-point bounds.
+- Test commits: `57f08842cbb6204e2bbabd0f311d8af5267dfdb5` and `9838937479f6c025c6d901ef3172f526ac032786`. CI result for the latest test commit is pending; do not mark this new regression verified until backend CI completes.
+
+### Current in-flight verification
+- Preview run `51164009981` on commit `33065a0d674a88752726621ff0a4e84070de5ed3` passed dependency installation, type-check, live backend readiness, chart/Rishi smoke tests, Panchang/horoscope/compatibility/remedies and PDF smoke tests for both languages. Mobile viewport QA was still running at the last check; deployment had not yet completed.
+- The new Rishi fix and regression test are committed after that run, so they require their own backend CI result and a new preview workflow result.
+- Missions 1–3 remain in progress. Final release audit item 5 and Nakshatra Shop remain deferred.
