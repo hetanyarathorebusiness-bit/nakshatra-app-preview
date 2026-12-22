@@ -35,3 +35,16 @@ The calculation version remains provisional. Additional multi-body/multi-epoch r
 ## Not implemented
 
 D2/D3/D7/D10/D12/D16/D20/D24/D30/D60 divisional charts, Shadbala, Ashtakavarga, Jaimini systems, a comprehensive yoga rule library, full transit aspects/gochara rules, festival/vrata observance logic and regional Muhurta rules are not implemented. Rishi and report generation must not infer these techniques.
+
+
+## Boundary and localisation regression coverage (2026-12-23)
+
+The backend regression suite now also exercises:
+- Nakshatra transitions immediately before and exactly at a 13°20′ boundary.
+- Pada transitions immediately before and exactly at a 3°20′ boundary.
+- 0°/360° longitude wraparound and a 30° sign boundary.
+- D9/Navamsa segment transitions and fixed-sign mapping.
+- Hindi report prose leakage using a real ASCII word-boundary expression.
+- English remedy options checked for Devanagari code points, so a Hindi-script leak cannot pass because of an incorrectly escaped test range.
+
+These are implementation-invariant tests, not independent astronomical reference comparisons. They improve regression coverage but do not replace multi-body, multi-epoch JPL Horizons comparisons or expert review.
