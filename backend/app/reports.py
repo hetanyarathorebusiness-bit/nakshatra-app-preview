@@ -57,6 +57,32 @@ def _hi_nak(value):
     hindi=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]
     return hindi[names.index(value)] if value in names else value
 
+def _method_label(chart, hindi=False):
+    system = chart.get("system") or {}
+    modes = set(system.get("ephemeris_modes") or [])
+    if modes == {"Swiss Ephemeris files", "Moshier analytical fallback"}:
+        mode_en = "Swiss Ephemeris files + Moshier analytical fallback"
+        mode_hi = "स्विस इफेमेरिस फ़ाइलें + मोशियर विश्लेषणात्मक विकल्प"
+    elif modes == {"Swiss Ephemeris files"}:
+        mode_en = "Swiss Ephemeris files"
+        mode_hi = "स्विस इफेमेरिस फ़ाइलें"
+    elif modes == {"Moshier analytical fallback"}:
+        mode_en = "Moshier analytical fallback"
+        mode_hi = "मोशियर विश्लेषणात्मक विकल्प"
+    elif modes:
+        mode_en = ", ".join(sorted(modes))
+        mode_hi = "मिश्रित ग्रह-गणना मोड"
+    else:
+        mode_en = "ephemeris mode not recorded"
+        mode_hi = "ग्रह-गणना मोड दर्ज नहीं"
+    if hindi:
+        return f"निरयन राशि चक्र • लाहिड़ी अयनांश • {mode_hi} • पूर्ण राशि भाव"
+    zodiac = str(system.get("zodiac", "sidereal")).title()
+    ayanamsa = str(system.get("ayanamsa", "Lahiri"))
+    houses = str(system.get("house_system", "Whole-sign houses"))
+    return f"{zodiac} zodiac • {ayanamsa} ayanamsa • {mode_en} • {houses}"
+
+
 def create_kundli_pdf(data):
     pages=int(data["pages"]); chart=data["chart"]; hindi=data.get("language")=="hi"
     buf=BytesIO()
@@ -72,8 +98,9 @@ def create_kundli_pdf(data):
         asc_label="गणना किया गया लग्न"; moon_label="गणना किया गया चंद्रमा"; body_header="ग्रह"; sign_header="राशि"; nak_header="नक्षत्र"; house_header="भाव"; d9_header="नवांश"
         method_note="पद्धति टिप्पणी: व्याख्या केवल उपलब्ध गणना किए गए कुंडली तथ्यों पर आधारित है। जिन तकनीकों की गणना नहीं हुई, उन्हें मानकर नहीं चला गया है।"
         unavailable="गणना उपलब्ध नहीं"
+        method=_method_label(chart, True)
     else:
-        cover_sub="Personal Vedic Astrology Report"; prepared="Prepared for"; birth="Birth"; requested="Requested pages"; method="Sidereal zodiac • Lahiri ayanamsa • Swiss Ephemeris • Whole-sign houses"
+        cover_sub="Personal Vedic Astrology Report"; prepared="Prepared for"; birth="Birth"; requested="Requested pages"; method=_method_label(chart, False)
         disclaimer="This is a traditional astrological interpretation, not scientific certainty. It is not medical, legal or financial advice and does not guarantee future events."
         asc_label="Calculated ascendant"; moon_label="Calculated Moon"; body_header="Body"; sign_header="Sign"; nak_header="Nakshatra"; house_header="House"; d9_header="D9"
         method_note="Method note: Interpretations use only supplied calculated chart facts. Techniques not calculated are not inferred."
