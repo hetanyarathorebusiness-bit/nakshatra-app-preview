@@ -1,5 +1,6 @@
 """A4 Kundli PDF renderer with explicit calculated-fact disclosures."""
 from io import BytesIO
+import re
 import glob
 import os
 from reportlab.pdfbase import pdfmetrics
@@ -27,6 +28,15 @@ PLANETS_HI = {"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"म
 
 def _hi_digits(value):
     return str(value).translate(str.maketrans("0123456789","०१२३४५६७८९"))
+
+def _mixed_markup(value, devanagari_font):
+    """Keep Latin names, times and place names visible in Hindi PDFs."""
+    escaped = escape(str(value))
+    parts = re.split(r"([\\u0900-\\u097F]+)", escaped)
+    return "".join(
+        f'<font name="{devanagari_font if re.search(r"[\\u0900-\\u097F]", part) else "Helvetica"}">{part}</font>'
+        for part in parts if part
+    )
 
 def _hi_sign(value):
     signs=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
@@ -60,11 +70,12 @@ def create_kundli_pdf(data):
         method_note="Method note: Interpretations use only supplied calculated chart facts. Techniques not calculated are not inferred."
         unavailable="Not calculated"
     birth_data=chart.get("birth",{})
-    name=escape(str(data.get("name","")))
-    place=escape(str(data.get("place",birth_data.get("place",""))))
+    name=_mixed_markup(data.get("name",""),font) if hindi else escape(str(data.get("name","")))
+    place=_mixed_markup(data.get("place",birth_data.get("place","")),font) if hindi else escape(str(data.get("place",birth_data.get("place",""))))
+    birth_time=_mixed_markup(str(data["birth_time"]).replace("AM","पूर्वाह्न").replace("PM","अपराह्न"),font) if hindi else escape(str(data["birth_time"]))
     story=[Spacer(1,25*mm),Paragraph("नक्षत्र" if hindi else "NAKSHATRA",title),Paragraph(cover_sub,heading),Spacer(1,8*mm),
       Paragraph(f"{prepared}: {name}",body),
-      Paragraph(f"{birth}: {(_hi_digits(str(data['birth_date'])[8:10]+'/'+str(data['birth_date'])[5:7]+'/'+str(data['birth_date'])[:4]) if hindi and len(str(data['birth_date']))>=10 else str(data['birth_date']))} • {(str(data['birth_time']).replace('AM','पूर्वाह्न').replace('PM','अपराह्न') if hindi else data['birth_time'])} • {place}",body),
+      Paragraph(f"{birth}: {(_hi_digits(str(data['birth_date'])[8:10]+'/'+str(data['birth_date'])[5:7]+'/'+str(data['birth_date'])[:4]) if hindi and len(str(data['birth_date']))>=10 else escape(str(data['birth_date'])))} • {birth_time} • {place}",body),
       Paragraph(f"{requested}: {_hi_digits(pages) if hindi else pages}",body),Paragraph(method,body),Spacer(1,15*mm),Paragraph(disclaimer,body),PageBreak()]
     planets=chart.get("planets",{}); generated=data.get("generated_pages",[])
     for page_no in range(2,pages+1):
