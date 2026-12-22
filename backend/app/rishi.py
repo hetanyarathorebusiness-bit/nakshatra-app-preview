@@ -31,6 +31,7 @@ HI_ASTROLOGY_TERMS = {
 }
 HI_SIGNS = list(HI_ASTROLOGY_TERMS.values())[:12]
 PLANETS = ("Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu")
+HOUSE_ORDINALS_HI = {1:"पहले",2:"दूसरे",3:"तीसरे",4:"चौथे",5:"पाँचवें",6:"छठे",7:"सातवें",8:"आठवें",9:"नौवें",10:"दसवें",11:"ग्यारहवें",12:"बारहवें"}
 
 def _localize_astrology_terms(answer, language):
     if language != "hi" or not answer:
@@ -82,7 +83,8 @@ def _offline_answer(data):
         nak=p.get("nakshatra","—")
         if hindi:
             nak=_localize_astrology_terms(nak, language)
-            return f"{pname(n)} {sign} राशि के {house}वें भाव में है; नक्षत्र {nak}।"
+            house_label = HOUSE_ORDINALS_HI.get(house, "अज्ञात") if isinstance(house, int) else "अज्ञात"
+            return f"{pname(n)} {sign} राशि के {house_label} भाव में है; नक्षत्र {nak}।"
         return f"{n} is in {sign}, house {house}, Nakshatra {nak}."
     topic_hi={"career":"काम और करियर","relationships":"रिश्ते और साझेदारी","education":"शिक्षा","money":"धन और संसाधन","timing":"दशा और समय","general":"आपकी कुंडली"}
     topic_label=topic_hi.get(topic,"आपकी कुंडली") if hindi else TOPICS.get(topic,("your overall chart",[]))[0]
