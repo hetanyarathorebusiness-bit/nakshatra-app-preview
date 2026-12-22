@@ -176,3 +176,39 @@ Nakshatra Shop was explicitly deferred until the main priorities above are compl
 - Latest verified preview: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
 
 The mission boundaries remain unchanged: calculation validation is still partial and physical Android-device QA remains outstanding. Do not call the app production-certified or claim that browser emulation replaces a real device test.
+
+
+## Expanded validation and live PDF checkpoint — 2026-12-23 (02:05 IST)
+
+### Current live state
+- Render backend latest live deploy: `dep-dcldoro473hc738cu8g0`, commit `e05d2da363a9932180285a061ac31a57593ab0f5`.
+- Live Rishi mode reported by the integration workflow is `nakshatra-conversational-rule-engine`. It is deterministic/rule-based; model-generated responses are **not currently enabled** in the live preview.
+- Latest completed frontend workflow `51161383812` on commit `bec497d32fbd94c99703ca56644e7bb39f4c35c1`: **success**. Type-check, live API smoke tests, web export, mobile viewport QA at 320×640 / 360×800 / 412×915, screenshot upload and GitHub Pages publication all passed.
+- The same workflow successfully requested a live **50-page Hindi PDF**. It verified the response filename, `application/pdf` content type, `%PDF-` header and response size; the PDF was 145,106 bytes. Render logs show `POST /api/reports/kundli.pdf` returned HTTP 200.
+- Render logs also show HTTP 200 for chart, English/Hindi Rishi, Panchang, horoscope, compatibility and remedies after the current backend deployment.
+- Live preview: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+
+### Report quality and localisation changes
+- PDF sections now carry topic-specific chart context for career, education, relationships, resources, family, wellbeing, Dasha, planetary placements and methodology.
+- PDF summary blocks are aligned to the matching sections for ascendant, Moon/Nakshatra and planetary map.
+- Hindi report text now has an automated English-word leakage test; English reports have an automated Devanagari leakage test. House summaries now use a Hindi fallback instead of leaking the English phrase "not calculated" when optional house metadata is absent.
+- A typography increase caused 50-page samples to expand to 53 pages; it was reverted to preserve exact requested page counts. The small planetary table font was also kept at the stable setting. Do not increase body font/leading without rerunning 50- and 200-page exact-count tests.
+- Root README now states that PDF narratives are deterministic template content, not AI-generated. The current live Rishi is rule-based, not generative.
+
+### Expanded calculation validation
+- Backend run `51160651440` on commit `723318272785dc0c9a9f1bfc3d1bcc3bea8dfa14`: **65 passed, 1 warning**. Added independent Venus comparison against the 2016 Astronomical Almanac example and a historical 1800 Mars fixture, alongside the existing 2016 Mars fixture.
+- Backend run `51161095203` on commit `de6ae2b25edb21ffd478d685d794843164f2354e`: **70 passed, 1 warning**, including independent tropical ascendant checks using horizon geometry at three locations.
+- Backend run `51161117951` on commit `a5fe5dd2b96b97313eeeab17ff26fc744e64fe32`: **71 passed, 1 warning**, including Nakshatra/Pada boundary and Antardasha partition checks.
+- An explicit Vimshottari timeline fixture was added for Moon at 42° (Rohini, 15% elapsed; 8.5 years remaining). Its expected remaining Rahu Antardasha duration was corrected in commit `9f77c7dd6554404336624db2944f16ba2737e4be`. The final backend run `51161283769` is still in dependency setup; do not count this corrected fixture as verified until that run completes successfully.
+- The calculation engine remains only partially independently validated. There are still no broad independent fixtures for every planet, every epoch, Lahiri ayanamsha, all D9 placements or all regional Panchang conventions.
+
+### Mission status
+1. **Hindi localisation — substantially improved; editorial review remains.** Static UI, Rishi errors, Panchang, remedies and PDF narratives have bilingual coverage. Live English/Hindi API checks pass, and the PDF leakage tests are in CI. Still review the full 200-page report for editorial repetition and practitioner-level quality.
+2. **Calculation/Rishi validation — progressing, not complete.** Per-body ephemeris source disclosure is live; independent Venus/Mars and ascendant fixtures pass; Rishi no longer uses unrelated placements as topic evidence. The corrected explicit Vimshottari timeline fixture awaits final CI. The live Rishi remains deterministic.
+3. **Android-first QA — browser automation passes; physical-device testing remains.** Automated viewport and language-switch tests pass at three sizes. No physical Android device test, native APK/Play Store validation or real-device PDF open/share test has been completed.
+
+### Exact next steps
+1. Confirm backend run `51161283769` passes with the corrected Vimshottari timeline fixture; investigate any failure before claiming completion.
+2. Continue independent calculation comparisons for additional bodies/epochs and validate Lahiri conversion, D9 and Panchang boundary cases.
+3. Review 200-page PDF content for repetition and practitioner-level accuracy; keep its deterministic/non-AI status explicit.
+4. Complete physical Android QA when a device is available. Only then move to the final release audit and the deferred Nakshatra Shop work.
