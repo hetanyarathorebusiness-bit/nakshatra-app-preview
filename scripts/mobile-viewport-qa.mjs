@@ -67,6 +67,50 @@ try {
       await page.screenshot({ path: path.join(output, size.name + "-tab-" + tab.replace(/[^a-zA-Z0-9]/g, "_") + ".png"), fullPage: true });
     }
 
+    // Exercise the Hindi birth form, focus/scroll behavior and primary action
+    // without submitting personal data or consuming backend rate limits.
+    await page.getByText("कुंडली", { exact: true }).last().click();
+    await page.waitForTimeout(180);
+    const nameInput = page.getByPlaceholder("जैसे, आन्या शर्मा");
+    const dateInput = page.getByPlaceholder("दिन/महीना/वर्ष");
+    const timeInput = page.getByPlaceholder("22:21");
+    const placeInput = page.getByPlaceholder("जयपुर, राजस्थान, भारत");
+    for (const [label, input] of [["name", nameInput], ["date", dateInput], ["time", timeInput], ["place", placeInput]]) {
+      if (!(await input.count()) || !(await input.isVisible())) failures.push(size.name + " Hindi birth form field missing: " + label);
+    }
+    if (await nameInput.count()) await nameInput.fill("परीक्षण उपयोगकर्ता");
+    if (await dateInput.count()) await dateInput.fill("24/04/2007");
+    if (await timeInput.count()) {
+      await timeInput.focus();
+      await timeInput.evaluate(el => el.scrollIntoView({ block: "center" }));
+      const box = await timeInput.boundingBox();
+      if (!box || box.y < 0 || box.y + box.height > size.height) failures.push(size.name + " focused birth-time field is outside the visible viewport");
+      await timeInput.fill("22:21");
+    }
+    if (await placeInput.count()) await placeInput.fill("जयपुर, राजस्थान, भारत");
+    const continueAction = page.getByText("आगे बढ़ें →", { exact: true });
+    if (!(await continueAction.count()) || !(await continueAction.last().isVisible())) failures.push(size.name + " Hindi birth form continue action missing");
+    await checkOverflow("birth-form-hi");
+    await page.screenshot({ path: path.join(output, size.name + "-birth-form-hi.png"), fullPage: true });
+
+    // Check that the Rishi composer and Reports controls remain reachable.
+    await page.getByText("ऋषि", { exact: true }).last().click();
+    await page.waitForTimeout(150);
+    const rishiInput = page.getByPlaceholder("मेरा दसवाँ भाव करियर के बारे में क्या बताता है?");
+    if (!(await rishiInput.count()) || !(await rishiInput.isVisible())) failures.push(size.name + " Hindi Rishi composer missing");
+    if (await rishiInput.count()) await rishiInput.fill("मेरे करियर के बारे में बताइए");
+    const sendAction = page.getByText("ऋषि को भेजें →", { exact: true });
+    if (!(await sendAction.count()) || !(await sendAction.last().isVisible())) failures.push(size.name + " Hindi Rishi send action missing");
+    await checkOverflow("rishi-composer-hi");
+    await page.screenshot({ path: path.join(output, size.name + "-rishi-composer-hi.png"), fullPage: true });
+
+    await page.getByText("रिपोर्ट", { exact: true }).last().click();
+    await page.waitForTimeout(150);
+    const reportAction = page.getByText("५०-पृष्ठ की पीडीएफ बनाएँ और डाउनलोड करें →", { exact: true });
+    if (!(await reportAction.count()) || !(await reportAction.last().isVisible())) failures.push(size.name + " Hindi 50-page report action missing");
+    await checkOverflow("reports-hi");
+    await page.screenshot({ path: path.join(output, size.name + "-reports-hi.png"), fullPage: true });
+
     await page.getByText("होम", { exact: true }).last().click();
     await page.waitForTimeout(150);
     const panchang = page.getByText("दैनिक पंचांग", { exact: true }).first();
