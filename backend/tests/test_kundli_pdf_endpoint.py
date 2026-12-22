@@ -62,6 +62,13 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
         # Catch the exact regression reported by the user: a PDF with blank or
         # nearly blank interior pages despite having the requested page count.
         extracted = [page.extract_text() or "" for page in reader.pages]
+        for mode in chart["system"]["ephemeris_modes"]:
+            assert mode in extracted[0]
+        assert "Vimshottari Mahadasha at birth" in extracted[14]
+        assert chart["vimshottari_dasha"]["mahadasha_at_birth"] in extracted[14]
+        assert "Calculated ascendant" in extracted[2]
+        assert "Moon placement" in extracted[3]
+        assert "Body" in extracted[5]
         assert not any(0x0900 <= ord(ch) <= 0x097F for text in extracted for ch in text)
         assert all(len(text.strip()) >= 100 for text in extracted), [
             (index + 1, len(text.strip())) for index, text in enumerate(extracted)
@@ -128,6 +135,14 @@ def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
         extracted = [page.extract_text() or "" for page in reader.pages]
         assert all(len(page.strip()) >= 100 for page in extracted)
         assert len(set(extracted[1:])) == page_count - 1
+        for mode in chart["system"]["ephemeris_modes"]:
+            if mode == "Moshier analytical fallback":
+                assert "मोशियर" in extracted[0]
+            elif mode == "Swiss Ephemeris files":
+                assert "स्विस इफेमेरिस" in extracted[0]
+        assert "विंशोत्तरी महादशा" in extracted[14]
+        assert "लग्न का गणना किया गया स्थान" in extracted[2]
+        assert "चंद्रमा की स्थिति" in extracted[3]
         narrative_text = "\n".join(extracted[1:])
         english_words = re.findall(r"\b[A-Za-z]{3,}\b", narrative_text)
         assert not english_words, english_words[:30]
