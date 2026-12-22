@@ -210,7 +210,7 @@ export default function App() {
         onChangeText={value => update(key, key === 'date' ? formatBirthDate(value) : value)}
         maxLength={key === 'date' ? 10 : undefined}
         keyboardType={key === 'date' ? 'number-pad' : keyboardType}
-        placeholder={key === 'date' && lang === 'hi' ? 'दिन/महीना/वर्ष' : placeholder}
+        placeholder={key === 'date' && lang === 'hi' ? 'दिन/महीना/वर्ष' : key === 'time' && lang === 'hi' ? '22:21' : placeholder}
         placeholderTextColor="#A0A1A7"
         keyboardType={keyboardType}
         autoCapitalize={key === 'name' || key === 'place' ? 'words' : 'none'}
@@ -313,7 +313,7 @@ export default function App() {
           </View>}
                     {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
-          <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder="e.g. What does my 10th house say about career?" placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
+          <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder={lang === 'hi' ? 'मेरा दसवाँ भाव करियर के बारे में क्या बताता है?' : 'e.g. What does my 10th house say about career?'} placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
           {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
           <TouchableOpacity style={s.primary} disabled={apiBusy} onPress={async () => {
             if (!rishiInput.trim()) return;
