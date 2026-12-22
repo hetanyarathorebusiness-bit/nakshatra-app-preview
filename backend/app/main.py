@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 from .vedic import build_chart
 from .reports import create_kundli_pdf
 from .rishi import answer_with_rishi
+from geopy.geocoders import Nominatim
+from timezonefinder import TimezoneFinder
 
 app = FastAPI(title="Nakshatra Services", version="0.1.0")
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8081,http://localhost:19006").split(",") if x.strip()]
@@ -24,6 +26,12 @@ class BirthInput(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     timezone: str = Field(min_length=3, max_length=80, description="IANA timezone, e.g. Asia/Kolkata")
+
+class PlaceBirthInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    birth_date: date
+    birth_time: time
+    place: str = Field(min_length=2, max_length=160)
 
 class ChatInput(BaseModel):
     question: str = Field(min_length=2, max_length=6000)
