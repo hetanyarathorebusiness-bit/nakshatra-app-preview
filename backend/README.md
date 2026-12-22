@@ -1,5 +1,16 @@
 # Nakshatra backend (early development)
 
+## Deployment (Render)
+
+The Render blueprint is `render.yaml`. Create the web service from this repository, then set these values in the Render service environment dashboard (never commit them):
+
+- `OPENAI_API_KEY`: a server-side API key created in the OpenAI platform.
+- `NAKSHATRA_SIGNING_SECRET`: a cryptographically random secret of at least 32 characters.
+- `OPENAI_MODEL`: `gpt-4.1-mini` unless deliberately changed.
+- `CORS_ORIGINS`: `https://hetanyarathorebusiness-bit.github.io`.
+
+After Render deploys, copy its HTTPS service URL into the GitHub repository Actions variable named `EXPO_PUBLIC_API_URL`. The preview workflow injects that variable only at web-export time. Do not put API keys or signing secrets in GitHub variables, frontend code, or this repository. The live AI service cannot run until the two Render secrets are configured.
+
 ## Local run
 Use Python 3.11+, then:
 
