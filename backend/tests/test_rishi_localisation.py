@@ -49,3 +49,46 @@ def test_rishi_hindi_localises_chart_terms():
     assert "5वें भाव" not in result["answer"]
     assert "Taurus" not in result["answer"]
     assert "Rohini" not in result["answer"]
+
+
+
+def test_rishi_does_not_present_unrelated_planets_as_career_evidence():
+    chart = {
+        "lagna_details": {"sign": "Aries"},
+        "planets": {
+            "Moon": {"sign": "Taurus", "nakshatra": "Rohini", "whole_sign_house": 5},
+            "Sun": {"sign": "Leo", "whole_sign_house": 4},
+        },
+        "vimshottari_dasha": {"mahadasha_at_birth": "Moon", "mahadashas": []},
+    }
+    result = _offline_answer({
+        "question": "How will my career develop?",
+        "chart": chart,
+        "language": "en",
+    })
+    answer = result["answer"]
+    assert "No planet is recorded in the houses selected for this topic" in answer
+    assert "Moon is in Taurus, house 5" not in answer
+    assert "Sun is in Leo, house 4" not in answer
+    assert result["grounded_in_chart"] is True
+
+
+def test_hindi_rishi_does_not_present_unrelated_planets_as_career_evidence():
+    chart = {
+        "lagna_details": {"sign": "मेष"},
+        "planets": {
+            "Moon": {"sign": "Taurus", "nakshatra": "Rohini", "whole_sign_house": 5},
+            "Sun": {"sign": "Leo", "whole_sign_house": 4},
+        },
+        "vimshottari_dasha": {"mahadasha_at_birth": "Moon", "mahadashas": []},
+    }
+    result = _offline_answer({
+        "question": "मेरा करियर कैसा रहेगा?",
+        "chart": chart,
+        "language": "hi",
+    })
+    answer = result["answer"]
+    assert "इस विषय के लिए चुने गए भावों में कोई ग्रह-स्थिति" in answer
+    assert "चंद्रमा वृषभ राशि के पाँचवें भाव में है" not in answer
+    assert "सूर्य सिंह राशि के चौथे भाव में है" not in answer
+    assert "Taurus" not in answer and "Rohini" not in answer
