@@ -92,3 +92,33 @@ def test_hindi_rishi_does_not_present_unrelated_planets_as_career_evidence():
     assert "चंद्रमा वृषभ राशि के पाँचवें भाव में है" not in answer
     assert "सूर्य सिंह राशि के चौथे भाव में है" not in answer
     assert "Taurus" not in answer and "Rohini" not in answer
+
+
+def test_english_rishi_follow_up_stays_in_english():
+    chart = {
+        "lagna_details": {"sign": "Taurus"},
+        "planets": {
+            "Moon": {"sign": "Virgo", "nakshatra": "Hasta", "whole_sign_house": 5},
+            "Sun": {"sign": "Leo", "whole_sign_house": 4},
+            "Mars": {"sign": "Cancer", "whole_sign_house": 3},
+            "Mercury": {"sign": "Virgo", "whole_sign_house": 5},
+            "Jupiter": {"sign": "Pisces", "whole_sign_house": 11},
+            "Venus": {"sign": "Libra", "whole_sign_house": 6},
+            "Saturn": {"sign": "Aquarius", "whole_sign_house": 10},
+            "Rahu": {"sign": "Aries", "whole_sign_house": 12},
+            "Ketu": {"sign": "Libra", "whole_sign_house": 6},
+        },
+        "vimshottari_dasha": {"mahadasha_at_birth": "Venus", "mahadashas": []},
+    }
+    result = _offline_answer({
+        "question": "Can you explain more?",
+        "chart": chart,
+        "language": "en",
+        "history": [
+            {"role": "user", "content": "How will my career develop?"},
+            {"role": "assistant", "content": "Earlier answer"},
+        ],
+    })
+    assert result["ai_generated"] is False
+    assert "Following up on our earlier conversation" in result["answer"]
+    assert not any("\\u0900" <= char <= "\\u097f" for char in result["answer"])
