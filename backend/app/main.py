@@ -93,7 +93,17 @@ def _signed(chart_data):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "nakshatra-backend", "version": "0.2.0"}
+    signing_secret = os.getenv("NAKSHATRA_SIGNING_SECRET", "")
+    ai_ready = bool(os.getenv("OPENAI_API_KEY"))
+    chart_ready = len(signing_secret) >= 32
+    return {
+        "status": "ok" if ai_ready and chart_ready else "degraded",
+        "service": "nakshatra-backend",
+        "version": "0.2.1",
+        "rishi_ready": ai_ready and chart_ready,
+        "chart_ready": chart_ready,
+        "ai_ready": ai_ready,
+    }
 
 @app.post("/api/chart")
 def chart(payload: BirthInput):
