@@ -11,7 +11,7 @@ NAK_SIZE=360/27
 def detail(longitude):
     lon=longitude%360
     nak=int(lon/NAK_SIZE)
-    return {"longitude":round(lon,6),"sign":SIGNS[int(lon//30)],"degrees_in_sign":round(lon%30,6),"nakshatra":NAKSHATRAS[nak],"pada":int((lon%NAK_SIZE)/(NAK_SIZE/4))+1}
+    return {"longitude":round(lon,6),"sign":SIGNS[int(lon//30)],"degrees_in_sign":round(lon%30,6),"nakshatra":NAKSHATRAS[nak],"nakshatra_index":nak+1,"pada":int((lon%NAK_SIZE)/(NAK_SIZE/4))+1}
 
 from .dasha import vimshottari
 
