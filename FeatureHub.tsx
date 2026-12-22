@@ -26,7 +26,7 @@ const translateHi = (input: string) => { if (!input) return input; if (HI[input]
 const localiseError = (value: string) => {
   if (lang !== 'hi') return value;
   const translated = translateHi(value);
-  const words = translated.match(/\\b[A-Za-z]{3,}\\b/g) || [];
+  const words = translated.match(/[A-Za-z]{3,}/g) || [];
   const allowed = new Set(['API','PDF','UTC','AI']);
   return words.some(word => !allowed.has(word.toUpperCase()))
     ? 'अनुरोध पूरा नहीं हो सका। कृपया विवरण जाँचें और दोबारा प्रयास करें।'
