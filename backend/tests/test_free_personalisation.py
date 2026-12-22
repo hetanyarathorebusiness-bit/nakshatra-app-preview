@@ -23,7 +23,7 @@ def _chart():
 def test_free_report_engine_generates_50_and_200_chart_grounded_pages(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY",raising=False)
     for count in (50,200):
-        data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":count,"language":"en","chart":_chart()}
+        data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":count,"language":"en","chart":_rishi_chart()}
         pages=asyncio.run(generate_report_pages(data))
         assert len(pages)==count-1
         assert all(len(page["content"].split())>=35 for page in pages)
@@ -32,7 +32,7 @@ def test_free_report_engine_generates_50_and_200_chart_grounded_pages(monkeypatc
         assert len({page["content"] for page in pages})==count-1
 
 def test_free_report_engine_writes_hindi_in_devanagari():
-    data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":15,"language":"hi","chart":_chart()}
+    data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":15,"language":"hi","chart":_rishi_chart()}
     pages=asyncio.run(generate_report_pages(data))
     assert pages[0]["topic_key"] == "Chart foundations"
     assert "गणना की नींव" in pages[0]["title"]
@@ -42,7 +42,7 @@ def test_free_report_engine_writes_hindi_in_devanagari():
 
 from app.rishi import _offline_answer
 
-def _chart():
+def _rishi_chart():
     return {
       "lagna_details":{"sign":"Aries"},
       "planets":{
@@ -54,7 +54,7 @@ def _chart():
     }
 
 def test_free_rishi_uses_chart_and_is_conversation_aware():
-    data={"chart":_chart(),"question":"What does my career look like?","language":"en","history":[{"role":"user","content":"I am worried about choosing a career."},{"role":"assistant","content":"Let's look at work-related chart factors."}]}
+    data={"chart":_rishi_chart(),"question":"What does my career look like?","language":"en","history":[{"role":"user","content":"I am worried about choosing a career."},{"role":"assistant","content":"Let's look at work-related chart factors."}]}
     result=_offline_answer(data)
     assert result["grounded_in_chart"] is True
     assert result["conversation_aware"] is True
@@ -62,7 +62,7 @@ def test_free_rishi_uses_chart_and_is_conversation_aware():
     assert "specific situation" in result["answer"]
 
 def test_free_rishi_uses_devanagari_planet_sign_and_nakshatra_names():
-    data={"chart":_chart(),"question":"मेरे करियर के बारे में बताइए","language":"hi","history":[]}
+    data={"chart":_rishi_chart(),"question":"मेरे करियर के बारे में बताइए","language":"hi","history":[]}
     answer=_offline_answer(data)["answer"]
     assert "मेष" in answer
     assert "शनि" in answer
