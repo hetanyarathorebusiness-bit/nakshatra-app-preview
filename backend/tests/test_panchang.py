@@ -51,6 +51,20 @@ def test_panchang_day_and_timings_are_location_aware():
     assert result["daily_timings"]["abhijit_muhurta"] is not None
 
 
+
+def test_wednesday_inauspicious_periods_use_standard_eighths_of_day():
+    result = calculate_panchang(date(2026, 12, 23), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
+    sunrise = datetime.fromisoformat(result["sunrise"])
+    sunset = datetime.fromisoformat(result["sunset"])
+    eighth = (sunset - sunrise) / 8
+    expected = {"rahu_kaal": 4, "yamaganda": 1, "gulika_kaal": 3}
+    for name, index in expected.items():
+        start = datetime.fromisoformat(result["daily_timings"][name]["start"])
+        end = datetime.fromisoformat(result["daily_timings"][name]["end"])
+        assert abs((start - (sunrise + eighth * index)).total_seconds()) < 1
+        assert abs((end - (sunrise + eighth * (index + 1))).total_seconds()) < 1
+
+
 def test_abhijit_is_suppressed_on_wednesday():
     # 23 Dec 2026 is Wednesday.
     result = calculate_panchang(date(2026, 12, 23), 26.4499, 74.6399, "Asia/Kolkata", "Ajmer, Rajasthan, India")
