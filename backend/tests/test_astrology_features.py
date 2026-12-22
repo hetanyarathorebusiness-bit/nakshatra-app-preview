@@ -63,6 +63,7 @@ def test_remedies_are_non_prescriptive():
     assert "प्रमाणित उपचार" in result["safety_hi"]
     assert all(item.get("practice_hi") for item in result["items"])
     assert all(isinstance(item.get("options_hi"), list) for item in result["items"])
+    assert all(len(item.get("options", [])) >= 3 for item in result["items"])
 
 def test_all_eight_koota_factors_include_plain_language_explanations():
     result = compatibility(chart("Taurus", 4), chart("Taurus", 4, pada=2))
