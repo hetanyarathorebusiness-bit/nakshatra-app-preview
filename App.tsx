@@ -263,7 +263,7 @@ export default function App() {
           <Text style={s.panelEyebrow}>YOUR PERSONAL VEDIC GUIDE</Text>
           <Text style={s.panelTitle}>Meet Rishi</Text>
           <Text style={s.panelSub}>Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.</Text>
-          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? 'Connected to the Nakshatra API. Rishi uses your signed chart data for personalised responses.' : 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.'}</Text></View>
+          <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? 'Connected to Nakshatra services. Your reading is grounded in your calculated chart and the built-in Vedic interpretation engine. Open-ended generative AI will be added when customer revenue funds it.' : 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.'}</Text></View>
           <View style={s.planCard}>
             <Text style={s.inputLabel}>CHOOSE YOUR EXPERIENCE</Text>
             <Text style={s.planDesc}>Chat freely with Rishi, or answer a short guided interview to shape a personalised Kundli reading.</Text>
