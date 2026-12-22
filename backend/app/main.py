@@ -97,12 +97,12 @@ def health():
     ai_ready = bool(os.getenv("OPENAI_API_KEY"))
     chart_ready = len(signing_secret) >= 32
     return {
-        "status": "ok" if ai_ready and chart_ready else "degraded",
+        "status": "ok" if chart_ready else "degraded",
         "service": "nakshatra-backend",
         "version": "0.2.1",
-        "rishi_ready": ai_ready and chart_ready,
+        "rishi_ready": chart_ready,
         "chart_ready": chart_ready,
-        "ai_ready": ai_ready,
+        "ai_ready": ai_ready,\n        "rishi_mode": "ai" if ai_ready else ("rule_based" if chart_ready else "unavailable"),
     }
 
 @app.post("/api/chart")
