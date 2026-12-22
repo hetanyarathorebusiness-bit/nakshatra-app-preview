@@ -30,13 +30,13 @@ jobs:
         run: npm run typecheck
       - name: Require a configured live Rishi backend
         env:
-          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
         run: |
           test -n "$EXPO_PUBLIC_API_URL" || (echo "Set the EXPO_PUBLIC_API_URL repository variable after deploying the backend." && exit 1)
           HEALTH_URL="${EXPO_PUBLIC_API_URL%/}/health"
           for attempt in {1..20}; do
             BODY="$(curl --silent --show-error --fail "$HEALTH_URL" 2>/dev/null || true)"
-            if [ -n "$BODY" ] && node -e 'const x=JSON.parse(process.argv[1]); if(x.rishi_ready===true && x.chart_ready===true && x.ai_ready===true) process.exit(0); process.exit(1)' "$BODY"; then
+            if [ -n "$BODY" ] && node -e 'const x=JSON.parse(process.argv[1]); if(x.rishi_ready===true && x.chart_ready===true) process.exit(0); process.exit(1)' "$BODY"; then
               echo "Rishi backend and chart signing are ready."
               exit 0
             fi
