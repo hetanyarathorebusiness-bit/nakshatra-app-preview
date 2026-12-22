@@ -17,7 +17,7 @@ def _font_name():
     if candidates:
         try:
             if "NakshatraDevanagari" not in pdfmetrics.getRegisteredFontNames():
-                pdfmetrics.registerFont(TTFont("NakshatraDevanagari", candidates[0]))
+                pdfmetrics.registerFont(TTFont("NakshatraDevanagari", candidates[0], shapable=True))
             return "NakshatraDevanagari"
         except Exception:
             pass
