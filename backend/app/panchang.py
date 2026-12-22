@@ -11,9 +11,9 @@ NAKSHATRAS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Puna
 YOGAS = ["Vishkumbha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyana","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"]
 KARANAS = ["Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Shakuni","Chatushpada","Naga","Kimstughna"]
 WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
-RAHU = [2,7,5,6,4,3,1]
+RAHU = [6,0,5,3,4,2,1]
 YAMA = [4,3,2,1,0,6,5]
-GULIKA = [6,5,4,3,2,1,0]
+GULIKA = [3,2,1,0,6,5,4]
 FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 
 def _jd(dt):
@@ -79,12 +79,20 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
         b = a + timedelta(seconds=duration)
         return {"start":a.isoformat(),"end":b.isoformat()}
     rahu_i, yama_i, gulika_i = RAHU[weekday], YAMA[weekday], GULIKA[weekday]
+    abhijit = None if weekday == 2 else {
+        "start":(sunrise + (sunset-sunrise)*7/15).isoformat(),
+        "end":(sunrise + (sunset-sunrise)*8/15).isoformat()
+    }
+    brahma = {
+        "start":(next_sunrise-timedelta(minutes=96)).isoformat(),
+        "end":(next_sunrise-timedelta(minutes=48)).isoformat()
+    }
     return {
       "date":day.isoformat(),"place":place,"timezone":timezone_name,"method":"Drik-style astronomical calculation",
       "ayanamsa":"Lahiri (Chitrapaksha)","day_definition":"Sunrise to next sunrise",
       "sunrise":sunrise.isoformat(),"sunset":sunset.isoformat(),"next_sunrise":next_sunrise.isoformat(),
       "weekday":WEEKDAYS[weekday], "limbs":limbs,
       "ends_at":{k:(v.isoformat() if v else None) for k,v in transitions.items()},
-      "daily_timings":{"rahu_kaal":window(rahu_i),"yamaganda":window(yama_i),"gulika_kaal":window(gulika_i)},
+      "daily_timings":{"rahu_kaal":window(rahu_i),"yamaganda":window(yama_i),"gulika_kaal":window(gulika_i),"abhijit_muhurta":abhijit,"brahma_muhurta":brahma},
       "calculation_note":"Astronomical values are computed, not copied. Festival/vrata observance rules and regional calendar conventions are not yet included. Validate against the selected regional Panchang before relying on ritual dates."
     }
