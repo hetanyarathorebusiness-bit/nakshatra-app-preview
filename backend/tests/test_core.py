@@ -269,4 +269,4 @@ def test_hindi_report_topic_contexts_are_localised():
     assert generated[4]["topic_key"] == "Planetary map"
     assert "ग्रह-स्थिति सारांश" in generated[4]["content"]
     combined = " ".join(page["title"] + " " + page["content"] for page in generated)
-    assert not re.search(r"\\b[A-Za-z]{3,}\\b", combined)
+    assert not re.search(r"\b[A-Za-z]{3,}\b", combined)
