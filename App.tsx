@@ -134,7 +134,6 @@ const HI: Record<string,string> = {
 'DAILY VIEW':'दैनिक जानकारी',
 '← Back':'← पीछे जाएँ',
 
-,
 'Please enter a valid birth time.':'कृपया जन्म का सही समय दर्ज करें।',
 'Invalid birth date.':'जन्म तिथि सही नहीं है।',
 'Backend connection is not configured.':'सेवा से जुड़ाव निर्धारित नहीं है।',
