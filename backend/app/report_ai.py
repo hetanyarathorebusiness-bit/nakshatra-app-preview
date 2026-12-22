@@ -178,7 +178,7 @@ def _page_text(data, page_no, topic, planet, angle, variant):
         ending=[
           "व्यावहारिक रूप से, इस विषय पर एक छोटा लक्ष्य चुनें, प्रगति लिखें और वास्तविक अनुभव के आधार पर अपना तरीका बदलें।",
           "इस पृष्ठ से जुड़ा प्रश्न: इस जीवन-क्षेत्र में कौन-सा निर्णय आपके नियंत्रण में है, और किस बात के लिए अतिरिक्त जानकारी या विशेषज्ञ सलाह चाहिए?",
-          "यह पारंपरिक सांकेतिक पठन है, निश्चित भविष्यवाणी नहीं। बड़े निर्णय केवल ज्योतिष के आधार पर न लें; तथ्यों, परिस्थितियों और योग्य सलाह को प्राथमिकता दें।"
+          "इस विषय पर आगे बढ़ने के लिए एक प्रश्न चुनें: कौन-सा तथ्य, संवाद या छोटा कदम आपकी समझ को अधिक स्पष्ट करेगा?"
         ]
     else:
         openings=[
@@ -194,7 +194,7 @@ def _page_text(data, page_no, topic, planet, angle, variant):
         ending=[
           "A practical way to work with the theme is to choose one small, measurable action, review the result and adjust based on lived experience.",
           "Reflection question: which part of this life area is within your control, and what additional facts or professional advice would help you decide wisely?",
-          "This is a traditional symbolic interpretation, not a certain prediction. Do not base major medical, legal or financial decisions on astrology alone."
+          "Carry one practical question forward: what evidence, conversation or small action would help you understand this theme more clearly?"
         ]
     # Add meaningful chart-grounded depth so every requested page is a real reading,
     # not a heading followed by a few lines and a large empty area.
