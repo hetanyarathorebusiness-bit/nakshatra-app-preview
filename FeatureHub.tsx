@@ -133,7 +133,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       {result.items ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Traditional practices</Text>
         {result.items.map((p:any)=>line(p.planet+' • '+p.traditional_association,p.practice))}
-        {(p.options||[]).map((option:any,i:number)=>line(option.title,option.detail))}<Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{result.safety}</Text>
+        {(p.options||[]).map((option:any,i:number)=>line(option.title,option.detail))}<Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.safety_hi:result.safety}</Text><Text style={{fontSize:10,color:'#806D68',marginTop:6}}>{lang==='hi'?result.basis_hi:result.basis}</Text>
       </> : null}
       {result.factors ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Ashtakoota • 36 Guna Milan</Text>
