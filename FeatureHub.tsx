@@ -73,7 +73,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:key==='date'?formatBirthDate(v):v}))} maxLength={key==='date'?10:undefined} keyboardType={key==='date'?'number-pad':'default'} placeholder={lang==='hi' && key==='date'?'दिन/महीना/वर्ष':lang==='hi' && key==='time'?'22:21':hint} style={{fontSize:14,color:'#57182B',paddingVertical:7}} />
   </View>;
   const line = (label:string,value:any) => <View style={{paddingVertical:9,borderBottomWidth:1,borderColor:'#EBD8C5'}}><Text style={{fontSize:10,color:'#806D68'}}>{label}</Text><Text style={{fontSize:14,fontWeight:'700',color:'#57182B',marginTop:3}}>{String(value ?? '—')}</Text></View>;
-  const timeAt = (value:string) => value ? new Intl.DateTimeFormat('en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
+  const timeAt = (value:string) => value ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
   return <View style={{backgroundColor:'#FFFCF7',borderRadius:20,padding:20,borderWidth:1,borderColor:'#EBD8C5'}}>
     <Text style={{fontSize:10,letterSpacing:2,fontWeight:'800',color:'#A64B25'}}>NAKSHATRA • VEDIC TOOLS</Text>
     <Text style={{fontSize:24,fontWeight:'800',color:'#57182B',marginTop:10}}>{featureName}</Text>
