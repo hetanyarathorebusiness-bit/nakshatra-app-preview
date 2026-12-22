@@ -304,3 +304,24 @@ Do not begin final release audit item 5 or Nakshatra Shop. Continue these three 
 2. Calculation/Rishi validation: 82 backend tests and live API/PDF smoke tests pass; additional independent references and practitioner review remain.
 3. Android-first mobile QA: browser suite passes at three viewport sizes; physical Android and native PDF/keyboard tests remain.
 4. Do not begin final release audit item 5 or Nakshatra Shop. After the three quality missions are complete, proceed to the user's next planned feature: the palm scanner / palm reader.
+
+
+## Quality mission resume — latest CI result (2026-12-23)
+
+### Verified since the previous checkpoint
+- Frontend commit `31813429125fe7cc76f03402e9623d46b2c7781b` adds UTC timestamp disclosure for current sidereal transits in the horoscope screen.
+- GitHub Actions preview workflow `51169275710` completed with conclusion **success** on that exact commit.
+- Both workflow jobs passed: build and deploy. The build job completed type-check, live backend readiness, chart/Rishi smoke tests, Panchang/horoscope/compatibility/remedies smoke tests, web export, mobile viewport QA, screenshot artifact upload and Pages artifact upload. The deployment job completed GitHub Pages publication.
+- Workflow artifacts include the mobile viewport screenshots and the GitHub Pages site artifact. The screenshot artifact is available for review from workflow run `51169275710`.
+- Latest preview source commit: https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview/commit/31813429125fe7cc76f03402e9623d46b2c7781b
+- Preview URL remains https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+
+### Mission state — do not overclaim
+1. **Hindi localisation:** core UI/API/Rishi/Panchang/remedies coverage and automated language regressions are in place; expanded mobile QA passed. Exhaustive editorial review of every dynamic string and complete 200-page PDF content quality are still not certified.
+2. **Calculation/Rishi:** latest documented backend regression suite passed 82 tests (one warning), and the live feature smoke tests passed. Independent validation is still limited relative to the full calculation surface; additional multi-body/multi-epoch, D9 and regional Panchang comparisons plus practitioner review remain. Live Rishi is deterministic/rule-based, not generative AI.
+3. **Android-first QA:** automated browser viewport checks passed at 320×640, 360×800 and 412×915, including language, navigation, forms, Rishi and report controls. This is not physical-device QA. Native Android keyboard behavior, APK installation, and real-device PDF open/share/download still require a physical Android device.
+
+### Next execution
+- Continue closing the remaining achievable Hindi string/PDF editorial audit and calculation-reference gaps without claiming unsupported accuracy.
+- Keep the three missions in order. Do not start final release audit item 5 or Nakshatra Shop.
+- Once the three missions are complete, the next planned feature is the palm scanner / palm reader.
