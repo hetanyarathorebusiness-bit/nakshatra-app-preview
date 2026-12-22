@@ -1,6 +1,7 @@
 from datetime import date, time
 import asyncio
 import re
+import math
 from io import BytesIO
 
 from pypdf import PdfReader
@@ -310,3 +311,79 @@ def test_hindi_report_topic_contexts_are_localised():
     assert "ग्रह-स्थिति सारांश" in generated[4]["content"]
     combined = " ".join(page["title"] + " " + page["content"] for page in generated)
     assert not re.search(r"\b[A-Za-z]{3,}\b", combined)
+
+
+
+def _independent_tropical_ascendant(jd_ut, latitude, longitude):
+    # Independent approximate spherical-astronomy solution: compute GMST,
+    # mean obliquity, transform ecliptic points to RA/Dec, then solve the
+    # eastern horizon crossing numerically (negative hour angle = rising).
+    centuries = (jd_ut - 2451545.0) / 36525.0
+    gmst = (
+        280.46061837
+        + 360.98564736629 * (jd_ut - 2451545.0)
+        + 0.000387933 * centuries**2
+        - centuries**3 / 38710000.0
+    ) % 360.0
+    local_sidereal = math.radians((gmst + longitude) % 360.0)
+    obliquity = math.radians(
+        23.439291 - 0.0130042 * centuries
+        - 1.64e-7 * centuries**2 + 5.04e-7 * centuries**3
+    )
+    phi = math.radians(latitude)
+
+    def horizon_value(ecliptic_longitude):
+        lam = math.radians(ecliptic_longitude)
+        right_ascension = math.atan2(
+            math.cos(obliquity) * math.sin(lam), math.cos(lam)
+        )
+        declination = math.asin(math.sin(obliquity) * math.sin(lam))
+        hour_angle = (local_sidereal - right_ascension + math.pi) % (2 * math.pi) - math.pi
+        altitude_sine = (
+            math.sin(phi) * math.sin(declination)
+            + math.cos(phi) * math.cos(declination) * math.cos(hour_angle)
+        )
+        return altitude_sine, hour_angle
+
+    previous_lon = 0.0
+    previous_value, _ = horizon_value(previous_lon)
+    for index in range(1, 3601):
+        current_lon = index / 10.0
+        current_value, _ = horizon_value(current_lon)
+        if previous_value * current_value < 0:
+            low, high = previous_lon, current_lon
+            low_value = previous_value
+            for _ in range(48):
+                middle = (low + high) / 2
+                middle_value, _ = horizon_value(middle)
+                if low_value * middle_value > 0:
+                    low, low_value = middle, middle_value
+                else:
+                    high = middle
+            root = (low + high) / 2
+            _, hour_angle = horizon_value(root)
+            if hour_angle < 0:
+                return root
+        previous_lon, previous_value = current_lon, current_value
+    raise AssertionError("Could not identify the eastern ecliptic horizon crossing")
+
+
+@pytest.mark.parametrize(
+    "jd_ut,latitude,longitude",
+    [
+        (swe.julday(2007, 4, 24, 4 + 51 / 60), 26.4499, 74.6399),
+        (swe.julday(2024, 3, 10, 7.5), 40.7128, -74.0060),
+        (swe.julday(2024, 10, 5, 16.5), -33.8688, 151.2093),
+    ],
+)
+def test_tropical_ascendant_matches_independent_horizon_geometry(
+    jd_ut, latitude, longitude
+):
+    _, ascmc = swe.houses_ex(jd_ut, latitude, longitude, b"P")
+    independently_calculated = _independent_tropical_ascendant(
+        jd_ut, latitude, longitude
+    )
+    difference = abs((ascmc[0] - independently_calculated + 180) % 360 - 180)
+    # Mean sidereal time/obliquity approximation is intentionally independent
+    # but less precise than Swiss Ephemeris' full nutation model.
+    assert difference < 0.005
