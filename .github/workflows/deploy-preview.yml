@@ -45,6 +45,43 @@ jobs:
           done
           echo "Backend health check failed or Rishi secrets are missing. Preview will not be published as a working app."
           exit 1
+      - name: Smoke-test chart calculation and Rishi response
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
+        run: |
+          node <<'NODE'
+          const base = process.env.EXPO_PUBLIC_API_URL.replace(/\\/$/, '');
+          const chartResponse = await fetch(`${base}/api/chart`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'Nakshatra Preview Test',
+              birth_date: '1995-05-17',
+              birth_time: '12:00:00',
+              place: 'Jaipur, Rajasthan, India',
+              latitude: 26.9124,
+              longitude: 75.7873,
+              timezone: 'Asia/Kolkata'
+            })
+          });
+          const chartResult = await chartResponse.json();
+          if (!chartResponse.ok) throw new Error('Chart calculation failed: ' + JSON.stringify(chartResult));
+          const rishiResponse = await fetch(`${base}/api/rishi`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: 'What chart factors should I explore for career and work?',
+              chart: chartResult.chart,
+              chart_signature: chartResult.signature,
+              language: 'en',
+              history: []
+            })
+          });
+          const reading = await rishiResponse.json();
+          if (!rishiResponse.ok) throw new Error('Rishi failed: ' + JSON.stringify(reading));
+          if (!reading.answer || !reading.grounded_in_chart) throw new Error('Rishi did not return a chart-grounded answer.');
+          console.log('Rishi smoke test passed. Mode:', reading.model, 'Answer length:', reading.answer.length);
+          NODE
       - name: Export web app
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
