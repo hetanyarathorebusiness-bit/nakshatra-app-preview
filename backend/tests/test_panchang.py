@@ -99,4 +99,21 @@ def test_panchang_spot_check_against_published_jaipur_reference():
     }
     for limb, reference_time in expected.items():
         actual = datetime.fromisoformat(result["ends_at"][limb])
-        assert abs((actual - reference_time).total_seconds()) <= 15 * 60
+        assert abs((actual - reference_time).total_seconds()) <= 2 * 60
+
+    expected_windows = {
+        "rahu_kaal": ("15:01", "16:20"),
+        "yamaganda": ("09:48", "11:06"),
+        "gulika_kaal": ("12:25", "13:43"),
+        "abhijit_muhurta": ("12:04", "12:46"),
+        "brahma_muhurta": ("05:23", "06:17"),
+    }
+    for key, (start_ref, end_ref) in expected_windows.items():
+        window = result["daily_timings"][key]
+        start_actual = datetime.fromisoformat(window["start"]).strftime("%H:%M")
+        end_actual = datetime.fromisoformat(window["end"]).strftime("%H:%M")
+        for actual_time, reference_time in ((start_actual, start_ref), (end_actual, end_ref)):
+            actual_minutes = int(actual_time[:2]) * 60 + int(actual_time[3:])
+            reference_minutes = int(reference_time[:2]) * 60 + int(reference_time[3:])
+            assert abs(actual_minutes - reference_minutes) <= 4
+
