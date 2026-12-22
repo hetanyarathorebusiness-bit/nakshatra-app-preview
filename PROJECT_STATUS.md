@@ -85,3 +85,40 @@ Nakshatra Shop was explicitly deferred until the main priorities above are compl
 - Remedies are cultural/reflection suggestions, not guaranteed outcomes.
 - Compatibility, transit and Panchang calculations have known tradition-specific limitations; keep disclosures visible.
 - No payment integration yet. When payment integration is actually reached, ask the user for their UPI QR and preferred bank-transfer details.
+
+
+## Resume verification checkpoint — 2026-12-23 (01:21 IST)
+
+### Current source and deployment
+- Active application repository: https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview
+- Private product/source repository: https://github.com/hetanyarathorebusiness-bit/project-nakshatra
+- Latest main branch commit observed: `013df77fe2caa9618a6d8cfb9f83c717f5584acf`.
+- Render backend service: `nakshatra-api-kj7c`, https://nakshatra-api-kj7c.onrender.com.
+- Manually deployed latest main commit after backend source commits had not auto-deployed. New Render deploy `dep-dcldc08u01pc73drajjg` is **live** on commit `013df77fe2caa9618a6d8cfb9f83c717f5584acf`.
+- Render logs immediately after deployment show repeated `GET /health` responses with HTTP 200 and successful application startup.
+- Do not treat health 200 as proof that every POST feature endpoint works. The successful frontend API smoke tests below ran before this latest deployment, against the previously live backend commit; repeat feature POST smoke tests against the new deployment when a workflow/run path is available.
+
+### CI and test results
+- Backend checks run `51150359009` on commit `1a6166322f59bae58d98f0c5e946158e38f8dda3`: **44 passed, 1 warning**. This includes the updated Rishi Hindi localisation fixture and backend regression suite.
+- A prior backend run `51149543644` failed because the Hindi Rishi localisation test fixture placed Moon in house 2 while the education-topic selector correctly focuses houses 4, 5 and 9. Commit `c13d88612dec62e14f63a16ab8916aaeb79ea080` corrected the fixture to place Moon in house 5; the later full backend run passed. Treat this as a test-fixture correction, not a confirmed production calculation defect.
+- Frontend preview workflow `51153416478` on commit `013df77fe2caa9618a6d8cfb9f83c717f5584acf`: **success**. Type-check, live API smoke-test steps, web export, mobile viewport QA, screenshot upload and GitHub Pages publish all completed successfully.
+- Frontend workflow's API smoke tests were performed before the latest Render deploy; re-run after the deploy before calling the new live backend fully verified.
+
+### PDF review — generated and visually inspected
+- Backend CI artifact `17587030198` contains English/Hindi 50-page and 200-page sample PDFs.
+- Structural inspection: exact requested page counts; every page has non-empty text; all pages have distinct extracted text; no blank pages.
+- Visual inspection of covers and selected interior/final pages found Devanagari rendering and no obvious clipping or blank-page defects.
+- Hindi samples contain Latin-script sample person/place names only (Test User, Jaipur, Rajasthan, India); no unexpected English prose was detected in extracted report text.
+- These are deterministic, chart-personalised report pages generated locally by `report_ai.py`; they are **not AI-authored generative interpretations**. Content density/editorial quality for a paid 200-page product still needs a deeper review.
+
+### Mobile viewport review
+- Frontend CI produced 21 viewport screenshots covering 320×640, 360×800 and 412×915, with English/Hindi home, chart, Rishi, Panchang, reports and profile views represented.
+- Visual review found no obvious horizontal overflow or broken navigation in the inspected screenshots. Narrow-screen pages scroll beneath a fixed bottom navigation bar as expected.
+- This is browser viewport QA only. No physical Android device test has been completed; keyboard interaction and real-device PDF open/download still need verification.
+
+### Updated mission status and exact next work
+1. **Hindi localisation — in progress:** Continue exhaustive UI/API/PDF language audit. Add proper English optional remedy options (currently Hindi-only optional options are omitted in English mode). Recheck backend error messages and mixed-script labels. Repeat live POST smoke tests after the latest deploy.
+2. **Calculation and Rishi validation — in progress:** Current calculation documentation describes Swiss Ephemeris/Lahiri, mean Rahu and opposite Ketu, whole-sign houses, D9 and Vimshottari implementation, plus known limitations. Independent validation remains narrow: one Mars/JPL Horizons fixture and one Jaipur Panchang spot-check. Add more multi-body/multi-epoch references and boundary tests. Preserve the documented Brahma Muhurta discrepancy; do not claim a universal regional convention. Rishi is deterministic rule-based unless an OpenAI key is configured; do not claim unrestricted generative AI.
+3. **Android-first QA — in progress:** Automated viewport screenshots reviewed. Still test keyboard behavior, form submission, language switching, scrolling, chart/Rishi flows and PDF opening/downloading on a real Android device when available. Clearly disclose if physical-device testing is unavailable.
+4. Update this file again with final mission outcomes. Do not begin final release audit item 5 or Nakshatra Shop until these missions are complete.
+
