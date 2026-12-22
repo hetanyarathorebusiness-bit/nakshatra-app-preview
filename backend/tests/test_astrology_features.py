@@ -124,3 +124,20 @@ def test_gana_exception_uses_both_rasi_and_navamsa_lord_friendship_in_role_order
     assert gana["score"] == 5
     assert result["dosha_indicators"]["gana"] is True
     assert result["dosha_indicators"]["gana_cancelled"] is True
+
+
+def test_bhakoot_exception_requires_friendly_rasi_lords_and_different_nadi():
+    a = chart("Aries", 4)
+    b = chart("Leo", 5)
+    result = compatibility(a, b, "groom")
+    assert next(item for item in result["factors"] if item["name"] == "Bhakoot")["score"] == 0
+    assert result["dosha_indicators"]["bhakoot"] is True
+    assert any("Bhakoot exception" in item for item in result["traditional_exceptions"])
+
+
+def test_nadi_exception_is_reported_for_same_rasi_different_stars():
+    a = chart("Aries", 1)
+    b = chart("Aries", 6)
+    result = compatibility(a, b, "groom")
+    assert next(item for item in result["factors"] if item["name"] == "Nadi")["score"] == 0
+    assert any("Nadi exception" in item for item in result["traditional_exceptions"])
