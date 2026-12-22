@@ -69,9 +69,10 @@ def _offline_answer(data):
         p=planets.get(name)
         if p and p.get("sign"):
             found.append((name,p))
+    # Do not relabel arbitrary placements as topic-relevant when none occupy
+    # the houses selected for this question. A sparse answer is safer than a
+    # confident but misleading association.
     focus=[(n,p) for n,p in found if p.get("whole_sign_house") in relevant]
-    if not focus:
-        focus=found[:3]
     house_meanings_en={1:"identity, initiative and self-presentation",2:"family resources, speech and values",3:"communication, effort and practical courage",4:"home, roots and emotional foundations",5:"learning, creativity and discernment",6:"work routines, service and daily discipline",7:"partnerships, agreements and cooperation",8:"change, shared resources and deeper research",9:"beliefs, mentors and higher learning",10:"career, responsibility and public contribution",11:"networks, communities and long-term aims",12:"rest, retreat, expenses and letting go"}
     house_meanings_hi={1:"व्यक्तित्व, पहल और अपनी बात रखने का तरीका",2:"परिवार, संसाधन, वाणी और मूल्य",3:"संवाद, प्रयास और व्यावहारिक साहस",4:"घर, जड़ें और भावनात्मक आधार",5:"सीखना, रचनात्मकता और विवेक",6:"काम की दिनचर्या, सेवा और अनुशासन",7:"साझेदारी, समझौते और सहयोग",8:"परिवर्तन, साझा संसाधन और गहन शोध",9:"मान्यताएँ, मार्गदर्शक और उच्च शिक्षा",10:"करियर, जिम्मेदारी और सार्वजनिक योगदान",11:"संपर्क, समुदाय और दीर्घकालिक लक्ष्य",12:"विश्राम, एकांत, खर्च और त्याग"}
     planet_meanings_en={"Sun":"purpose, confidence and leadership","Moon":"emotional rhythms and belonging","Mars":"initiative, energy and boundaries","Mercury":"learning, analysis and communication","Jupiter":"growth, guidance and meaning","Venus":"relationships, harmony and creativity","Saturn":"structure, patience and responsibility","Rahu":"ambition and unfamiliar experiences","Ketu":"detachment and focused reflection"}
@@ -92,7 +93,10 @@ def _offline_answer(data):
         lines=["नमस्ते। मैं आपके प्रश्न को आपकी गणना की गई कुंडली के संदर्भ में समझ रहा हूँ। यह सामान्य राशि-फल नहीं है।",
           f"आपका लग्न {_sign(lagna.get('sign'),language)} है और चंद्र राशि {_sign(moon.get('sign'),language)} है।",
           f"आपके प्रश्न का विषय {topic_label} है। इससे जुड़े कुंडली संकेत:"]
-        lines += [placement(n,p) for n,p in focus[:4]]
+        if focus:
+            lines += [placement(n,p) for n,p in focus[:4]]
+        else:
+            lines.append("इस विषय के लिए चुने गए भावों में कोई ग्रह-स्थिति उपलब्ध कुंडली में दर्ज नहीं है। इसलिए असंबंधित ग्रहों को इस प्रश्न का प्रत्यक्ष प्रमाण नहीं बताऊँगा। लग्न और चंद्र राशि केवल व्यापक संदर्भ देते हैं।")
         for n,p in focus[:3]:
             h=p.get("whole_sign_house")
             if isinstance(h,int) and 1<=h<=12:
@@ -116,7 +120,10 @@ def _offline_answer(data):
         lines=[f"Namaste. You asked: “{question}”. I’m answering from your calculated birth chart, not a generic sign forecast.",
           f"Your ascendant is {_sign(lagna.get('sign'),language)} and your Moon sign is {_sign(moon.get('sign'),language)}.",
           f"The focus is {topic_label}. The chart factors most relevant to that topic are:"]
-        lines += [placement(n,p) for n,p in focus[:4]]
+        if focus:
+            lines += [placement(n,p) for n,p in focus[:4]]
+        else:
+            lines.append("No planet is recorded in the houses selected for this topic in the supplied chart. I will not present unrelated placements as direct evidence for this question; the ascendant and Moon sign are broad context only.")
         for n,p in focus[:3]:
             h=p.get("whole_sign_house")
             if isinstance(h,int) and 1<=h<=12:
