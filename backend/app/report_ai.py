@@ -138,7 +138,7 @@ def _page_text(data, page_no, topic, planet, angle, variant):
           f"Balanced application: compare this theme with your actual circumstances, skills, relationships and choices. If a placement sounds difficult, do not treat it as fear, fate or a fixed outcome. Small measurable actions and periodic review are more useful than fatalistic conclusions.",
           f"Questions for reflection: what is already working well in this life area? Which habit would improve it? What information is still missing? Which decision can be improved through evidence, discussion and lived experience? These questions turn symbolic interpretation into practical self-reflection."
         ]
-    return "\\n\\n".join([openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
+    return "\n\n".join([openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
 
 async def generate_report_pages(data):
     """Generate distinct, chart-grounded pages locally; no API key or network call."""
