@@ -291,7 +291,7 @@ export default function App() {
         <View><Text style={s.brand}>✦ {lang === 'hi' ? 'नक्षत्र' : 'NAKSHATRA'}</Text><Text style={s.tag}>{t.greeting}</Text></View>
         <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'अंग्रेज़ी'}</Text></TouchableOpacity>
       </View>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
         <Animated.View style={{ opacity: screenOpacity, transform: [{ translateY: screenOffset }] }}>
         {tab === 'home' ? <>
@@ -475,14 +475,14 @@ const s = StyleSheet.create({
   top: { backgroundColor: C.ink, paddingHorizontal: 22, paddingTop: 14, paddingBottom: 17, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { color: C.gold, fontSize: 17, fontWeight: '800', letterSpacing: 3 },
   tag: { color: '#F0DCCB', fontSize: 9, letterSpacing: 2, marginTop: 5 },
-  lang: { borderWidth: 1, borderColor: '#A85B45', borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
+  lang: { borderWidth: 1, borderColor: '#A85B45', borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7, minHeight: 44, justifyContent: 'center' },
   langText: { color: C.gold, fontWeight: '700' },
   content: { padding: 20, paddingBottom: 30 },
   hero: { backgroundColor: C.ink, borderRadius: 22, padding: 23, minHeight: 275, overflow: 'hidden', marginBottom: 27 },
   eyebrow: { color: C.gold, fontSize: 10, letterSpacing: 2, fontWeight: '700' },
   heroTitle: { color: C.white, fontSize: 29, fontWeight: '700', lineHeight: 36, marginTop: 17, maxWidth: 260 },
   heroSub: { color: '#F3DDC8', fontSize: 13, lineHeight: 20, marginTop: 10, maxWidth: 255 },
-  primary: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 17, alignSelf: 'flex-start', marginTop: 20 },
+  primary: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 17, minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 20 },
   primaryText: { color: C.ink, fontSize: 13, fontWeight: '800' },
   orbit: { position: 'absolute', right: -28, bottom: -55, width: 140, height: 140, borderRadius: 80, borderWidth: 1, borderColor: '#A85B45', opacity: 0.55, alignItems: 'center', justifyContent: 'center' },
   orbitText: { color: C.gold, fontSize: 46 },
@@ -521,7 +521,7 @@ const s = StyleSheet.create({
   planName: { color: C.ink, fontSize: 14, fontWeight: '800', flex: 1, paddingRight: 8 },
   planPrice: { color: '#A64B25', fontSize: 22, fontWeight: '800' },
   planDesc: { color: C.muted, fontSize: 11, lineHeight: 17, marginTop: 8 },
-  method: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, marginTop: 8 },
+  method: { borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, minHeight: 44, justifyContent: 'center', marginTop: 8 },
   methodSelected: { borderColor: '#A64B25', backgroundColor: '#FCE8D1' },
   methodText: { color: C.ink, fontSize: 13, fontWeight: '700' },
   demoText: { color: '#9C4A27', fontSize: 11, fontWeight: '700', marginTop: 15 },
@@ -530,7 +530,7 @@ const s = StyleSheet.create({
   panelSub: { fontSize: 13, color: C.muted, lineHeight: 20, marginTop: 8, marginBottom: 12 },
   input: { borderBottomWidth: 1, borderColor: C.line, paddingTop: 13, paddingBottom: 9 },
   inputLabel: { fontSize: 12, fontWeight: '700', color: C.ink },
-  textInput: { color: C.ink, fontSize: 14, paddingVertical: 7 },
+  textInput: { color: C.ink, fontSize: 14, paddingVertical: 7, minHeight: 44 },
   hint: { fontSize: 10, color: '#A18B80' },
   error: { color: '#B23A32', fontSize: 12, marginTop: 12 },
   reviewRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.line },
@@ -538,7 +538,7 @@ const s = StyleSheet.create({
   reviewValue: { fontSize: 15, color: C.ink, fontWeight: '700' },
   status: { backgroundColor: '#F8E4CE', borderRadius: 8, padding: 10, alignSelf: 'flex-start', marginTop: 17 },
   statusText: { color: '#9C4A27', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  secondary: { borderWidth: 1, borderColor: C.gold, borderRadius: 10, padding: 12, alignSelf: 'flex-start', marginTop: 16 },
+  secondary: { borderWidth: 1, borderColor: C.gold, borderRadius: 10, padding: 12, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 16 },
   secondaryText: { color: C.ink, fontWeight: '700', fontSize: 12 },
   notice: { backgroundColor: C.navy, padding: 14, borderRadius: 12, marginTop: 15 },
   noticeText: { color: C.white, fontSize: 12 },
@@ -547,7 +547,7 @@ const s = StyleSheet.create({
   profileName: { color: C.ink, fontSize: 18, fontWeight: '800', textAlign: 'center', marginTop: 10 },
   profileEmail: { color: C.muted, fontSize: 10, textAlign: 'center', marginTop: 4 },
   profileSection: { marginTop: 22, paddingTop: 17, borderTopWidth: 1, borderTopColor: C.line },
-  profileLink: { backgroundColor: '#FFF8EF', borderWidth: 1, borderColor: C.line, borderRadius: 11, padding: 13, marginTop: 9 },
+  profileLink: { backgroundColor: '#FFF8EF', borderWidth: 1, borderColor: C.line, borderRadius: 11, padding: 13, minHeight: 48, justifyContent: 'center', marginTop: 9 }
   profileLinkTitle: { color: C.ink, fontSize: 13, fontWeight: '800' },
   profileLinkSub: { color: C.muted, fontSize: 10, marginTop: 5 }
 });
