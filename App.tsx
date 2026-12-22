@@ -8,6 +8,14 @@ type BirthDetails = { name: string; date: string; time: string; place: string };
 type ReportPlan = 'short' | 'detailed';
 type PayMethod = 'UPI' | 'Card' | 'Netbanking';
 
+type GuidedAnswer = { question: string; answer: string };
+const guidedQuestions = [
+  { title: 'What would you like Rishi to focus on?', options: ['Career, work & business', 'Love, marriage & relationships', 'Education, skills & direction', 'Overall life path'] },
+  { title: 'Which part matters most right now?', options: ['Understand my strengths', 'Find challenges and patterns', 'Explore timing and upcoming periods', 'Practical guidance and traditional remedies'] },
+  { title: 'What time horizon should Rishi consider?', options: ['The next 3–6 months', 'The next 1–2 years', 'The next 3–5 years', 'My overall life themes'] },
+  { title: 'How would you like your reading?', options: ['Simple and direct', 'Detailed with chart explanations', 'Balanced: insight plus practical steps', 'Traditional Vedic interpretation'] }
+];
+
 const copy = {
   en: {
     greeting: 'YOUR COSMIC COMPANION', title: 'Discover what the stars\nhave written.',
@@ -93,6 +101,11 @@ export default function App() {
   const [payMethod, setPayMethod] = useState<PayMethod>('UPI');
   const [checkoutMessage, setCheckoutMessage] = useState('');
   const [rishiInput, setRishiInput] = useState('');
+  const [guidedMode, setGuidedMode] = useState(false);
+  const [guidedStep, setGuidedStep] = useState(0);
+  const [guidedAnswers, setGuidedAnswers] = useState<GuidedAnswer[]>([]);
+  const [guidedBusy, setGuidedBusy] = useState(false);
+
   const [rishiMessages, setRishiMessages] = useState<string[]>(['Namaste. I’m Rishi, your Vedic astrology guide. Start by sharing your birth date, exact birth time and birthplace in the Kundli section, then tell me what you would like to explore. I will clearly distinguish verified chart data from interpretation.']);
   const [chartData, setChartData] = useState<any>(null);
   const [apiBusy, setApiBusy] = useState(false);
@@ -251,7 +264,38 @@ export default function App() {
           <Text style={s.panelTitle}>Meet Rishi</Text>
           <Text style={s.panelSub}>Ask about your Rashi, Kundli, Nakshatra, career, relationships, education or life decisions.</Text>
           <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>{API_BASE_URL ? 'Connected to the Nakshatra API. Rishi uses your signed chart data for personalised responses.' : 'Preview mode: Rishi’s chat interface is ready. Configure EXPO_PUBLIC_API_URL after backend deployment to enable live AI responses.'}</Text></View>
-          {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
+          <View style={s.planCard}>
+            <Text style={s.inputLabel}>CHOOSE YOUR EXPERIENCE</Text>
+            <Text style={s.planDesc}>Chat freely with Rishi, or answer a short guided interview to shape a personalised Kundli reading.</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              <TouchableOpacity style={[s.method, !guidedMode && s.methodSelected]} onPress={() => setGuidedMode(false)}><Text style={s.methodText}>Free chat</Text></TouchableOpacity>
+              <TouchableOpacity style={[s.method, guidedMode && s.methodSelected]} onPress={() => { setGuidedMode(true); setGuidedStep(0); setGuidedAnswers([]); }}><Text style={s.methodText}>ABCD guided reading</Text></TouchableOpacity>
+            </View>
+          </View>
+          {guidedMode && <View style={s.planCard}>
+            <Text style={s.panelEyebrow}>RISHI'S PERSONAL READING • {guidedStep + 1} OF {guidedQuestions.length}</Text>
+            <Text style={s.panelTitle}>{guidedQuestions[guidedStep].title}</Text>
+            <Text style={s.panelSub}>Choose the option that fits you best.</Text>
+            {guidedQuestions[guidedStep].options.map((option, index) => <TouchableOpacity key={option} style={[s.method, guidedAnswers[guidedStep]?.answer === option && s.methodSelected]} onPress={() => setGuidedAnswers(current => { const next = current.slice(0, guidedStep); next[guidedStep] = { question: guidedQuestions[guidedStep].title, answer: option }; return next; })}>
+              <Text style={s.methodText}>{String.fromCharCode(65 + index)}.  {option}</Text>
+            </TouchableOpacity>)}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {guidedStep > 0 && <TouchableOpacity style={s.secondary} onPress={() => setGuidedStep(step => step - 1)}><Text style={s.secondaryText}>← Back</Text></TouchableOpacity>}
+              {guidedStep < guidedQuestions.length - 1 ? <TouchableOpacity disabled={!guidedAnswers[guidedStep]} style={[s.primary, !guidedAnswers[guidedStep] && { opacity: 0.45 }]} onPress={() => setGuidedStep(step => step + 1)}><Text style={s.primaryText}>Next question →</Text></TouchableOpacity> :
+              <TouchableOpacity disabled={guidedAnswers.length !== guidedQuestions.length || guidedBusy || !chartData} style={[s.primary, (guidedAnswers.length !== guidedQuestions.length || guidedBusy || !chartData) && { opacity: 0.45 }]} onPress={async () => {
+                if (!API_BASE_URL || !chartData?.chart || !chartData?.signature) { setApiError('Calculate your Kundli first and connect the live backend to receive a chart-based reading.'); return; }
+                const prompt = 'Create my personalised Vedic Kundli reading using my calculated chart and these interview answers. Explain the chart factors behind each interpretation, distinguish traditional interpretation from certainty, and give practical guidance. My answers:\\n' + guidedAnswers.map((a, i) => (i + 1) + '. ' + a.question + ' ' + a.answer).join('\\n');
+                setGuidedBusy(true); setApiError('');
+                try {
+                  const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: [] }) });
+                  const result = await response.json(); if (!response.ok) throw new Error(result.detail || 'Rishi could not prepare your reading.');
+                  setRishiMessages(current => [...current, 'My guided reading preferences: ' + guidedAnswers.map(a => a.answer).join('; '), result.answer]);
+                } catch (e: any) { setApiError(e?.message || 'Could not reach Rishi.'); } finally { setGuidedBusy(false); }
+              }}><Text style={s.primaryText}>{guidedBusy ? 'Preparing your reading…' : 'Generate my Kundli reading →'}</Text></TouchableOpacity>}
+            </View>
+            {!chartData && <Text style={s.hint}>First calculate your birth chart in the Kundli tab. Your answers guide the interpretation; birth data powers the actual chart.</Text>}
+          </View>}
+                    {rishiMessages.map((message, index) => <View key={index} style={[s.rishiBubble, index === 0 ? s.rishiReply : s.rishiUser]}><Text style={s.rishiMessage}>{message}</Text></View>)}
           <Text style={s.inputLabel}>What would you like to ask Rishi?</Text>
           <TextInput value={rishiInput} onChangeText={setRishiInput} placeholder="e.g. What does my 10th house say about career?" placeholderTextColor="#A0A1A7" multiline style={[s.textInput, s.rishiInput]} />
           {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
