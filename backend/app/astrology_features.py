@@ -55,8 +55,8 @@ NADI = [
 # Correct traditional Nadi group sequence, explicitly enumerated by star.
 NADI = [
  "Adi","Madhya","Antya","Madhya","Madhya","Adi","Adi","Adi","Antya",
- "Antya","Antya","Adi","Madhya","Antya","Antya","Antya","Adi","Adi",
- "Adi","Madhya","Antya","Madhya","Madhya","Adi","Adi","Madhya","Antya"
+ "Antya","Madhya","Adi","Adi","Madhya","Antya","Antya","Madhya","Adi",
+ "Adi","Madhya","Antya","Antya","Madhya","Adi","Adi","Madhya","Antya"
 ]
 FRIEND = {
  "Sun":{"Moon","Mars","Jupiter"},"Moon":{"Sun","Mercury"},"Mars":{"Sun","Moon","Jupiter"},
@@ -133,12 +133,43 @@ def horoscope(chart):
         p=planets.get(name,{})
         if p:
             themes.append({"planet":name,"sign":p.get("sign"),"house":p.get("whole_sign_house"),"nakshatra":p.get("nakshatra"),"retrograde":p.get("retrograde",False)})
+    now=datetime.now(timezone.utc)
+    dasha=chart.get("vimshottari_dasha",{})
+    active_md=None
+    active_ad=None
+    for md in dasha.get("mahadashas",[]):
+        try:
+            md_start=datetime.fromisoformat(md["start"]).astimezone(timezone.utc)
+            md_end=datetime.fromisoformat(md["end"]).astimezone(timezone.utc)
+        except (KeyError,ValueError,TypeError):
+            continue
+        if md_start <= now < md_end:
+            active_md=md
+            for ad in md.get("antardashas",[]):
+                try:
+                    ad_start=datetime.fromisoformat(ad["start"]).astimezone(timezone.utc)
+                    ad_end=datetime.fromisoformat(ad["end"]).astimezone(timezone.utc)
+                except (KeyError,ValueError,TypeError):
+                    continue
+                if ad_start <= now < ad_end:
+                    active_ad=ad
+                    break
+            break
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    jd=swe.julday(now.year,now.month,now.day,now.hour+now.minute/60+now.second/3600)
+    body_ids={"Sun":swe.SUN,"Moon":swe.MOON,"Mars":swe.MARS,"Mercury":swe.MERCURY,"Jupiter":swe.JUPITER,"Venus":swe.VENUS,"Saturn":swe.SATURN}
+    transits={}
+    for body,body_id in body_ids.items():
+        position=swe.calc_ut(jd,body_id,swe.FLG_SWIEPH|swe.FLG_SIDEREAL|swe.FLG_SPEED)[0]
+        transits[body]={"sign":SIGNS[int((position[0]%360)//30)],"longitude":round(position[0]%360,5),"retrograde":position[3]<0}
     return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
       "lagna":lagna.get("sign"),"themes":themes,
       "dasha_at_birth":dasha.get("mahadasha_at_birth"),
-      "interpretation":"Traditional Vedic themes are offered as reflection, not certain predictions. This is a natal-chart overview; current transits and running dasha timing are not yet included.",
+      "running_dasha":{"mahadasha":active_md.get("lord") if active_md else None,"antardasha":active_ad.get("lord") if active_ad else None,"mahadasha_end":active_md.get("end") if active_md else None,"antardasha_end":active_ad.get("end") if active_ad else None},
+      "current_transits":transits,"transit_as_of_utc":now.isoformat(),
+      "interpretation":"Traditional Vedic themes are offered as reflection, not certain predictions. Transits are current sidereal geocentric sign placements; this summary does not yet calculate transit aspects, gochara rules, or event-specific timing.",
       "guidance":["Use the chart as a reflective framework, not as a substitute for your own judgment.","Timing forecasts require a validated running dasha and transit calculation.","Turn any insight into a practical step you can evaluate in real life."]
     }
 
