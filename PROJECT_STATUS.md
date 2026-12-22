@@ -199,7 +199,7 @@ The mission boundaries remain unchanged: calculation validation is still partial
 - Backend run `51160651440` on commit `723318272785dc0c9a9f1bfc3d1bcc3bea8dfa14`: **65 passed, 1 warning**. Added independent Venus comparison against the 2016 Astronomical Almanac example and a historical 1800 Mars fixture, alongside the existing 2016 Mars fixture.
 - Backend run `51161095203` on commit `de6ae2b25edb21ffd478d685d794843164f2354e`: **70 passed, 1 warning**, including independent tropical ascendant checks using horizon geometry at three locations.
 - Backend run `51161117951` on commit `a5fe5dd2b96b97313eeeab17ff26fc744e64fe32`: **71 passed, 1 warning**, including Nakshatra/Pada boundary and Antardasha partition checks.
-- An explicit Vimshottari timeline fixture was added for Moon at 42° (Rohini, 15% elapsed; 8.5 years remaining). Its expected remaining Rahu Antardasha duration was corrected in commit `9f77c7dd6554404336624db2944f16ba2737e4be`. The final backend run `51161283769` is still in dependency setup; do not count this corrected fixture as verified until that run completes successfully.
+- An explicit Vimshottari timeline fixture was added for Moon at 42° (Rohini, 15% elapsed; 8.5 years remaining). Its expected remaining Rahu Antardasha duration was corrected in commit `9f77c7dd6554404336624db2944f16ba2737e4be`. The final backend run `51161283769` on that commit completed successfully: **72 passed, 1 warning**. The corrected fixture is now verified by CI.
 - The calculation engine remains only partially independently validated. There are still no broad independent fixtures for every planet, every epoch, Lahiri ayanamsha, all D9 placements or all regional Panchang conventions.
 
 ### Mission status
