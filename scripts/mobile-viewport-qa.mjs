@@ -141,6 +141,10 @@ try {
     if (await panchang.count()) {
       await panchang.click();
       await page.waitForTimeout(250);
+      if (!(await page.getByText("गणनाएँ और पारंपरिक व्याख्याएँ अलग-अलग दिखाई जाती हैं। परिणाम निश्चित भविष्यवाणी नहीं हैं।", { exact: true }).count())) failures.push(size.name + " Hindi feature disclaimer missing on Panchang");
+      if (await page.getByText("Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.", { exact: true }).count()) failures.push(size.name + " English feature disclaimer leaked into Hindi Panchang");
+      if (!(await page.getByText("शहर / स्थान", { exact: true }).count())) failures.push(size.name + " Hindi Panchang place label missing");
+      if (!(await page.getByText("तिथि (वर्ष-महीना-दिन)", { exact: true }).count())) failures.push(size.name + " Hindi Panchang date label missing");
       await checkOverflow("panchang-feature");
       await page.screenshot({ path: path.join(output, size.name + "-panchang.png"), fullPage: true });
     } else {
@@ -174,6 +178,8 @@ try {
       for (const label of ["पहला व्यक्ति वर के रूप में", "पहला व्यक्ति वधू के रूप में"]) {
         if (!(await page.getByText(label, { exact: true }).count())) failures.push(size.name + " Hindi compatibility role option missing: " + label);
       }
+      if (!(await page.getByText("दूसरे व्यक्ति का नाम", { exact: true }).count())) failures.push(size.name + " Hindi second-person name label missing");
+      if (await page.getByText("Second person’s name", { exact: true }).count()) failures.push(size.name + " English compatibility label leaked into Hindi mode");
       const secondName = page.getByPlaceholder("पूरा नाम");
       const secondDate = page.getByPlaceholder("दिन/महीना/वर्ष");
       const secondTime = page.getByPlaceholder("22:21");
