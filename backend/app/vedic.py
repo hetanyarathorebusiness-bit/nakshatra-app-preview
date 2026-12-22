@@ -76,7 +76,9 @@ def build_chart(data):
     # Ascendant is computed in the sidereal zodiac. Whole-sign houses are
     # derived from the sidereal ascendant sign, a common Jyotish convention.
     _,ascmc=swe.houses_ex(jd,data["latitude"],data["longitude"],b'P')
-    ayan=swe.get_ayanamsa_ut(jd)
+    # Match the true Lahiri ayanamsa used by calc_ut(..., FLG_SIDEREAL); the
+    # plain get_ayanamsa_ut() returns mean ayanamsa and offsets the Lagna.
+    _,ayan=swe.get_ayanamsa_ex_ut(jd,swe.FLG_SWIEPH)
     asc_lon=(ascmc[0]-ayan)%360
     asc=detail(asc_lon)
     asc_sign=int(asc_lon//30)
