@@ -29,6 +29,7 @@ def test_panchang_day_and_timings_are_location_aware():
     next_sunrise = datetime.fromisoformat(result["next_sunrise"])
     assert result["ayanamsa"] == "Lahiri (Chitrapaksha)"
     assert result["day_definition"] == "Sunrise to next sunrise"
+    assert "moonrise" in result and "moonset" in result
     assert sunrise.tzinfo is not None and sunrise.utcoffset() == tz.utcoffset(sunrise)
     assert sunrise < sunset < next_sunrise
     assert set(result["limbs"]) >= {"tithi", "nakshatra", "yoga", "karana"}
