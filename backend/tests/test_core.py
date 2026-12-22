@@ -76,3 +76,51 @@ def test_birth_timezone_rejects_ambiguous_daylight_saving_time():
 def test_birth_timezone_preserves_unambiguous_local_wall_time():
     local = _birth_local_datetime(date(2024, 11, 3), time(3, 30), "America/New_York")
     assert local.isoformat() == "2024-11-03T03:30:00-05:00"
+
+
+@pytest.mark.parametrize(
+    "birth_date,birth_time,place,latitude,longitude,timezone",
+    [
+        (date(2026, 12, 22), time(10, 21), "Ajmer", 26.4499, 74.6399, "Asia/Kolkata"),
+        (date(2024, 3, 10), time(3, 30), "New York", 40.7128, -74.0060, "America/New_York"),
+        (date(2024, 10, 6), time(3, 30), "Sydney", -33.8688, 151.2093, "Australia/Sydney"),
+    ],
+)
+def test_chart_timezone_and_planetary_invariants_across_locations(
+    birth_date, birth_time, place, latitude, longitude, timezone
+):
+    data = {
+        **SAMPLE,
+        "birth_date": birth_date,
+        "birth_time": birth_time,
+        "place": place,
+        "latitude": latitude,
+        "longitude": longitude,
+        "timezone": timezone,
+    }
+    chart = build_chart(data)
+    assert chart["birth"]["timezone"] == timezone
+    assert chart["birth"]["local_datetime"].endswith(
+        _birth_local_datetime(birth_date, birth_time, timezone).strftime("%z")[:3]
+        + ":" + _birth_local_datetime(birth_date, birth_time, timezone).strftime("%z")[3:]
+    )
+    asc_sign = chart["lagna_details"]["sign"]
+    sign_order = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+    asc_index = sign_order.index(asc_sign)
+    assert [h["sign"] for h in chart["houses"]] == [sign_order[(asc_index + i) % 12] for i in range(12)]
+    for name, planet in chart["planets"].items():
+        assert 0 <= planet["longitude"] < 360
+        assert 1 <= planet["nakshatra_index"] <= 27
+        assert 1 <= planet["pada"] <= 4
+        assert 1 <= planet["whole_sign_house"] <= 12
+    rahu = chart["planets"]["Rahu"]["longitude"]
+    ketu = chart["planets"]["Ketu"]["longitude"]
+    assert abs(((ketu - rahu) % 360) - 180) < 0.00001
+
+
+def test_chart_calculation_is_reproducible_for_identical_input():
+    first = build_chart(SAMPLE)
+    second = build_chart(SAMPLE)
+    assert first["lagna_details"] == second["lagna_details"]
+    assert first["planets"] == second["planets"]
+    assert first["houses"] == second["houses"]
