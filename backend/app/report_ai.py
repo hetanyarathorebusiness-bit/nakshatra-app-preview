@@ -94,7 +94,7 @@ def _format_dasha_datetime(value, hindi=False):
         return "उपलब्ध नहीं" if hindi else "not available"
     raw = str(value)
     formatted = raw[:16].replace("T", " ")
-    return _hi_digits(formatted) + (" स्थानीय समय" if hindi else " local time")
+    return (_hi_digits(formatted) if hindi else formatted) + (" स्थानीय समय" if hindi else " local time")
 
 
 def _topic_context(chart, topic_key, hindi=False):
