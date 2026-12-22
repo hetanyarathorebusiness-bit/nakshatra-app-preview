@@ -158,9 +158,9 @@ jobs:
           const pdfResponse = await fetch(base + '/api/reports/kundli.pdf', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              name: 'Preview Test', birth_date: '2000-01-01',
-              birth_time: '12:00:00', place: 'Test Location',
-              latitude: 0, longitude: 0, timezone: 'UTC',
+              name: 'Smoke Test', birth_date: '2000-01-01',
+              birth_time: '12:00:00', place: 'Jaipur, Rajasthan, India',
+              latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata',
               chart: signed.chart, chart_signature: signed.signature,
               pages: 50, language: 'hi'
             })
@@ -177,6 +177,26 @@ jobs:
             throw new Error('Live Hindi 50-page PDF response is missing a valid PDF header or sufficient content.');
           }
           console.log('Live Hindi 50-page PDF generation smoke test passed:', pdfBytes.length, 'bytes.');
+          const englishPdfResponse = await fetch(base + '/api/reports/kundli.pdf', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: 'Smoke Test', birth_date: '2000-01-01',
+              birth_time: '12:00:00', place: 'Jaipur, Rajasthan, India',
+              latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata',
+              chart: signed.chart, chart_signature: signed.signature,
+              pages: 50, language: 'en'
+            })
+          });
+          if (!englishPdfResponse.ok) throw new Error('Live English PDF generation failed: ' + await englishPdfResponse.text());
+          if (!englishPdfResponse.headers.get('content-type')?.includes('application/pdf') ||
+              !englishPdfResponse.headers.get('content-disposition')?.includes('50-pages.pdf')) {
+            throw new Error('Live English PDF endpoint returned invalid response headers.');
+          }
+          const englishPdfBytes = Buffer.from(await englishPdfResponse.arrayBuffer());
+          if (englishPdfBytes.subarray(0, 5).toString() !== '%PDF-' || englishPdfBytes.length < 50000) {
+            throw new Error('Live English 50-page PDF response is missing a valid PDF header or sufficient content.');
+          }
+          console.log('Live English 50-page PDF generation smoke test passed:', englishPdfBytes.length, 'bytes.');
           console.log('Panchang, horoscope, compatibility and bilingual remedies smoke tests passed.');
           NODE
       - name: Export web app
