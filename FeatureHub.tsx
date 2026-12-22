@@ -6,6 +6,8 @@ type Person = { name: string; date: string; time: string; place: string };
 
 export default function FeatureHub({ featureName, chartData, submitted, apiBaseUrl, onBack }: Props) {
   const [place, setPlace] = useState('Ajmer, Rajasthan, India');
+  const [panchangDate, setPanchangDate] = useState(() => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); });
+  const [personARole, setPersonARole] = useState<'groom'|'bride'>('groom');
   const [second, setSecond] = useState<Person>({name:'',date:'',time:'',place:''});
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState('');
@@ -30,11 +32,11 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     setBusy(true); setError(''); setResult(null);
     try {
       let data: any;
-      if (isPanchang) data = await call('/api/panchang/from-place',{day:new Date().toISOString().slice(0,10),place});
+      if (isPanchang) data = await call('/api/panchang/from-place',{day:panchangDate,place});
       else if (!chartData?.chart || !chartData?.signature) throw new Error('Calculate your birth chart first in the Kundli section.');
       else if (isMatch) {
         const other = await call('/api/chart/from-place',birthPayload(second));
-        data = await call('/api/compatibility',{chart_a:chartData.chart,signature_a:chartData.signature,chart_b:other.chart,signature_b:other.signature});
+        data = await call('/api/compatibility',{chart_a:chartData.chart,signature_a:chartData.signature,chart_b:other.chart,signature_b:other.signature,person_a_role:personARole});
       } else {
         const path = featureName.toLowerCase().includes('horoscope') ? '/api/horoscope' : '/api/remedies';
         data = await call(path,{chart:chartData.chart,chart_signature:chartData.signature});
@@ -55,9 +57,14 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     {isPanchang ? <>
       <Text style={{fontWeight:'700',color:'#57182B'}}>City / place</Text>
       <TextInput value={place} onChangeText={setPlace} placeholder="City, State, Country" style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
-      <Text style={{fontSize:10,color:'#806D68'}}>Uses the selected city's timezone and sunrise.</Text>
+      <Text style={{fontWeight:'700',color:'#57182B',marginTop:8}}>Date (YYYY-MM-DD)</Text>
+      <TextInput value={panchangDate} onChangeText={setPanchangDate} placeholder="2026-12-22" style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
+      <Text style={{fontSize:10,color:'#806D68'}}>Uses the selected city's timezone and Hindu sunrise convention.</Text>
     </> : isMatch ? <>
-      <Text style={{fontSize:12,color:'#806D68'}}>Person 1: {submitted?.name || 'Your saved chart'}. Calculate your own chart first, then enter person 2.</Text>
+      <Text style={{fontSize:12,color:'#806D68'}}>Person 1: {submitted?.name || 'Your saved chart'}. Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.</Text>
+      <View style={{flexDirection:'row',gap:8,marginTop:10}}>
+        {(['groom','bride'] as const).map(role=><TouchableOpacity key={role} onPress={()=>setPersonARole(role)} style={{padding:10,borderRadius:9,borderWidth:1,borderColor:personARole===role?'#A64B25':'#EBD8C5',backgroundColor:personARole===role?'#F8E7D2':'transparent'}}><Text style={{color:'#57182B',fontWeight:'700'}}>Person 1 as {role}</Text></TouchableOpacity>)}
+      </View>
       {field('name','Second person’s name','Full name')}
       {field('date','Date of birth','DD/MM/YYYY')}
       {field('time','Time of birth','10:21 AM')}
@@ -77,8 +84,12 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       </> : null}
       {result.themes ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Your chart themes</Text>
+        {line('CURRENT MAHADASHA',result.running_dasha?.mahadasha)}
+        {line('CURRENT ANTARDASHA',result.running_dasha?.antardasha)}
         {line('LAGNA',result.lagna)}{line('MOON SIGN',result.moon_sign)}{line('JANMA NAKSHATRA',result.moon_nakshatra)}
         {result.themes.map((p:any)=>line(p.planet,p.sign+' • House '+p.house+' • '+p.nakshatra))}
+        <Text style={{fontWeight:'800',color:'#57182B',marginTop:12}}>Current sidereal transits</Text>
+        {Object.entries(result.current_transits||{}).map(([name,v]:[string,any])=>line(name,v.sign+(v.retrograde?' • Retrograde':'')))}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{result.interpretation}</Text>
       </> : null}
       {result.items ? <>
@@ -87,9 +98,15 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{result.safety}</Text>
       </> : null}
       {result.factors ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Preliminary compatibility</Text>
-        {line('INDICATOR SCORE',result.score+' / '+result.maximum)}
-        {result.factors.map((p:any)=>line(p.name,p.score+'/'+p.maximum+' • '+p.note))}
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Ashtakoota • 36 Guna Milan</Text>
+        {line('TOTAL SCORE',result.score+' / '+result.maximum)}
+        {line('SCORING ORIENTATION',result.orientation?.person_a_role+' / '+result.orientation?.person_b_role)}
+        {result.factors.map((p:any)=>line(p.name,p.score+'/'+p.maximum+' • '+p.details))}
+        {line('BHAKOOT DOSHA INDICATOR',result.dosha_indicators?.bhakoot?'Flagged':'Not flagged')}
+        {line('NADI DOSHA INDICATOR',result.dosha_indicators?.nadi?'Flagged':'Not flagged')}
+        {line('PERSON 1 MANGLIK SCREEN',JSON.stringify(result.dosha_indicators?.manglik_person_a))}
+        {line('PERSON 2 MANGLIK SCREEN',JSON.stringify(result.dosha_indicators?.manglik_person_b))}
+        {result.traditional_exceptions?.map((v:string,i:number)=> <Text key={'e'+i} style={{fontSize:10,color:'#806D68',marginTop:8}}>• {v}</Text>)}
         {result.limitations.map((v:string,i:number)=> <Text key={i} style={{fontSize:10,color:'#806D68',marginTop:8}}>• {v}</Text>)}
       </> : null}
     </View> : null}
