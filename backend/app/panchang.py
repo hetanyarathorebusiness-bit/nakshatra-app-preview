@@ -84,8 +84,8 @@ def calculate_panchang(day: date, latitude: float, longitude: float, timezone_na
         "end":(sunrise + (sunset-sunrise)*8/15).isoformat()
     }
     brahma = {
-        "start":(next_sunrise-timedelta(minutes=96)).isoformat(),
-        "end":(next_sunrise-timedelta(minutes=48)).isoformat()
+        "start":(sunrise-timedelta(minutes=96)).isoformat(),
+        "end":(sunrise-timedelta(minutes=48)).isoformat()
     }
     return {
       "date":day.isoformat(),"place":place,"timezone":timezone_name,"method":"Drik-style astronomical calculation",
