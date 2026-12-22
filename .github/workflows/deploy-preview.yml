@@ -123,6 +123,7 @@ jobs:
             })
           });
           const englishFollowup = await englishFollowupResponse.json();
+          console.log('English Rishi follow-up diagnostic:', JSON.stringify({ model: englishFollowup.model, answer: englishFollowup.answer }));
           if (!englishFollowupResponse.ok || !englishFollowup.answer ||
               !englishFollowup.answer.includes('Following up on our earlier conversation') ||
               /[\\u0900-\\u097F]/.test(englishFollowup.answer)) {
