@@ -138,7 +138,7 @@ const HI: Record<string,string> = {
 'Invalid birth date.':'जन्म तिथि सही नहीं है।',
 'Backend connection is not configured.':'सेवा से जुड़ाव निर्धारित नहीं है।',
 'Birth time does not exist in this timezone because of a daylight-saving clock change.':'इस समय-क्षेत्र में घड़ी बदलने के कारण यह जन्म समय मौजूद नहीं है।',
-'Birth time is ambiguous in this timezone because clocks change. A precise UTC offset is required.':'घड़ी बदलने के कारण इस समय-क्षेत्र में जन्म समय के दो अर्थ हो सकते हैं। सही UTC अंतर आवश्यक है।'
+'Birth time is ambiguous in this timezone because clocks change. A precise UTC offset is required.':'घड़ी बदलने के कारण इस समय-क्षेत्र में जन्म समय के दो अर्थ हो सकते हैं। सही UTC अंतर आवश्यक है।',
 
 'Following up on our previous exchange: the earlier point should be read through the relevant house and the planet placed there, rather than as a stand-alone prediction.':'हमारी पिछली बातचीत को आगे बढ़ाते हुए, पहले बताए गए संकेत को संबंधित भाव और उसमें स्थित ग्रह के साथ समझना उपयोगी होगा; इसे अलग से निश्चित भविष्यवाणी न मानें।',
 };
