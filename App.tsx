@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FeatureHub from './FeatureHub';
-import { Animated, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Animated, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text as NativeText, TextInput, TouchableOpacity, View } from 'react-native';
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
@@ -117,6 +117,7 @@ export default function App() {
   const [reportMessage, setReportMessage] = useState('');
   const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || '';
   const t = copy[lang];
+  const Text = ({ children, ...props }: any) => <NativeText {...props}>{typeof children === 'string' && lang === 'hi' ? translateHi(children) : Array.isArray(children) ? children.map((child:any,i:number) => typeof child === 'string' && lang === 'hi' ? translateHi(child) : child) : children}</NativeText>;
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const openFeature = (label: string) => { const key=label.toLowerCase(); setNotice(''); if (key.includes('kundli') || key.includes('birth chart')) { setTab('charts'); return; } if (key.includes('report')) { setTab('reports'); return; } setFeatureName(label); setTab('features'); };
   const update = (key: keyof BirthDetails, value: string) => {
