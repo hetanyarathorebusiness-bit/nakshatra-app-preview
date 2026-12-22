@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 from io import BytesIO
 
 from pypdf import PdfReader
@@ -65,6 +66,7 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
         # Catch the exact regression reported by the user: a PDF with blank or
         # nearly blank interior pages despite having the requested page count.
         extracted = [page.extract_text() or "" for page in reader.pages]
+        assert not any(0x0900 <= ord(ch) <= 0x097F for text in extracted for ch in text)
         assert all(len(text.strip()) >= 100 for text in extracted), [
             (index + 1, len(text.strip())) for index, text in enumerate(extracted)
             if len(text.strip()) < 100
@@ -130,7 +132,10 @@ def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
         extracted = [page.extract_text() or "" for page in reader.pages]
         assert all(len(page.strip()) >= 100 for page in extracted)
         assert len(set(extracted[1:])) == page_count - 1
-        full_text = "\\n".join(extracted)
+        narrative_text = "\n".join(extracted[1:])
+        english_words = re.findall(r"\b[A-Za-z]{3,}\b", narrative_text)
+        assert not english_words, english_words[:30]
+        full_text = "\n".join(extracted)
         assert "नक्षत्र" in full_text
         assert "मेष" in full_text
         assert "Aries" not in full_text
