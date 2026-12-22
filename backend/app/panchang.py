@@ -13,7 +13,7 @@ KARANAS = ["Bava","Balava","Kaulava","Taitila","Garaja","Vanija","Vishti","Bava"
 WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
 RAHU = [6,0,5,3,4,2,1]
 YAMA = [4,3,2,1,0,6,5]
-GULIKA = [3,2,1,0,6,5,4]
+GULIKA = [6,5,4,3,2,1,0]
 FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 
 def _jd(dt):
