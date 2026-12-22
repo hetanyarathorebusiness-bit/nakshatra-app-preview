@@ -98,6 +98,7 @@ class CompatibilityInput(BaseModel):
     signature_a: str = Field(min_length=64, max_length=64)
     chart_b: dict
     signature_b: str = Field(min_length=64, max_length=64)
+    person_a_role: Literal["groom", "bride"] = "groom"
 
 class ChatInput(BaseModel):
     question: str = Field(min_length=2, max_length=6000)
@@ -199,7 +200,7 @@ def chart_horoscope(payload: ChartFeatureInput):
 def chart_compatibility(payload: CompatibilityInput):
     if not verify_chart(payload.chart_a, payload.signature_a) or not verify_chart(payload.chart_b, payload.signature_b):
         raise HTTPException(status_code=400, detail="One or both chart signatures are invalid. Recalculate both birth charts.")
-    return compatibility(payload.chart_a, payload.chart_b)
+    return compatibility(payload.chart_a, payload.chart_b, payload.person_a_role)
 
 @app.post("/api/remedies")
 def chart_remedies(payload: ChartFeatureInput):
