@@ -45,5 +45,7 @@ def test_rishi_hindi_localises_chart_terms():
     assert "मेष" in result["answer"]
     assert "वृषभ" in result["answer"]
     assert "रोहिणी" in result["answer"]
+    assert "पाँचवें भाव" in result["answer"]
+    assert "5वें भाव" not in result["answer"]
     assert "Taurus" not in result["answer"]
     assert "Rohini" not in result["answer"]
