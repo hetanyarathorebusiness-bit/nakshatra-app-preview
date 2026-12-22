@@ -49,8 +49,8 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
         run: |
-          node <<'NODE'
-          const base = process.env.EXPO_PUBLIC_API_URL.replace(/\\/$/, '');
+          node --input-type=module <<'NODE'
+          const base = process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, '');
           const chartResponse = await fetch(`${base}/api/chart`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
