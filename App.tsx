@@ -105,14 +105,14 @@ export default function App() {
     setSubmitted(clean); setError(''); setApiError(''); setChartData(null);
     if (API_BASE_URL) {
       const [day, month, year] = clean.date.split('/');
-      const parsedTime = clean.time.match(/^(\\d{1,2}):(\\d{2})\\s?(AM|PM)$/i);
+      const parsedTime = clean.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
       if (!parsedTime) { setApiError('Please enter a valid birth time.'); return; }
       let hour = Number(parsedTime[1]) % 12;
       if (parsedTime[3].toUpperCase() === 'PM') hour += 12;
       const birth_time = `${String(hour).padStart(2, '0')}:${parsedTime[2]}:00`;
       setApiBusy(true);
       try {
-        const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/chart/from-place`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: clean.name, birth_date: `${year}-${month}-${day}`, birth_time, place: clean.place }) });
+        const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/chart/from-place`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: clean.name, birth_date: `${year}-${month}-${day}`, birth_time, place: clean.place }) });
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || 'Chart calculation failed.');
         setChartData(result);
@@ -126,14 +126,14 @@ export default function App() {
     if (!API_BASE_URL) { setReportMessage('PDF service is awaiting backend deployment and EXPO_PUBLIC_API_URL configuration.'); return; }
     if (!chartData?.chart || !chartData?.signature || !submitted) { setReportMessage('Add your birth details and calculate your chart first.'); setTab('charts'); return; }
     const [day, month, year] = submitted.date.split('/');
-    const parsedTime = submitted.time.match(/^(\\d{1,2}):(\\d{2})\\s?(AM|PM)$/i);
+    const parsedTime = submitted.time.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
     if (!parsedTime) { setReportMessage('Please correct the birth time in your Kundli details.'); return; }
     let hour = Number(parsedTime[1]) % 12;
     if (parsedTime[3].toUpperCase() === 'PM') hour += 12;
     const birth = chartData.chart.birth;
     setReportBusy(true); setReportMessage('');
     try {
-      const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/reports/kundli.pdf`, {
+      const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/reports/kundli.pdf`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: submitted.name, birth_date: `${year}-${month}-${day}`,
@@ -244,7 +244,7 @@ export default function App() {
             if (!chartData) { setApiError('First create your birth chart in the Kundli tab.'); return; }
             const question = rishiInput.trim(); setRishiMessages(current => [...current, question]); setRishiInput(''); setApiBusy(true); setApiError('');
             try {
-              const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: rishiMessages.map((content, index) => ({ role: index % 2 === 0 ? "assistant" : "user", content })) }) });
+              const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: rishiMessages.map((content, index) => ({ role: index % 2 === 0 ? "assistant" : "user", content })) }) });
               const result = await response.json();
               if (!response.ok) throw new Error(result.detail || 'Rishi could not respond.');
               setRishiMessages(current => [...current, result.answer]);
