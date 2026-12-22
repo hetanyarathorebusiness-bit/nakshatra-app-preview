@@ -101,3 +101,14 @@ def test_manglik_screen_does_not_invent_missing_reference_houses():
     assert result["from_lagna"] is None
     assert result["from_moon"] is None
     assert result["from_venus"] is None
+
+
+def test_gana_exception_is_reported_for_same_sign_different_nakshatras():
+    groom = chart("Taurus", 4, pada=1)
+    bride = chart("Taurus", 5, pada=2)
+    result = compatibility(groom, bride, "groom")
+    assert next(item for item in result["factors"] if item["name"] == "Gana")["score"] == 5
+    assert result["dosha_indicators"]["gana"] is True
+    assert result["dosha_indicators"]["gana_cancelled"] is True
+    assert any("Gana exception" in item for item in result["traditional_exceptions"])
+    assert any("गण के लिए पारंपरिक अपवाद" in item for item in result["traditional_exceptions_hi"])
