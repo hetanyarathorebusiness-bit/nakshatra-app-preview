@@ -290,7 +290,7 @@ def remedies(chart):
           "Ketu":[("दैनिक आदत","कुछ मिनट मौन, ध्यान या एकाग्र अध्ययन करें।"),("साप्ताहिक अभ्यास","किसी काम को बिना प्रशंसा की अपेक्षा के पूरा करें।"),("सरलीकरण","अनावश्यक वस्तुओं और प्रतिबद्धताओं की समीक्षा करें।"),("आत्मचिंतन","अलगाव महसूस हो तो भरोसेमंद व्यक्ति से संवाद करें।")]
         }
         options=options_by_planet.get(name,[])
-        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"practice_hi":PRACTICE_HI[name],"options":[{"title":t,"detail":d} for t,d in options] if False else [],"options_hi":[{"title":t,"detail":d} for t,d in options]})
+        out.append({"planet":name,"traditional_association":deity,"house":house,"practice":practice,"practice_hi":PRACTICE_HI[name],"options":[{"title":"Practical step","detail":practice},{"title":"Reflection","detail":"Choose one small, measurable habit related to this area and review it regularly."},{"title":"Service","detail":"Consider one voluntary act of help that fits your time and means; no purchase or ritual is required."}],"options_hi":[{"title":t,"detail":d} for t,d in options]})
     return {"items":out,
       "safety":"These are optional cultural and reflective practices, not proven treatments or guaranteed remedies. No costly gemstones, rituals, fasting, medication changes or financial decisions are prescribed.",
       "safety_hi":"ये वैकल्पिक सांस्कृतिक और आत्मचिंतन संबंधी अभ्यास हैं; इन्हें प्रमाणित उपचार न मानें। इनके परिणाम की गारंटी नहीं है। महंगे रत्न, अनुष्ठान, उपवास या दवा में बदलाव सुझाए नहीं जाते।",
