@@ -99,7 +99,46 @@ def _page_text(data, page_no, topic, planet, angle, variant):
           "Reflection question: which part of this life area is within your control, and what additional facts or professional advice would help you decide wisely?",
           "This is a traditional symbolic interpretation, not a certain prediction. Do not base major medical, legal or financial decisions on astrology alone."
         ]
-    return "\n\n".join([openings[variant%3], middle[(variant+page_no)%3], ending[(variant+2)%3]])
+    # Add meaningful chart-grounded depth so every requested page is a real reading,
+    # not a heading followed by a few lines and a large empty area.
+    house_meanings_en = {
+        1:"identity, vitality and the way you begin things", 2:"family resources, speech, values and savings",
+        3:"initiative, communication, siblings and practical courage", 4:"home, roots, emotional security and foundations",
+        5:"learning, creativity, discernment and self-expression", 6:"work routines, service, obstacles and daily discipline",
+        7:"partnership, agreements and the way you meet other people", 8:"change, shared resources, research and deeper questions",
+        9:"beliefs, mentors, higher learning and long journeys", 10:"career, responsibility, public contribution and reputation",
+        11:"networks, communities, gains and long-term aims", 12:"rest, retreat, expenses, foreign links and letting go"
+    }
+    house_meanings_hi = {
+        1:"व्यक्तित्व, ऊर्जा और नई शुरुआत", 2:"परिवार, वाणी, मूल्य और बचत",
+        3:"पहल, संवाद, भाई-बहन और व्यावहारिक साहस", 4:"घर, जड़ें, भावनात्मक सुरक्षा और आधार",
+        5:"सीखना, रचनात्मकता, विवेक और अभिव्यक्ति", 6:"काम की दिनचर्या, सेवा, चुनौतियाँ और अनुशासन",
+        7:"साझेदारी, समझौते और दूसरों के साथ व्यवहार", 8:"परिवर्तन, साझा संसाधन, शोध और गहरे प्रश्न",
+        9:"मान्यताएँ, मार्गदर्शक, उच्च शिक्षा और लंबी यात्राएँ", 10:"कर्म, जिम्मेदारी, सार्वजनिक योगदान और प्रतिष्ठा",
+        11:"संपर्क, समुदाय, लाभ और दीर्घकालिक लक्ष्य", 12:"विश्राम, एकांत, खर्च, विदेश-संबंध और त्याग"
+    }
+    house_key = int(house) if str(house).isdigit() else None
+    house_theme = (house_meanings_hi if hindi else house_meanings_en).get(house_key, "भाव का विवरण उपलब्ध नहीं" if hindi else "house theme not calculated")
+    nak = p.get("nakshatra", "उपलब्ध नहीं" if hindi else "not calculated")
+    nav = (p.get("navamsa") or {}).get("sign", "उपलब्ध नहीं" if hindi else "not calculated")
+    retro = p.get("retrograde")
+    if hindi:
+        detail = [
+          f"भाव-संदर्भ: {planet_name} {house if house is not None else 'अज्ञात'}वें भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
+          f"राशि और नक्षत्र: उपलब्ध गणना में राशि {p.get('sign','उपलब्ध नहीं')} और नक्षत्र {nak} दर्ज है। राशि ग्रह की अभिव्यक्ति का पारंपरिक स्वभाव बताती है, जबकि नक्षत्र सूक्ष्म प्रतीकात्मक संदर्भ देता है। दोनों को अलग-अलग निर्णायक नियम मानने के बजाय साथ पढ़ना चाहिए।",
+          f"विभागीय संदर्भ: उपलब्ध नवांश स्थिति {nav} है। नवांश को मुख्य जन्म-कुंडली के विकल्प की तरह नहीं, बल्कि अतिरिक्त पारंपरिक संदर्भ की तरह देखना चाहिए। यहाँ कोई ऐसा वर्ग या बल-गणना शामिल नहीं है जो स्रोत चार्ट में उपलब्ध नहीं है।",
+          f"संतुलित उपयोग: इस विषय में अपनी वास्तविक परिस्थितियों, कौशल, संबंधों और निर्णयों का निरीक्षण करें। यदि स्थिति चुनौतीपूर्ण लगती है तो उसे भय या भाग्य का फैसला न मानें। छोटे, मापने योग्य कदम और समय के साथ समीक्षा अधिक उपयोगी हैं।",
+          f"जाँच के प्रश्न: इस भाव से जुड़े क्षेत्र में आपकी सबसे मजबूत आदत कौन-सी है? कहाँ जानकारी अधूरी है? किस निर्णय को आप तथ्यों और अनुभव के आधार पर बेहतर बना सकते हैं? इन प्रश्नों के उत्तर कुंडली के प्रतीकात्मक संकेतों को व्यावहारिक आत्ममंथन में बदलते हैं।"
+        ]
+    else:
+        detail = [
+          f"House context: {planet_name} is placed in house {house if house is not None else 'not reported'}. Its traditional subject areas include {house_theme}. This does not mean an event in these areas is certain; it identifies a life area in which astrologers traditionally examine this placement.",
+          f"Sign and Nakshatra: the supplied calculation records {p.get('sign','not reported')} and Nakshatra {nak}. In traditional interpretation, the sign describes a broad style of expression while the Nakshatra adds a more specific symbolic lens. They should be read together rather than treated as independent verdicts.",
+          f"Divisional context: the available Navamsa placement is {nav}. Navamsa is an additional traditional lens, not a replacement for the birth chart. This report does not claim any divisional chart, strength score or calculation that is absent from the supplied chart data.",
+          f"Balanced application: compare this theme with your actual circumstances, skills, relationships and choices. If a placement sounds difficult, do not treat it as fear, fate or a fixed outcome. Small measurable actions and periodic review are more useful than fatalistic conclusions.",
+          f"Questions for reflection: what is already working well in this life area? Which habit would improve it? What information is still missing? Which decision can be improved through evidence, discussion and lived experience? These questions turn symbolic interpretation into practical self-reflection."
+        ]
+    return "\\n\\n".join([openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
 
 async def generate_report_pages(data):
     """Generate distinct, chart-grounded pages locally; no API key or network call."""
