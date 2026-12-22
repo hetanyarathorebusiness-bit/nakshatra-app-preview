@@ -50,6 +50,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     <TextInput value={second[key]} onChangeText={v=>setSecond(p=>({...p,[key]:v}))} placeholder={hint} style={{fontSize:14,color:'#57182B',paddingVertical:7}} />
   </View>;
   const line = (label:string,value:any) => <View style={{paddingVertical:9,borderBottomWidth:1,borderColor:'#EBD8C5'}}><Text style={{fontSize:10,color:'#806D68'}}>{label}</Text><Text style={{fontSize:14,fontWeight:'700',color:'#57182B',marginTop:3}}>{String(value ?? '—')}</Text></View>;
+  const timeAt = (value:string) => value ? new Intl.DateTimeFormat('en-IN',{timeZone:result?.timezone || 'Asia/Kolkata',hour:'numeric',minute:'2-digit'}).format(new Date(value)) : '—';
   return <View style={{backgroundColor:'#FFFCF7',borderRadius:20,padding:20,borderWidth:1,borderColor:'#EBD8C5'}}>
     <Text style={{fontSize:10,letterSpacing:2,fontWeight:'800',color:'#A64B25'}}>NAKSHATRA • VEDIC TOOLS</Text>
     <Text style={{fontSize:24,fontWeight:'800',color:'#57182B',marginTop:10}}>{featureName}</Text>
@@ -77,10 +78,10 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
     {result ? <View style={{marginTop:18}}>
       {result.limbs ? <>
         <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Panchang • {result.date}</Text>
-        {line('PLACE',result.place)}{line('WEEKDAY',result.weekday)}{line('SUNRISE',new Date(result.sunrise).toLocaleTimeString())}{line('SUNSET',new Date(result.sunset).toLocaleTimeString())}{line('MOONRISE',result.moonrise?new Date(result.moonrise).toLocaleTimeString():'Not occurring in this local date')}{line('MOONSET',result.moonset?new Date(result.moonset).toLocaleTimeString():'Not occurring in this local date')}
+        {line('PLACE',result.place)}{line('WEEKDAY',result.weekday)}{line('SUNRISE',timeAt(result.sunrise))}{line('SUNSET',timeAt(result.sunset))}{line('MOONRISE',result.moonrise?timeAt(result.moonrise):'Not occurring in this local date')}{line('MOONSET',result.moonset?timeAt(result.moonset):'Not occurring in this local date')}
         {Object.entries(result.limbs).filter(([k])=>!k.includes('longitude')&&!k.includes('index')).map(([k,v])=>line(k.toUpperCase(),v))}
-        {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?new Date(String(v)).toLocaleTimeString():'After this Panchang day'))}
-        {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=>line(k.replaceAll('_',' ').toUpperCase(),new Date(v.start).toLocaleTimeString()+' – '+new Date(v.end).toLocaleTimeString()))}
+        {Object.entries(result.ends_at||{}).map(([k,v])=>line(k.toUpperCase()+' ENDS',v?timeAt(String(v)):'After this Panchang day'))}
+        {Object.entries(result.daily_timings||{}).filter(([_,v])=>!!v).map(([k,v]:[string,any])=>line(k.replaceAll('_',' ').toUpperCase(),timeAt(v.start)+' – '+timeAt(v.end)))}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{result.calculation_note}</Text>
       </> : null}
       {result.themes ? <>
