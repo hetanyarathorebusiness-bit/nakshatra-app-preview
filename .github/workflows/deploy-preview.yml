@@ -67,9 +67,13 @@ jobs:
           const chartResult = await chartResponse.json();
           if (!chartResponse.ok) throw new Error('Chart calculation failed: ' + JSON.stringify(chartResult));
           const ephemerisModes = chartResult.chart?.system?.ephemeris_modes;
+          const perBodyModes = chartResult.chart?.system?.ephemeris_mode_by_body;
           if (!Array.isArray(ephemerisModes) || ephemerisModes.length === 0) throw new Error('Chart response did not disclose its ephemeris mode.');
+          if (!perBodyModes || Object.keys(perBodyModes).length !== 9 || perBodyModes.Ketu !== 'Derived from mean Rahu node') {
+            throw new Error('Chart response did not disclose the ephemeris mode for every body.');
+          }
           console.log('Chart ephemeris mode(s):', ephemerisModes.join(', '));
-          console.log('Per-body ephemeris modes:', JSON.stringify(chartResult.chart.system.ephemeris_mode_by_body));
+          console.log('Per-body ephemeris modes:', JSON.stringify(perBodyModes));
           const rishiResponse = await fetch(`${base}/api/rishi`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
