@@ -74,7 +74,8 @@ export default function App() {
   const [submitted, setSubmitted] = useState<BirthDetails | null>(null);
   const [error, setError] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<ReportPlan | null>(null);
-  const [payMethod, setPayMethod] = useState<PayMethod>('UPI');\n  const [checkoutMessage, setCheckoutMessage] = useState('');
+  const [payMethod, setPayMethod] = useState<PayMethod>('UPI');
+  const [checkoutMessage, setCheckoutMessage] = useState('');
   const t = copy[lang];
   const open = (label: string) => setNotice(label + ' — ' + t.coming);
   const update = (key: keyof BirthDetails, value: string) => {
@@ -85,10 +86,10 @@ export default function App() {
     if (!details.name.trim() || !details.date.trim() || !details.time.trim() || !details.place.trim()) {
       setError(t.required); return;
     }
-    if (!/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(details.date.trim())) {
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(details.date.trim())) {
       setError(t.dateError); return;
     }
-    if (!/^\\d{1,2}:\\d{2}\\s?(AM|PM)$/i.test(details.time.trim())) {
+    if (!/^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(details.time.trim())) {
       setError(t.timeError); return;
     }
     setSubmitted({ ...details, name: details.name.trim(), date: details.date.trim(), time: details.time.trim(), place: details.place.trim() });
