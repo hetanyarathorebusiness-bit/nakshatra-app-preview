@@ -12,6 +12,6 @@ services:
       - key: NAKSHATRA_SIGNING_SECRET
         sync: false
       - key: OPENAI_MODEL
-        value: gpt-4.1-mini
+        value: gpt-5.4-mini
       - key: CORS_ORIGINS
         value: "https://hetanyarathorebusiness-bit.github.io"
