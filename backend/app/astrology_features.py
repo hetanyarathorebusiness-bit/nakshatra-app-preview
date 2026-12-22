@@ -167,13 +167,24 @@ def horoscope(chart):
           "house_from_moon":((transit_sign-SIGNS.index(natal_moon))%12)+1 if natal_moon in SIGNS else None}
     if "Rahu" in transits:
         transits["Ketu"]={**transits["Rahu"],"longitude":round((transits["Rahu"]["longitude"]+180)%360,5),"sign":SIGNS[int(((transits["Rahu"]["longitude"]+180)%360)//30)]}
-    return {
+    house_topics={1:"identity and initiative",2:"resources, speech and values",3:"communication and effort",4:"home and emotional foundations",5:"learning and creativity",6:"work routines and service",7:"partnerships and agreements",8:"change and shared responsibilities",9:"beliefs and higher learning",10:"career and public responsibility",11:"networks and long-term goals",12:"rest, retreat and expenses"}
+    planet_topics={"Sun":"purpose, confidence and leadership","Moon":"emotional rhythms and belonging","Mars":"initiative, energy and assertiveness","Mercury":"learning and communication","Jupiter":"growth, guidance and meaning","Venus":"relationships, harmony and creativity","Saturn":"structure, patience and responsibility","Rahu":"ambition and unfamiliar experiences","Ketu":"detachment and focused reflection"}
+    transit_interpretations=[]
+    for name, transit in transits.items():
+        house=transit.get("house_from_lagna")
+        if house is None: continue
+        focus=house_topics.get(house,"a life area")
+        theme=planet_topics.get(name,"a planetary theme")
+        transit_interpretations.append({"planet":name,"house_from_lagna":house,"focus":focus,"theme":theme,
+          "explanation":f"Traditional transit reading: {name} moving through house {house} brings attention to {focus}, viewed through themes of {theme}. This is a symbolic lens, not an event prediction.",
+          "explanation_hi":f"पारंपरिक गोचर-पठन में {name} का {house}वें भाव से गुजरना {focus} के विषयों पर ध्यान दिलाता है। इसे {theme} के संकेतों के साथ देखा जाता है। यह प्रतीकात्मक संदर्भ है, घटना की भविष्यवाणी नहीं।"})
+        return {
       "title":"Your chart-based overview",
       "moon_sign":moon.get("sign"),"moon_nakshatra":moon.get("nakshatra"),
       "lagna":lagna.get("sign"),"themes":themes,
       "dasha_at_birth":dasha.get("mahadasha_at_birth"),
       "running_dasha":{"mahadasha":active_md.get("lord") if active_md else None,"antardasha":active_ad.get("lord") if active_ad else None,"mahadasha_end":active_md.get("end") if active_md else None,"antardasha_end":active_ad.get("end") if active_ad else None},
-      "current_transits":transits,"transit_as_of_utc":now.isoformat(),
+      "current_transits":transits,"transit_interpretations":transit_interpretations,"transit_as_of_utc":now.isoformat(),
       "interpretation":"Traditional Vedic themes are offered as reflection, not certain predictions. Transits are current sidereal geocentric sign placements; this summary does not yet calculate transit aspects, gochara rules, or event-specific timing.",
       "guidance":["Use the chart as a reflective framework, not as a substitute for your own judgment.","Timing forecasts require a validated running dasha and transit calculation.","Turn any insight into a practical step you can evaluate in real life."]
     }
