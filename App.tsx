@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
@@ -22,10 +22,10 @@ const copy = {
     dateHint: 'DD/MM/YYYY', timeHint: 'HH:MM AM/PM', placeHint: 'City, State, Country',
     required: 'Please complete all four fields.', dateError: 'Use DD/MM/YYYY for the date.',
     timeError: 'Use a time such as 10:21 PM.', savedTitle: 'Birth details received',
-    savedSub: 'Your details are ready for the next step: verified Vedic chart calculations.',
+    savedSub: 'Your details are ready for the next step: Vedic chart calculations.',
     edit: 'Edit details', status: 'FIRST STEP COMPLETE', note: 'Your details are shown here only for this preview. They are not being sent to a server or used to calculate a Kundli yet.',
     noteTitle: 'Made for clarity, rooted in tradition.',
-    noteText: 'Nakshatra is being built with English and Hindi support. Verified astronomical calculations are the next major milestone.',
+    noteText: 'Nakshatra is being built with English and Hindi support. Independent astronomical validation is the next major milestone.',
     back: 'Back to home', reportSub: 'Choose a Kundli report. Checkout is a demonstration only; no payment will be collected.',
     report50: '50-page Kundli report', report200: '200-page detailed Kundli report', pages: 'pages', choose: 'Choose report', selected: 'Selected report', payWith: 'Payment method', payNow: 'Continue to payment', demo: 'Prototype checkout — no money will be charged.', demoDone: 'Demo checkout complete. No payment was made.', secure: 'Payment gateway integration will be connected before launch.',
     report50desc: 'Essential birth-chart overview and key Vedic insights.', report200desc: 'Expanded Kundli with deeper interpretations and detailed sections.',
@@ -67,6 +67,22 @@ const features = (t: typeof copy.en) => [
 ];
 
 export default function App() {
+  const screenOpacity = useRef(new Animated.Value(0)).current;
+  const screenOffset = useRef(new Animated.Value(10)).current;
+  const orbitRotation = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    screenOpacity.setValue(0);
+    screenOffset.setValue(10);
+    Animated.parallel([
+      Animated.timing(screenOpacity, { toValue: 1, duration: 260, useNativeDriver: true }),
+      Animated.timing(screenOffset, { toValue: 0, duration: 300, useNativeDriver: true })
+    ]).start();
+  }, [tab, screenOpacity, screenOffset]);
+  useEffect(() => {
+    const spin = Animated.loop(Animated.timing(orbitRotation, { toValue: 1, duration: 30000, useNativeDriver: true }));
+    spin.start();
+    return () => spin.stop();
+  }, [orbitRotation]);
   const [lang, setLang] = useState<Lang>('en');
   const [tab, setTab] = useState<Tab>('home');
   const [notice, setNotice] = useState('');
@@ -183,12 +199,13 @@ export default function App() {
         <TouchableOpacity style={s.lang} onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}><Text style={s.langText}>{lang === 'en' ? 'हिंदी' : 'EN'}</Text></TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <Animated.View style={{ opacity: screenOpacity, transform: [{ translateY: screenOffset }] }}>
         {tab === 'home' ? <>
           <View style={s.hero}>
             <Text style={s.eyebrow}>✧ VEDIC ASTROLOGY</Text><Text style={s.heroTitle}>{t.title}</Text>
             <Text style={s.heroSub}>{t.subtitle}</Text>
             <TouchableOpacity style={s.primary} onPress={() => setTab('charts')}><Text style={s.primaryText}>{t.birth} →</Text></TouchableOpacity>
-            <View style={s.orbit}><Text style={s.orbitText}>☉</Text></View>
+            <Animated.View style={[s.orbit, { transform: [{ rotate: orbitRotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}><Text style={s.orbitText}>☉</Text></Animated.View>
           </View>
           <View style={s.sectionHead}><Text style={s.sectionTitle}>{t.today}</Text><Text style={s.date}>DAILY VIEW</Text></View>
           <TouchableOpacity style={s.panchang} onPress={() => open(t.panchang)}>
@@ -317,6 +334,7 @@ export default function App() {
           <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.</Text></View>
           <TouchableOpacity style={s.secondary} onPress={() => setTab('home')}><Text style={s.secondaryText}>{t.back}</Text></TouchableOpacity>
         </View>}
+        </Animated.View>
         {notice !== '' && <TouchableOpacity style={s.notice} onPress={() => setNotice('')}><Text style={s.noticeText}>{notice} ×</Text></TouchableOpacity>}
       </ScrollView>
       <View style={s.nav}>
