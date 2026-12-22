@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from .vedic import build_chart
 from .reports import create_kundli_pdf
-from .rishi import answer_with_rishi
+from .rishi import answer_with_rishi\nfrom .security import sign_chart, verify_chart
 from geopy.geocoders import Nominatim
 from timezonefinder import TimezoneFinder
 
@@ -51,7 +51,7 @@ def health():
 @app.post("/api/chart")
 def chart(payload: BirthInput):
     try:
-        return build_chart(payload.model_dump())
+        calculated = build_chart(payload.model_dump())\n        return {"chart": calculated, "signature": sign_chart(calculated)}
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
