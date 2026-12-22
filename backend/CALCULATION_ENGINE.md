@@ -10,7 +10,7 @@
 - Vimshottari Mahadasha and Antardasha timing is derived from the Moon's sidereal longitude and birth Nakshatra. The implementation uses a 365.2425-day year; other year-length conventions exist in practice.
 - Panchang calculations include sunrise/sunset, moonrise/moonset when available, Tithi, Nakshatra, Yoga, Karana, weekday, Rahu Kaal, Yamaganda, Gulika Kaal, Abhijit Muhurta and Brahma Muhurta. The day is sunrise-to-next-sunrise and sunrise/sunset use the Hindu center-of-disc, no-refraction convention. Festival/vrata and regional observance rules are not implemented.
 - Horoscope output includes current geocentric sidereal sign placements and houses from natal Lagna/Moon. It is not a full transit-aspect, gochara-rule or event-timing engine.
-- Compatibility implements one declared Ashtakoota table variant (Muhurta Chintamani presentation), all eight factors totalling 36, directional role orientation and basic exception indicators. Mangal dosha is only a basic Mars-house screen; cancellation, aspects and full-chart synthesis are not included.
+- Compatibility implements the Muhurta Chintamani Ashtakoota table variant: bride-row/groom-column orientation, all eight factors totalling 36, and explicit Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot and Nadi calculations. Bhakoot, Nadi and Gana exception indicators are reported separately; exceptions do not alter the numeric score. The selected Yoni/Vashya tables are lineage-specific and differ from other published variants. Mangal dosha is only a basic Mars-house screen from Lagna, Moon and Venus; cancellation, aspects and full-chart synthesis are not included.
 - Remedies are optional, low-risk cultural/reflection suggestions. When no placements occur in houses 6, 8 or 12, the service now explicitly labels its suggestions as generic rather than chart-specific.
 
 ## Independent validation status
@@ -64,3 +64,17 @@ These are implementation-invariant tests, not independent astronomical reference
 Swiss Ephemeris is distributed under a dual-licensing model. Its official documentation says a developer using it must choose either the AGPL or the Swiss Ephemeris Professional License before distributing software containing it or activating a public service that uses it. The public Nakshatra repositories currently do not contain a visible LICENSE/COPYING declaration documenting the selected route. This is a release/compliance gate: confirm the applicable licence and fulfil its obligations before commercial launch or further public distribution. Do not assume that installing the Python binding alone resolves the underlying Swiss Ephemeris licensing choice.
 
 Official documentation: https://www.astro.com/swisseph/swisseph.htm (sections 1.1 and 2.1.3).
+
+
+### Ashtakoota reference and exception scope
+
+The selected score tables and directional conventions were cross-checked against a documented transcription of Daivajna Rama's *Muhurta Chintamani* (vivaha prakarana, verses 21–37, Piyushadhara commentary and Kedar Datt Joshi charts), with comparison to Nemichandra Shastri's *Bharatiya Jyotish* and B. V. Raman's *Muhurtha*. The source explicitly notes that Yoni and Vashya tables differ between the two printed traditions, while six other koota tables agree. The implementation selects the Muhurta Chintamani Yoni/Vashya variant.
+
+The exception review now reports:
+- Bhakoot: same or mutually friendly Rasi lords, provided Nadi is not the same.
+- Nadi: same Rasi with different Nakshatras; same Nakshatra in different Rasis; or same Nakshatra and Rasi with different Padas.
+- Gana: the same sign/star and Pada exception cases, or mutual friendship of both Rasi lords and Navamsa lords when the Gana score is below maximum.
+
+These exception indicators do not change the raw 36-point score. They are rule-set indicators, not a final marriage verdict. The selected reference also describes additional Gana and full-chart checks that remain lineage- and practitioner-dependent. Mangal dosha remains a separate basic screen, not a comprehensive Kuja dosha judgement.
+
+Reference transcription and source notes: https://thetelugucalendar.com/marriage-matching/method/ (see the table sources, directional rows, and parihara section). The original works cited there are Daivajna Rama, *Muhurta Chintamani*, vivaha prakarana; Nemichandra Shastri, *Bharatiya Jyotish* (1970), chapter 5; and B. V. Raman, *Muhurtha or Electional Astrology* (1948).
