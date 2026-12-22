@@ -166,7 +166,7 @@ export default function App() {
             )}
             <View style={s.status}><Text style={s.statusText}>{t.status}</Text></View>
             {apiBusy && <Text style={s.hint}>Calculating your sidereal birth chart…</Text>}
-            {chartData && <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.lagna_details?.sign} • Moon: {chartData.planets?.Moon?.sign} • Nakshatra: {chartData.planets?.Moon?.nakshatra}</Text></View>}
+            {chartData && <View style={s.status}><Text style={s.statusText}>CALCULATED CHART RECEIVED</Text><Text style={s.noteText}>Lagna: {chartData.chart?.lagna_details?.sign} • Moon: {chartData.chart?.planets?.Moon?.sign} • Nakshatra: {chartData.chart?.planets?.Moon?.nakshatra}</Text></View>}
             {apiError !== '' && <Text style={s.error}>{apiError}</Text>}
             <Text style={s.noteText}>{API_BASE_URL ? 'Birth details are sent to the configured Nakshatra backend for calculation.' : t.note}</Text>
             <TouchableOpacity style={s.secondary} onPress={() => setSubmitted(null)}><Text style={s.secondaryText}>{t.edit}</Text></TouchableOpacity>
@@ -193,7 +193,7 @@ export default function App() {
             if (!chartData) { setApiError('First create your birth chart in the Kundli tab.'); return; }
             const question = rishiInput.trim(); setRishiMessages(current => [...current, question]); setRishiInput(''); setApiBusy(true); setApiError('');
             try {
-              const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData, language: lang, history: [] }) });
+              const response = await fetch(`${API_BASE_URL.replace(/\\/$/, '')}/api/rishi`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, chart: chartData.chart, chart_signature: chartData.signature, language: lang, history: [] }) });
               const result = await response.json();
               if (!response.ok) throw new Error(result.detail || 'Rishi could not respond.');
               setRishiMessages(current => [...current, result.answer]);
