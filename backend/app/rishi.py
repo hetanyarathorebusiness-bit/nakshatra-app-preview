@@ -1,18 +1,17 @@
-"""Rishi: chart-grounded Vedic interpretation with an optional AI layer.
-
-The deterministic path works without an API key. If OPENAI_API_KEY is configured,
-the optional conversational layer can be used; otherwise Rishi still answers from
-calculated chart facts and clearly labels traditional interpretation.
-"""
+"""Rishi: chart-grounded Vedic interpretation with an optional AI layer."""
 import os
+import re
 from openai import AsyncOpenAI
 
 SYSTEM = """You are Rishi, Nakshatra's Vedic astrology guide. Respond in the user's selected language.
-Use only facts explicitly present in the supplied calculated chart. Never invent planetary
-placements, house positions, yogas, divisional charts, dasha periods, dates or remedies.
-Explain which chart facts support an interpretation. Label astrology as a traditional
-interpretive system, not scientific certainty. Never make guaranteed predictions or
-substitute for medical, legal, financial or safety professionals. Be warm, respectful and practical."""
+When responding in Hindi, use Devanagari names for all zodiac signs and planets:
+मेष, वृषभ, मिथुन, कर्क, सिंह, कन्या, तुला, वृश्चिक, धनु, मकर, कुंभ, मीन;
+सूर्य, चंद्रमा, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु.
+Never leave English zodiac or planet names in a Hindi answer.
+Use only facts explicitly present in the supplied calculated chart. Never invent placements,
+houses, yogas, divisional charts, dasha periods, dates or remedies. Explain supporting chart
+facts. Label astrology as traditional interpretation, not scientific certainty. Never make
+guaranteed predictions or substitute for medical, legal, financial or safety professionals."""
 
 TOPICS = {
     "career": ("career, work and business", ["career", "job", "business", "work", "profession", "धंधा", "करियर", "नौकरी", "व्यवसाय"]),
@@ -22,14 +21,21 @@ TOPICS = {
     "timing": ("current life period and traditional timing", ["when", "timing", "dasha", "period", "future", "कब", "दशा", "समय", "भविष्य"]),
 }
 
-SIGN_TRAITS = {
-    "Aries": "initiative, directness and momentum", "Taurus": "steadiness, patience and practical values",
-    "Gemini": "curiosity, communication and adaptability", "Cancer": "care, memory and emotional sensitivity",
-    "Leo": "visibility, creativity and leadership", "Virgo": "analysis, craft and attention to detail",
-    "Libra": "balance, negotiation and partnership", "Scorpio": "depth, persistence and transformation",
-    "Sagittarius": "learning, exploration and principles", "Capricorn": "discipline, structure and long-term effort",
-    "Aquarius": "systems thinking, originality and community", "Pisces": "imagination, empathy and reflection",
+HI_ASTROLOGY_TERMS = {
+    "Aries": "मेष", "Taurus": "वृषभ", "Gemini": "मिथुन", "Cancer": "कर्क",
+    "Leo": "सिंह", "Virgo": "कन्या", "Libra": "तुला", "Scorpio": "वृश्चिक",
+    "Sagittarius": "धनु", "Capricorn": "मकर", "Aquarius": "कुंभ", "Pisces": "मीन",
+    "Sun": "सूर्य", "Moon": "चंद्रमा", "Mars": "मंगल", "Mercury": "बुध",
+    "Jupiter": "गुरु", "Venus": "शुक्र", "Saturn": "शनि", "Rahu": "राहु", "Ketu": "केतु",
+    "house": "भाव", "nakshatra": "नक्षत्र", "Mahadasha": "महादशा",
 }
+
+def _localize_astrology_terms(answer, language):
+    if language != "hi" or not answer:
+        return answer
+    for english, hindi in sorted(HI_ASTROLOGY_TERMS.items(), key=lambda item: len(item[0]), reverse=True):
+        answer = re.sub(r"(?<![A-Za-z])" + re.escape(english) + r"(?![A-Za-z])", hindi, answer, flags=re.IGNORECASE)
+    return answer
 
 def _topic(question):
     q = question.lower()
@@ -49,8 +55,7 @@ def _offline_answer(data):
     relevant_houses = {
         "career": (10, 6, 2, 11), "relationships": (7, 5, 2, 8),
         "education": (4, 5, 9), "money": (2, 11, 5, 9),
-        "timing": (),
-        "general": (1, 9, 10),
+        "timing": (), "general": (1, 9, 10),
     }[topic]
     placements = []
     for name in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"):
@@ -81,7 +86,8 @@ def _offline_answer(data):
     topic_label = TOPICS.get(topic, ("your overall chart", []))[0]
     if language == "hi":
         topic_label = {"career":"करियर और काम","relationships":"रिश्ते और साझेदारी","education":"शिक्षा और सीखना","money":"धन और संसाधन","timing":"वर्तमान दशा और समय","general":"आपकी कुंडली"}[topic]
-    return {"answer": "\n\n".join([intro, chart_line, f"आपके प्रश्न का विषय: {topic_label}." if language == "hi" else f"Your question is about {topic_label}.", placement_line, focus_line, timing_line, closing]), "model": "nakshatra-rule-engine", "grounded_in_chart": True, "ai_generated": False}
+    answer = "\n\n".join([intro, chart_line, f"आपके प्रश्न का विषय: {topic_label}." if language == "hi" else f"Your question is about {topic_label}.", placement_line, focus_line, timing_line, closing])
+    return {"answer": _localize_astrology_terms(answer, language), "model": "nakshatra-rule-engine", "grounded_in_chart": True, "ai_generated": False}
 
 async def answer_with_rishi(data):
     key = os.getenv("OPENAI_API_KEY")
@@ -99,4 +105,5 @@ async def answer_with_rishi(data):
         messages=messages,
         temperature=0.25,
     )
-    return {"answer": result.choices[0].message.content, "model": result.model, "grounded_in_chart": True, "ai_generated": True}
+    answer = _localize_astrology_terms(result.choices[0].message.content, data["language"])
+    return {"answer": answer, "model": result.model, "grounded_in_chart": True, "ai_generated": True}
