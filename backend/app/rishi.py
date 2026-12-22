@@ -129,7 +129,7 @@ def _offline_answer(data):
             lines.append((f"जन्म के समय महादशा: {pname(dasha.get('mahadasha_at_birth','उपलब्ध नहीं'))}।" + (f" उपलब्ध समय-सारणी के अनुसार वर्तमान महादशा {md_name} और अंतर्दशा {ad_name} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।")) if hindi else (f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}." + (f" The supplied timeline places you in {md_name} Mahadasha and {ad_name} Antardasha." if active_md else " The current running Mahadasha cannot be confirmed from the supplied timeline.")))
         if followup and previous_answer:
             lines.append("हमारी पिछली बातचीत को आगे बढ़ाते हुए, पहले बताए गए संकेत को संबंधित भाव और उसमें स्थित ग्रह के साथ समझना उपयोगी होगा; इसे अलग से निश्चित भविष्यवाणी न मानें।")
-        lines.append("इसे निश्चित भविष्यवाणी नहीं, पारंपरिक ज्योतिषीय व्याख्या मानें। अपनी परिस्थिति या सामने मौजूद निर्णय बताइए, ताकि मैं उसी संदर्भ में संकेतों को स्पष्ट कर सकूँ।")
+        lines.append("Treat this as a traditional astrological interpretation, not certainty. Tell me the specific situation or decision you are facing, and I’ll narrow the reading to it.")
     return {"answer":_localize_astrology_terms("\n\n".join(lines),language),"model":"nakshatra-conversational-rule-engine","grounded_in_chart":True,"ai_generated":False,"conversation_aware":True}
 
 async def answer_with_rishi(data):
