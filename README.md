@@ -14,6 +14,10 @@ This repository contains the current Expo / React Native application and its bac
 - Downloadable English and Hindi Kundli PDF reports, with requested lengths from 15 to 200 pages.
 - Responsive browser layout checks at 320×640, 360×800 and 412×915.
 
+## Licensing
+
+Nakshatra is released under the GNU Affero General Public License v3 (AGPL-3.0-only). This project selects the AGPL route for Swiss Ephemeris; the corresponding source and applicable notices are provided in this repository. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The AGPL route has no Swiss Ephemeris Professional License purchase fee, but it requires compliance with the AGPL, including source-availability obligations for covered network services. Do not combine this code with incompatible closed-source components or distribute modified builds without meeting the licence terms.
+
 ## Source and service links
 
 - Application source: https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview
