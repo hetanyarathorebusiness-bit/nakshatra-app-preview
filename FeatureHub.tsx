@@ -62,6 +62,7 @@ const HI: Record<string,string> = {
 ,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त'
 
 'Varna':'वर्ण','Vashya':'वश्य','Tara':'तारा','Yoni':'योनि','Graha Maitri':'ग्रह मैत्री','Gana':'गण','Bhakoot':'भकूट','Nadi':'नाड़ी',
+'Sun':'सूर्य','Moon':'चंद्र','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Rahu':'राहु','Ketu':'केतु',
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
 const localiseError = (value: string, language: 'en'|'hi') => {
