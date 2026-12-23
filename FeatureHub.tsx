@@ -61,6 +61,7 @@ const HI: Record<string,string> = {
 ,'ABHIJIT MUHURTA':'अभिजित मुहूर्त'
 ,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त'
 
+'Varna':'वर्ण','Vashya':'वश्य','Tara':'तारा','Yoni':'योनि','Graha Maitri':'ग्रह मैत्री','Gana':'गण','Bhakoot':'भकूट','Nadi':'नाड़ी',
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
 const localiseError = (value: string, language: 'en'|'hi') => {
@@ -153,10 +154,10 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       {field('date','Date of birth','DD/MM/YYYY')}
       {field('time','Time of birth','10:21 AM')}
       {field('place','Place of birth','City, State, Country')}
-    </> : <Text style={{fontSize:12,color:'#806D68'}}>{chartData?.chart ? 'Your calculated birth chart is ready.' : 'Calculate your birth chart first in the Kundli section.'}</Text>}
+    </> : <Text style={{fontSize:12,color:'#806D68'}}>{lang==='hi' ? translateHi(chartData?.chart ? 'Your calculated birth chart is ready.' : 'Calculate your birth chart first in the Kundli section.') : chartData?.chart ? 'Your calculated birth chart is ready.' : 'Calculate your birth chart first in the Kundli section.'}</Text>}
     {error ? <Text style={{color:'#B23A32',fontSize:12,marginTop:10}}>{localiseError(error, lang)}</Text> : null}
     <TouchableOpacity onPress={calculate} disabled={busy} style={{backgroundColor:'#E5A13A',padding:14,borderRadius:11,alignSelf:'flex-start',marginTop:16}}>
-      <Text style={{fontWeight:'800',color:'#57182B'}}>{busy ? 'Calculating…' : isMatch ? 'Calculate compatibility →' : 'Calculate now →'}</Text>
+      <Text style={{fontWeight:'800',color:'#57182B'}}>{lang==='hi' ? translateHi(busy ? 'Calculating…' : isMatch ? 'Calculate compatibility →' : 'Calculate now →') : busy ? 'Calculating…' : isMatch ? 'Calculate compatibility →' : 'Calculate now →'}</Text>
     </TouchableOpacity>
     {result ? <View style={{marginTop:18}}>
       {result.limbs ? <>
@@ -169,38 +170,38 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.calculation_note_hi:result.calculation_note}</Text>
       </> : null}
       {result.themes ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Your chart themes</Text>
-        {line('CURRENT MAHADASHA',result.running_dasha?.mahadasha)}
-        {line('CURRENT ANTARDASHA',result.running_dasha?.antardasha)}
-        {line('LAGNA',result.lagna)}{line('MOON SIGN',result.moon_sign)}{line('JANMA NAKSHATRA',result.moon_nakshatra)}
-        {result.themes.map((p:any)=>line(p.planet,p.sign+' • House '+p.house+' • '+p.nakshatra))}
-        <Text style={{fontWeight:'800',color:'#57182B',marginTop:12}}>Current sidereal transits</Text>
-        {line('TRANSITS AS OF UTC',result.transit_as_of_utc ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(new Date(result.transit_as_of_utc)) : '—')}
-        {Object.entries(result.current_transits||{}).map(([name,v]:[string,any])=>line(name,v.sign+' • '+v.house_from_lagna+'H from Lagna'+(v.retrograde?' • Retrograde':'')))}
-        {result.transit_interpretations?.map((item:any)=><View key={item.planet} style={{paddingVertical:8}}><Text style={{fontSize:12,fontWeight:'700',color:'#57182B'}}>{item.planet} • {lang==='hi'?item.focus_hi:item.focus}</Text><Text style={{fontSize:11,color:'#806D68',lineHeight:17}}>{lang==='hi'?item.explanation_hi:item.explanation}</Text></View>)}
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>{lang==='hi' ? translateHi('Your chart themes') : 'Your chart themes'}</Text>
+        {line(lang==='hi'?translateHi('CURRENT MAHADASHA'):'CURRENT MAHADASHA',lang==='hi'?translateHi(result.running_dasha?.mahadasha||''):result.running_dasha?.mahadasha)}
+        {line(lang==='hi'?translateHi('CURRENT ANTARDASHA'):'CURRENT ANTARDASHA',lang==='hi'?translateHi(result.running_dasha?.antardasha||''):result.running_dasha?.antardasha)}
+        {line(lang==='hi'?translateHi('LAGNA'):'LAGNA',lang==='hi'?translateHi(result.lagna||''):result.lagna)}{line(lang==='hi'?translateHi('MOON SIGN'):'MOON SIGN',lang==='hi'?translateHi(result.moon_sign||''):result.moon_sign)}{line(lang==='hi'?translateHi('JANMA NAKSHATRA'):'JANMA NAKSHATRA',lang==='hi'?translateHi(result.moon_nakshatra||''):result.moon_nakshatra)}
+        {result.themes.map((p:any)=>line(lang==='hi'?translateHi(p.planet):p.planet,lang==='hi'?translateHi(p.sign+' • House '+p.house+' • '+p.nakshatra):p.sign+' • House '+p.house+' • '+p.nakshatra))}
+        <Text style={{fontWeight:'800',color:'#57182B',marginTop:12}}>{lang==='hi'?translateHi('Current sidereal transits'):'Current sidereal transits'}</Text>
+        {line(lang==='hi'?translateHi('TRANSITS AS OF UTC'):'TRANSITS AS OF UTC',result.transit_as_of_utc ? new Intl.DateTimeFormat(lang==='hi'?'hi-IN':'en-IN',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(new Date(result.transit_as_of_utc)) : '—')}
+        {Object.entries(result.current_transits||{}).map(([name,v]:[string,any])=>line(lang==='hi'?translateHi(name):name,lang==='hi'?translateHi(v.sign+' • House '+v.house_from_lagna+'H from Lagna'+(v.retrograde?' • Retrograde':'')):v.sign+' • '+v.house_from_lagna+'H from Lagna'+(v.retrograde?' • Retrograde':'')))}
+        {result.transit_interpretations?.map((item:any)=><View key={item.planet} style={{paddingVertical:8}}><Text style={{fontSize:12,fontWeight:'700',color:'#57182B'}}>{lang==='hi'?translateHi(item.planet):item.planet} • {lang==='hi'?item.focus_hi:item.focus}</Text><Text style={{fontSize:11,color:'#806D68',lineHeight:17}}>{lang==='hi'?item.explanation_hi:item.explanation}</Text></View>)}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?result.interpretation_hi:result.interpretation}</Text>
       </> : null}
       {result.items ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Traditional practices</Text>
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>{lang==='hi'?translateHi('Traditional practices'):'Traditional practices'}</Text>
         {result.items.map((p:any)=><View key={p.planet} style={{paddingVertical:8}}>{line(lang==='hi'?p.planet:p.planet+' • '+p.traditional_association,lang==='hi'?(p.practice_hi||p.practice):p.practice)}{(lang==='hi'?(p.options_hi?.length?p.options_hi:(p.options||[])):(p.options||[]).filter((option:any)=>!/[ऀ-ॿ]/.test((option.title||'')+(option.detail||'')))).map((option:any,i:number)=><View key={i}>{line(option.title,option.detail)}</View>)}</View>)}
         <Text style={{fontSize:10,color:'#806D68',marginTop:10}}>{lang==='hi'?(result.safety_hi||'ये वैकल्पिक सांस्कृतिक अभ्यास हैं, प्रमाणित उपचार या निश्चित परिणाम नहीं।'):result.safety}</Text><Text style={{fontSize:10,color:'#806D68',marginTop:6}}>{lang==='hi'?(result.basis_hi||'इन सुझावों को सामान्य मार्गदर्शन मानें; ये पूर्ण कुंडली-विश्लेषण का विकल्प नहीं हैं।'):result.basis}</Text>
       </> : null}
       {result.factors ? <>
-        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>Ashtakoota • 36 Guna Milan</Text>
-        {line('TOTAL SCORE',result.score+' / '+result.maximum)}
-        {line('SCORING ORIENTATION',result.orientation?.person_a_role+' / '+result.orientation?.person_b_role)}
-        {line('PERSON 1 MOON',result.person_a?.moon_sign+' • '+result.person_a?.nakshatra)}
-        {line('PERSON 2 MOON',result.person_b?.moon_sign+' • '+result.person_b?.nakshatra)}
-        {result.factors.map((p:any)=><View key={p.name}>{line(p.name,p.score+'/'+p.maximum+' • '+(lang==='hi'?(p.details_hi||p.details):p.details))}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{lang==='hi'?p.meaning_hi:p.meaning}</Text></View>)}
-        {line('BHAKOOT DOSHA INDICATOR',result.dosha_indicators?.bhakoot?'Flagged':'Not flagged')}
-        {line('NADI DOSHA INDICATOR',result.dosha_indicators?.nadi?'Flagged':'Not flagged')}
-        {line('GANA DOSHA INDICATOR',result.dosha_indicators?.gana_cancelled?'Traditional exception indicated':result.dosha_indicators?.gana?'Flagged':'Not flagged')}
-        {line('PERSON 1 MANGLIK SCREEN',boolLabel(result.dosha_indicators?.manglik_person_a?.from_lagna))}
-        {line('PERSON 2 MANGLIK SCREEN',boolLabel(result.dosha_indicators?.manglik_person_b?.from_lagna))}
+        <Text style={{fontSize:20,fontWeight:'800',color:'#57182B'}}>{lang==='hi'?translateHi('Ashtakoota • 36 Guna Milan'):'Ashtakoota • 36 Guna Milan'}</Text>
+        {line(lang==='hi'?translateHi('TOTAL SCORE'):'TOTAL SCORE',result.score+' / '+result.maximum)}
+        {line(lang==='hi'?translateHi('SCORING ORIENTATION'):'SCORING ORIENTATION',lang==='hi'?translateHi((result.orientation?.person_a_role||'')+' / '+(result.orientation?.person_b_role||'')):(result.orientation?.person_a_role+' / '+result.orientation?.person_b_role))}
+        {line(lang==='hi'?translateHi('PERSON 1 MOON'):'PERSON 1 MOON',lang==='hi'?translateHi((result.person_a?.moon_sign||'')+' • '+(result.person_a?.nakshatra||'')):result.person_a?.moon_sign+' • '+result.person_a?.nakshatra)}
+        {line(lang==='hi'?translateHi('PERSON 2 MOON'):'PERSON 2 MOON',lang==='hi'?translateHi((result.person_b?.moon_sign||'')+' • '+(result.person_b?.nakshatra||'')):result.person_b?.moon_sign+' • '+result.person_b?.nakshatra)}
+        {result.factors.map((p:any)=><View key={p.name}>{line(lang==='hi'?translateHi(p.name):p.name,p.score+'/'+p.maximum+' • '+(lang==='hi'?(p.details_hi||p.details):p.details))}<Text style={{fontSize:11,color:'#806D68',lineHeight:17,marginBottom:8}}>{lang==='hi'?p.meaning_hi:p.meaning}</Text></View>)}
+        {line(lang==='hi'?translateHi('BHAKOOT DOSHA INDICATOR'):'BHAKOOT DOSHA INDICATOR',lang==='hi'?translateHi(result.dosha_indicators?.bhakoot?'Flagged':'Not flagged'):(result.dosha_indicators?.bhakoot?'Flagged':'Not flagged'))}
+        {line(lang==='hi'?translateHi('NADI DOSHA INDICATOR'):'NADI DOSHA INDICATOR',lang==='hi'?translateHi(result.dosha_indicators?.nadi?'Flagged':'Not flagged'):(result.dosha_indicators?.nadi?'Flagged':'Not flagged'))}
+        {line(lang==='hi'?translateHi('GANA DOSHA INDICATOR'):'GANA DOSHA INDICATOR',lang==='hi'?translateHi(result.dosha_indicators?.gana_cancelled?'Traditional exception indicated':result.dosha_indicators?.gana?'Flagged':'Not flagged'):(result.dosha_indicators?.gana_cancelled?'Traditional exception indicated':result.dosha_indicators?.gana?'Flagged':'Not flagged'))}
+        {line(lang==='hi'?translateHi('PERSON 1 MANGLIK SCREEN'):'PERSON 1 MANGLIK SCREEN',boolLabel(result.dosha_indicators?.manglik_person_a?.from_lagna))}
+        {line(lang==='hi'?translateHi('PERSON 2 MANGLIK SCREEN'):'PERSON 2 MANGLIK SCREEN',boolLabel(result.dosha_indicators?.manglik_person_b?.from_lagna))}
         {(lang==='hi'?result.traditional_exceptions_hi:result.traditional_exceptions)?.map((v:string,i:number)=> <Text key={'e'+i} style={{fontSize:10,color:'#806D68',marginTop:8}}>• {v}</Text>)}
         {(lang==='hi'?result.limitations_hi:result.limitations).map((v:string,i:number)=> <Text key={i} style={{fontSize:10,color:'#806D68',marginTop:8}}>• {v}</Text>)}
       </> : null}
     </View> : null}
-    <TouchableOpacity onPress={onBack} style={{borderWidth:1,borderColor:'#E5A13A',borderRadius:10,padding:12,minHeight:44,justifyContent:'center',alignSelf:'flex-start',marginTop:18}}><Text style={{fontWeight:'700',color:'#57182B'}}>← Back to home</Text></TouchableOpacity>
+    <TouchableOpacity onPress={onBack} style={{borderWidth:1,borderColor:'#E5A13A',borderRadius:10,padding:12,minHeight:44,justifyContent:'center',alignSelf:'flex-start',marginTop:18}}><Text style={{fontWeight:'700',color:'#57182B'}}>{lang==='hi'?translateHi('← Back to home'):'← Back to home'}</Text></TouchableOpacity>
   </View>;
 }
