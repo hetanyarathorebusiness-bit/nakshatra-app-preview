@@ -30,6 +30,11 @@ def test_free_report_engine_generates_50_and_200_chart_grounded_pages(monkeypatc
         assert all("Aries" in page["content"] or "Taurus" in page["content"] or "Gemini" in page["content"] or "Pisces" in page["content"] for page in pages)
         assert len({page["title"] for page in pages})==count-1
         assert len({page["content"] for page in pages})==count-1
+        # Each lens must contribute a distinct editorial task, not only a new title.
+        assert all(any(label in page["content"] for page in pages) for label in (
+            "Placement check:", "Nakshatra check:", "Navamsa check:", "House check:",
+            "Balance check:", "Practical exercise:", "Conversation prompt:", "Journal prompt:"
+        ))
 
 def test_free_report_engine_writes_hindi_in_devanagari():
     data={"name":"Test","birth_date":"2000-01-01","birth_time":"12:00","place":"Jaipur","pages":15,"language":"hi","chart":_rishi_chart()}
@@ -41,6 +46,10 @@ def test_free_report_engine_writes_hindi_in_devanagari():
     house_page = next(page for page in pages if page["topic_key"] == "House themes")
     assert "पहले भाव: राशि मेष" in house_page["content"]
     assert "दसवें भाव: राशि मकर" in house_page["content"]
+    assert all(any(label in page["content"] for page in pages) for label in (
+        "स्थिति की जाँच:", "नक्षत्र की जाँच:", "नवांश की जाँच:", "भाव की जाँच:",
+        "संतुलन की जाँच:", "व्यावहारिक अभ्यास:", "संवाद का प्रश्न:", "आत्ममंथन का प्रश्न:"
+    ))
 
 
 from app.rishi import _offline_answer
