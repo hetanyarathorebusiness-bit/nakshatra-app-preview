@@ -1,0 +1,52 @@
+name: Build Nakshatra Android debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "App.tsx"
+      - "FeatureHub.tsx"
+      - "app.json"
+      - "package.json"
+      - ".github/workflows/android-debug.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.19.4"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install JavaScript dependencies
+        run: npm install
+      - name: Generate native Android project
+        env:
+          EXPO_PUBLIC_API_URL: https://nakshatra-api-kj7c.onrender.com
+          EXPO_PUBLIC_SOURCE_COMMIT: ${{ github.sha }}
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Build installable debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nakshatra-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
