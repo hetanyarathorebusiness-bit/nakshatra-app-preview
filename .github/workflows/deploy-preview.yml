@@ -251,6 +251,7 @@ jobs:
       - name: Export web app
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
+          EXPO_PUBLIC_SOURCE_COMMIT: ${{ github.sha }}
         run: npx expo export --platform web
       - name: Run mobile viewport QA
         timeout-minutes: 20
