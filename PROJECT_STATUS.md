@@ -375,3 +375,15 @@ Do not begin final release audit item 5 or Nakshatra Shop. Continue these three 
 ### Current release status
 - Not launch-ready. The three missions remain open pending follow-up frontend CI/deployment, current backend deployment verification, remaining calculation/localisation review, physical-device testing where available, Swiss Ephemeris licensing decision, and product gates including authentication, persistent profiles and production payments.
 - Do not begin palm scanner or Nakshatra Shop until the three missions and final launch-readiness checks are genuinely complete.
+
+
+## Follow-up verification — 2026-12-23 (13:20 IST)
+
+The previously pending frontend run completed successfully after the FeatureHub dictionary separator fix:
+- Workflow run `51279035925`, head commit `e90df525b1c639728b6f29f290a63f1c33df5c28`: **success**.
+- TypeScript check, live chart/Rishi smoke tests, Panchang/horoscope/compatibility/remedies smoke tests, web export and mobile viewport QA all passed.
+- GitHub Pages deploy job completed successfully. The current preview URL is `https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/`.
+- Fresh artifacts: mobile viewport screenshots `17641005050` (42 screenshots) and Pages site bundle `17639439992`. The site artifact contains `index.html`, `.nojekyll` and the referenced Expo JavaScript bundle.
+- The latest mobile screenshot set was downloaded and inspected at 320×640, 360×800 and 412×915. No obvious horizontal overflow or clipped primary controls were found in the inspected screens; forms and report cards scroll on smaller viewports as designed.
+
+This successful frontend run supersedes the earlier pending/failing status recorded above. It does not resolve the separate Render backend deployment mismatch: the live Render service still reports commit `490fa0370063a3d8882a86187791489cfaa43ddc`, while the newer backend report source `64e469e91b5d35354d28579ecb17f75cb7206ad0` remains unverified on Render. The current live API feature smoke tests passed against the running service, but the latest PDF narrative source must still be deployed and verified. Render auto-deploy is configured as enabled, yet no post-commit deployment event appeared in the observed history; do not claim the backend is current.
