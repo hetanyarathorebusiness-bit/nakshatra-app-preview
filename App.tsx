@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import FeatureHub from './FeatureHub';
-import { Animated, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text as NativeText, TextInput, TouchableOpacity, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Linking, Text as NativeText, TextInput, TouchableOpacity, View } from 'react-native';
 
 const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', muted: '#806D68', white: '#FFFCF7', line: '#EBD8C5' };
 type Lang = 'en' | 'hi';
@@ -455,6 +455,19 @@ export default function App() {
             <TouchableOpacity style={s.profileLink} onPress={() => setTab('reports')}><Text style={s.profileLinkTitle}>▤  My Kundli Reports</Text><Text style={s.profileLinkSub}>50-page, 200-page and custom reports</Text></TouchableOpacity>
           </View>
           <View style={s.rishiNotice}><Text style={s.rishiNoticeText}>Preview account: profile details currently stay in this app session. Secure sign-in, cloud sync and saved report history will be added with the backend.</Text></View>
+          <View style={s.profileSection}>
+            <Text style={s.inputLabel}>{lang === 'hi' ? 'लाइसेंस और ओपन सोर्स' : 'LICENCES & OPEN SOURCE'}</Text>
+            <Text style={s.panelSub}>{lang === 'hi' ? 'नक्षत्र GNU AGPL संस्करण 3 के अंतर्गत उपलब्ध है। संबंधित स्रोत कोड और तीसरे पक्ष के लाइसेंस यहाँ देखें।' : 'Nakshatra is released under GNU AGPL version 3. Review the corresponding source code and third-party licence notices.'}</Text>
+            <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL('https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview')}>
+              <Text style={s.profileLinkTitle}>{lang === 'hi' ? 'स्रोत कोड देखें' : 'View corresponding source code ↗'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL('https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview/blob/main/LICENSE')}>
+              <Text style={s.profileLinkTitle}>{lang === 'hi' ? 'GNU AGPL v3 लाइसेंस' : 'GNU AGPL v3 licence ↗'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL('https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview/blob/main/THIRD_PARTY_NOTICES.md')}>
+              <Text style={s.profileLinkTitle}>{lang === 'hi' ? 'तीसरे पक्ष के लाइसेंस' : 'Third-party notices ↗'}</Text>
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity style={s.secondary} onPress={() => setTab('home')}><Text style={s.secondaryText}>{t.back}</Text></TouchableOpacity>
         </View>}
         </Animated.View>
