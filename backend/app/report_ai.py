@@ -11,11 +11,11 @@ ANGLE_HI = ["मुख्य ग्रह स्थिति","नक्षत�
 def _hi_digits(value):
     return str(value).translate(str.maketrans("0123456789","०१२३४५६७८९"))
 def _hi_sign(value):
-    return SIGNS_HI[SIGN_EN.index(value)] if value in SIGN_EN else (value or "उपलब्ध नहीं")
+    return SIGNS_HI[SIGN_EN.index(value)] if value in SIGN_EN else "उपलब्ध नहीं"
 def _hi_nak(value, index=None):
     if index is not None and str(index).isdigit() and 1 <= int(index) <= 27:
         return NAK_HI[int(index)-1]
-    return NAK_HI[NAK_EN.index(value)] if value in NAK_EN else (value or "उपलब्ध नहीं")
+    return NAK_HI[NAK_EN.index(value)] if value in NAK_EN else "उपलब्ध नहीं"
 PLANETS_HI = {"Sun":"सूर्य","Moon":"चंद्रमा","Mars":"मंगल","Mercury":"बुध","Jupiter":"गुरु","Venus":"शुक्र","Saturn":"शनि","Rahu":"राहु","Ketu":"केतु"}
 HOUSE_ORDINALS_HI = {1:"पहले",2:"दूसरे",3:"तीसरे",4:"चौथे",5:"पाँचवें",6:"छठे",7:"सातवें",8:"आठवें",9:"नौवें",10:"दसवें",11:"ग्यारहवें",12:"बारहवें"}
 PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"]
@@ -50,9 +50,7 @@ TOPICS = [
 def _fact(chart, planet, hindi=False):
     p = (chart.get("planets") or {}).get(planet) or {}
     name = PLANETS_HI[planet] if hindi else planet
-    sign = p.get("sign")
-    if hindi and sign in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]:
-        sign = SIGNS_HI[["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"].index(sign)]
+    sign = _hi_sign(p.get("sign")) if hindi else p.get("sign")
     nak = _hi_nak(p.get("nakshatra"), p.get("nakshatra_index")) if hindi else p.get("nakshatra","not calculated")
     nav = (p.get("navamsa") or {}).get("sign","not calculated")
     if hindi: nav = _hi_sign(nav)
@@ -168,12 +166,8 @@ def _page_text(data, page_no, topic, planet, angle, variant):
     lagna=chart.get("lagna_details") or {}
     moon=(chart.get("planets") or {}).get("Moon",{})
     planet_name=PLANETS_HI[planet] if hindi else planet
-    sign=lagna.get("sign","not calculated")
-    if hindi and sign in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]:
-        sign=SIGNS_HI[["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"].index(sign)]
-    moon_sign=moon.get("sign","not calculated")
-    if hindi and moon_sign in ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]:
-        moon_sign=SIGNS_HI[["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"].index(moon_sign)]
+    sign=_hi_sign(lagna.get("sign")) if hindi else lagna.get("sign","not calculated")
+    moon_sign=_hi_sign(moon.get("sign")) if hindi else moon.get("sign","not calculated")
     anchor=_fact(chart,planet,hindi)
     house=p.get("whole_sign_house")
     if hindi:
