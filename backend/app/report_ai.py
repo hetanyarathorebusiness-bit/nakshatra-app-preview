@@ -80,7 +80,7 @@ def _house_summary(chart, house_numbers, hindi=False):
             sign = _hi_sign(sign) if sign in SIGN_EN else "उपलब्ध नहीं"
             label = HOUSE_ORDINALS_HI.get(number, "अज्ञात")
             occupants = [PLANETS_HI.get(name, name) for name, placement in planets.items() if placement.get("whole_sign_house") == number]
-            names = "، ".join(occupants) if occupants else "कोई गणना किया गया ग्रह दर्ज नहीं है"
+            names = " और ".join(occupants) if occupants else "कोई गणना किया गया ग्रह दर्ज नहीं है"
             parts.append(f"{label} भाव: राशि {sign}; स्थित ग्रह: {names}।")
         else:
             sign = sign or "not calculated"
@@ -104,7 +104,7 @@ def _topic_context(chart, topic_key, hindi=False):
     if topic_key == "Chart foundations":
         if hindi:
             modes = {"Swiss Ephemeris files": "स्विस इफेमेरिस फ़ाइलें", "Moshier analytical fallback": "मोशियर विश्लेषणात्मक विकल्प", "Unidentified ephemeris mode": "अज्ञात गणना मोड"}
-            mode_text = "، ".join(modes.get(mode, "अज्ञात गणना मोड") for mode in system.get("ephemeris_modes", [])) or "इस नमूने में दर्ज नहीं"
+            mode_text = " और ".join(modes.get(mode, "अज्ञात गणना मोड") for mode in system.get("ephemeris_modes", [])) or "इस नमूने में दर्ज नहीं"
             return f"गणना का आधार: निरयन राशि चक्र, लाहिड़ी अयनांश और पूर्ण राशि भाव। ग्रह-गणना में दर्ज मोड: {mode_text}। राहु के लिए औसत चंद्र नोड और केतु के लिए राहु से ठीक 180° विपरीत स्थिति उपयोग की गई है।"
         mode_text = ", ".join(system.get("ephemeris_modes", [])) or "not recorded in this chart data"
         return f"Calculation basis: {system.get('zodiac', 'not reported')} zodiac, {system.get('ayanamsa', 'not reported')} ayanamsa and {system.get('house_system', 'not reported')}. Reported ephemeris modes: {mode_text}. Rahu uses the mean lunar node; Ketu is derived 180° opposite."
@@ -250,8 +250,30 @@ def _page_text(data, page_no, topic, planet, angle, variant):
           f"Balanced application: compare this theme with your actual circumstances, skills, relationships and choices. If a placement sounds difficult, do not treat it as fear, fate or a fixed outcome. Small measurable actions and periodic review are more useful than fatalistic conclusions.",
           f"Questions for reflection: what is already working well in this life area? Which habit would improve it? What information is still missing? Which decision can be improved through evidence, discussion and lived experience? These questions turn symbolic interpretation into practical self-reflection."
         ]
+    # Give each interpretive lens its own practical task, not just a changed heading.
+    lens_notes_en = {
+        "Core placement": "Placement check: compare the recorded sign, house and retrograde flag before drawing a conclusion. If a fact is missing, keep the interpretation provisional.",
+        "Nakshatra lens": f"Nakshatra check: the supplied lunar-mansion label is {nak}. Treat its traditional symbolism as a secondary layer; do not let it override the calculated sign or house.",
+        "Navamsa lens": f"Navamsa check: the supplied D9 sign is {nav}. Compare it with the main-chart placement; this report does not calculate a full set of divisional-chart strengths.",
+        "House context": f"House check: the recorded whole-sign house is {house if house is not None else 'not supplied'}. Consider its topics alongside the sign and actual occupants.",
+        "Balanced expression": "Balance check: the same placement can have constructive and cautionary traditional readings. Look for observable evidence before accepting either.",
+        "Daily application": "Practical exercise: choose one small behaviour connected with this theme, measure it for seven days, and review what actually changed.",
+        "Relationships": "Conversation prompt: ask a trusted person for a concrete example of how this theme appears in day-to-day communication, then compare it with your experience.",
+        "Reflection": "Journal prompt: write one supporting fact, one counterexample and one unanswered question. Keep symbolism separate from what you can verify."
+    }
+    lens_notes_hi = {
+        "Core placement": "स्थिति की जाँच: निष्कर्ष से पहले दर्ज राशि, भाव और वक्री स्थिति की तुलना करें। कोई तथ्य अनुपलब्ध हो तो व्याख्या को अस्थायी मानें।",
+        "Nakshatra lens": f"नक्षत्र की जाँच: उपलब्ध जन्म-नक्षत्र {nak} है। इसके पारंपरिक प्रतीकात्मक अर्थ को सहायक संदर्भ मानें; इसे गणना की गई राशि या भाव से ऊपर न रखें।",
+        "Navamsa lens": f"नवांश की जाँच: उपलब्ध डी-९ राशि {nav} है। इसकी तुलना मुख्य कुंडली की स्थिति से करें; इस रिपोर्ट में सभी वर्ग-कुंडलियों के बल की गणना नहीं है।",
+        "House context": f"भाव की जाँच: दर्ज पूर्ण राशि भाव {house_display} है। ग्रह को अलग पढ़ने के बजाय भाव के विषय, राशि और अन्य स्थित ग्रहों को साथ देखें।",
+        "Balanced expression": "संतुलन की जाँच: एक ही स्थिति के सहायक और सावधानी वाले दोनों पारंपरिक अर्थ हो सकते हैं। निष्कर्ष से पहले अपने जीवन के प्रत्यक्ष उदाहरण देखें।",
+        "Daily application": "व्यावहारिक अभ्यास: इस विषय से जुड़ा एक छोटा व्यवहार चुनें, सात दिनों तक उसकी प्रगति मापें और वास्तविक बदलाव की समीक्षा करें।",
+        "Relationships": "संवाद का प्रश्न: किसी भरोसेमंद व्यक्ति से पूछें कि यह विषय रोज़मर्रा के संवाद में किस ठोस उदाहरण से दिखाई देता है। इसकी तुलना अपने अनुभव से करें।",
+        "Reflection": "आत्ममंथन का प्रश्न: एक सहायक तथ्य, एक विपरीत उदाहरण और एक अनुत्तरित प्रश्न लिखें। प्रतीकात्मक व्याख्या को सत्यापित तथ्यों से अलग रखें।"
+    }
+    lens_note = (lens_notes_hi if hindi else lens_notes_en).get(angle[0], "")
     topic_context = _topic_context(chart, topic[0], hindi)
-    return "\n\n".join([topic_context, openings[variant%3], middle[(variant+page_no)%3], *detail, ending[(variant+2)%3]])
+    return "\n\n".join([topic_context, openings[variant%3], middle[(variant+page_no)%3], *detail, lens_note, ending[(variant+2)%3]])
 
 async def generate_report_pages(data):
     """Generate distinct, chart-grounded pages locally; no API key or network call."""
