@@ -422,3 +422,14 @@ This successful frontend run supersedes the earlier pending/failing status recor
 5. Authentication, durable user profiles and production payment enforcement remain separate launch gates.
 
 Continue the three quality missions in order. Do not begin palm reading or Nakshatra Shop until the quality missions and final release audit are genuinely complete.
+
+
+## Swiss Ephemeris licensing decision — 2026-12-23
+
+- Product decision confirmed by the user: use the no-fee GNU AGPL route, not the paid Swiss Ephemeris Professional License.
+- Added the complete AGPL-3.0-only text at `LICENSE` (commit `b4ead275b9b89050fa695fba7d9dd6b38df4006a`).
+- Added `THIRD_PARTY_NOTICES.md` with Swiss Ephemeris attribution and the selected AGPL route (commit `e0886f458426dbdbfa152f0a60b4bfef448a15c4`).
+- Declared `AGPL-3.0-only` in root `package.json` (commit `daf2efbce6c5d2542b08b63eccf38fa885d9f54e`).
+- Documented the choice and its implications in `README.md` (commit `f07343c32a3f974a47b67e146453cbb7d3499d1e`) and `backend/CALCULATION_ENGINE.md` (commit `0c47b2f563a41e73db4fa43648146fb85a679621`).
+- Official Astrodienst guidance says the AGPL route applies to the whole software project or a compatible licence, and the choice must precede distribution/public service activation. The no-fee route is not compatible with keeping covered application/backend code closed source.
+- **Not yet a completed legal-compliance certification:** still audit all dependencies/assets and copyright authority; add visible AGPL legal notices in the interactive app; provide a clear corresponding-source offer/link for network users and verify the deployed source matches the running service; review the separate prototype repository if it is incorporated into or distributed as part of this product. Do not claim full AGPL compliance until those checks pass.
