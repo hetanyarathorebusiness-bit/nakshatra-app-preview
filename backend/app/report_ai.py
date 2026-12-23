@@ -234,21 +234,45 @@ def _page_text(data, page_no, topic, planet, angle, variant):
     sign_display = _hi_sign(p.get("sign")) if hindi else p.get("sign", "not reported")
     house_display = HOUSE_ORDINALS_HI.get(int(house), "अज्ञात") if hindi and str(house).isdigit() else (house if house is not None else ("अज्ञात" if hindi else "not reported"))
     retro = p.get("retrograde")
+    planet_themes_en = {
+        "Sun": "identity, confidence, responsibility and visible contribution",
+        "Moon": "emotional rhythms, care, memory and everyday needs",
+        "Mars": "initiative, effort, boundaries and the handling of conflict",
+        "Mercury": "learning, analysis, speech, trade and practical decisions",
+        "Jupiter": "learning, principles, guidance and the search for meaning",
+        "Venus": "relationships, aesthetics, agreement and personal values",
+        "Saturn": "commitment, limits, patience and long-term responsibility",
+        "Rahu": "ambition, unfamiliar experience and areas needing discernment",
+        "Ketu": "detachment, simplification, specialised focus and release"
+    }
+    planet_themes_hi = {
+        "Sun": "आत्मबोध, आत्मविश्वास, जिम्मेदारी और सार्वजनिक योगदान",
+        "Moon": "भावनात्मक लय, देखभाल, स्मृति और दैनिक आवश्यकताएँ",
+        "Mars": "पहल, प्रयास, सीमाएँ और मतभेद सँभालने का तरीका",
+        "Mercury": "सीखना, विश्लेषण, संवाद, व्यापार और व्यावहारिक निर्णय",
+        "Jupiter": "अध्ययन, सिद्धांत, मार्गदर्शन और अर्थ की खोज",
+        "Venus": "संबंध, सौंदर्यबोध, सहमति और व्यक्तिगत मूल्य",
+        "Saturn": "प्रतिबद्धता, सीमाएँ, धैर्य और दीर्घकालिक जिम्मेदारी",
+        "Rahu": "महत्त्वाकांक्षा, नए अनुभव और विवेक की आवश्यकता वाले क्षेत्र",
+        "Ketu": "अनासक्ति, सरलीकरण, विशिष्ट एकाग्रता और छोड़ना"
+    }
+    planet_theme = (planet_themes_hi if hindi else planet_themes_en)[planet]
+    retro_text = ("वक्री" if retro is True else "मार्गी" if retro is False else "स्थिति उपलब्ध नहीं") if hindi else ("retrograde" if retro is True else "direct" if retro is False else "not reported")
     if hindi:
         detail = [
-          f"भाव-संदर्भ: {planet_name} {house_display} भाव से जुड़ा है। इस भाव के पारंपरिक विषय हैं: {house_theme}। इसका अर्थ यह नहीं कि इन क्षेत्रों में कोई घटना निश्चित रूप से होगी; यह केवल उस जीवन-क्षेत्र का संकेत देता है जहाँ इस ग्रह की स्थिति पर विचार किया जाता है।",
-          f"राशि और नक्षत्र: उपलब्ध गणना में राशि {sign_display} और नक्षत्र {nak} दर्ज है। राशि ग्रह की अभिव्यक्ति का पारंपरिक स्वभाव बताती है, जबकि नक्षत्र सूक्ष्म प्रतीकात्मक संदर्भ देता है। दोनों को अलग-अलग निर्णायक नियम मानने के बजाय साथ पढ़ना चाहिए।",
-          f"विभागीय संदर्भ: उपलब्ध नवांश स्थिति {nav} है। नवांश को मुख्य जन्म-कुंडली के विकल्प की तरह नहीं, बल्कि अतिरिक्त पारंपरिक संदर्भ की तरह देखना चाहिए। यहाँ कोई ऐसा वर्ग या बल-गणना शामिल नहीं है जो स्रोत चार्ट में उपलब्ध नहीं है।",
-          f"संतुलित उपयोग: इस विषय में अपनी वास्तविक परिस्थितियों, कौशल, संबंधों और निर्णयों का निरीक्षण करें। यदि स्थिति चुनौतीपूर्ण लगती है तो उसे भय या भाग्य का फैसला न मानें। छोटे, मापने योग्य कदम और समय के साथ समीक्षा अधिक उपयोगी हैं।",
-          f"जाँच के प्रश्न: इस भाव से जुड़े क्षेत्र में आपकी सबसे मजबूत आदत कौन-सी है? कहाँ जानकारी अधूरी है? किस निर्णय को आप तथ्यों और अनुभव के आधार पर बेहतर बना सकते हैं? इन प्रश्नों के उत्तर कुंडली के प्रतीकात्मक संकेतों को व्यावहारिक आत्ममंथन में बदलते हैं।"
+          f"भाव और जीवन-क्षेत्र: {planet_name} {house_display} भाव में दर्ज है। इस भाव के पारंपरिक विषय हैं: {house_theme}। यह उस क्षेत्र को बताता है जहाँ इस ग्रह के संकेतों पर विचार किया जाता है; यह किसी घटना की निश्चित भविष्यवाणी नहीं है।",
+          f"ग्रह का पारंपरिक कारकत्व: {planet_name} को परंपरागत रूप से {planet_theme} से जोड़ा जाता है। इसे आपके जीवन का निष्कर्ष न मानें। जाँचें कि इनमें से कौन-सा विषय आपके वास्तविक अनुभव, जिम्मेदारियों और चुनावों से मेल खाता है और कौन-सा नहीं।",
+          f"आपकी गणना के विशिष्ट संकेत: राशि {sign_display}, नक्षत्र {nak}, नवांश {nav} और गति-स्थिति {retro_text} दर्ज है। राशि, नक्षत्र और नवांश अलग-अलग परतें हैं; उपलब्ध डेटा से आगे कोई दृष्टि, योग या बल-गणना नहीं जोड़ी गई है।",
+          f"व्यावहारिक परीक्षण: इस ग्रह के विषय से जुड़ा एक वास्तविक उदाहरण लिखें, फिर उसके विपरीत उदाहरण भी दर्ज करें। दोनों को देखकर तय करें कि कौन-सी आदत या कौशल उपयोगी होगा। प्रतीकात्मक अर्थ को प्रत्यक्ष प्रमाण से अलग रखें।",
+          f"आत्ममंथन: {planet_name} से जुड़े विषयों में आपके नियंत्रण में कौन-सा निर्णय है? किस बात की पुष्टि बातचीत, दस्तावेज़ या विशेषज्ञ की सलाह से हो सकती है? अगले सात दिनों में उठाया जा सकने वाला एक छोटा कदम चुनें।"
         ]
     else:
         detail = [
-          f"House context: {planet_name} is placed in house {house if house is not None else 'not reported'}. Its traditional subject areas include {house_theme}. This does not mean an event in these areas is certain; it identifies a life area in which astrologers traditionally examine this placement.",
-          f"Sign and Nakshatra: the supplied calculation records {p.get('sign','not reported')} and Nakshatra {nak}. In traditional interpretation, the sign describes a broad style of expression while the Nakshatra adds a more specific symbolic lens. They should be read together rather than treated as independent verdicts.",
-          f"Divisional context: the available Navamsa placement is {nav}. Navamsa is an additional traditional lens, not a replacement for the birth chart. This report does not claim any divisional chart, strength score or calculation that is absent from the supplied chart data.",
-          f"Balanced application: compare this theme with your actual circumstances, skills, relationships and choices. If a placement sounds difficult, do not treat it as fear, fate or a fixed outcome. Small measurable actions and periodic review are more useful than fatalistic conclusions.",
-          f"Questions for reflection: what is already working well in this life area? Which habit would improve it? What information is still missing? Which decision can be improved through evidence, discussion and lived experience? These questions turn symbolic interpretation into practical self-reflection."
+          f"House and life area: {planet_name} is recorded in house {house if house is not None else 'not reported'}. Its traditional subjects include {house_theme}. This identifies an area astrologers examine; it is not a prediction that an event will occur.",
+          f"Traditional planetary significations: {planet_name} is traditionally associated with {planet_theme}. Do not treat that list as a verdict about your life. Check which themes match your actual experience, responsibilities and choices, and which do not.",
+          f"Your calculated markers: sign {sign_display}, Nakshatra {nak}, Navamsa {nav}, and motion status {retro_text}. These are separate interpretive layers; no aspect, yoga or strength calculation absent from the supplied chart has been added.",
+          f"Practical test: write down one real example connected with this planet's themes, then record a counterexample. Use both to decide which habit or skill would help. Keep symbolic interpretation separate from observable evidence.",
+          f"Reflection: which decision connected with {planet_name}'s themes is within your control? What could be checked through a conversation, records or qualified advice? Choose one small action you can take over the next seven days."
         ]
     # Give each interpretive lens its own practical task, not just a changed heading.
     lens_notes_en = {
