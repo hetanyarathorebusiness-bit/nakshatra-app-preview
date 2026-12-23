@@ -78,6 +78,16 @@ def test_kundli_endpoint_returns_real_50_and_200_page_pdfs(monkeypatch):
             if len(text.strip()) < 100
         ]
         assert len({text.strip() for text in extracted[1:]}) == page_count - 1
+        # Every planet must contribute its own chart-grounded traditional themes,
+        # rather than the report repeating a generic paragraph under new headings.
+        body_text = "\\n".join(extracted[1:])
+        for phrase in (
+            "identity, confidence", "emotional rhythms", "initiative, effort",
+            "learning, analysis", "learning, principles", "relationships, aesthetics",
+            "commitment, limits", "ambition, unfamiliar experience",
+            "detachment, simplification",
+        ):
+            assert phrase in body_text, phrase
 
 
 def test_kundli_endpoint_rejects_invalid_chart_signature(monkeypatch):
