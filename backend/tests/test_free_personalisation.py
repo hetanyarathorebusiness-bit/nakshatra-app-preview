@@ -50,6 +50,13 @@ def test_free_report_engine_writes_hindi_in_devanagari():
         "स्थिति की जाँच:", "नक्षत्र की जाँच:", "नवांश की जाँच:", "भाव की जाँच:",
         "संतुलन की जाँच:", "व्यावहारिक अभ्यास:", "संवाद का प्रश्न:", "आत्ममंथन का प्रश्न:"
     ))
+    # Strict Hindi mode must never leak English words into report pages.
+    mixed_script = [
+        (page["page"], page["title"], page["content"])
+        for page in pages
+        if any(char.isascii() and char.isalpha() for char in page["title"] + " " + page["content"])
+    ]
+    assert not mixed_script, mixed_script[:3]
 
 
 from app.rishi import _offline_answer
