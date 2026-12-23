@@ -6,6 +6,7 @@ const C = { ink: '#57182B', navy: '#7A2638', gold: '#E5A13A', cream: '#FFF5E8', 
 type Lang = 'en' | 'hi';
 type Tab = 'home' | 'charts' | 'rishi' | 'reports' | 'profile' | 'features';
 type BirthDetails = { name: string; date: string; time: string; place: string };
+const SOURCE_COMMIT = process.env.EXPO_PUBLIC_SOURCE_COMMIT || 'main';
 
 type GuidedAnswer = { question: string; answer: string };
 const guidedQuestions = [
@@ -458,7 +459,7 @@ export default function App() {
           <View style={s.profileSection}>
             <Text style={s.inputLabel}>{lang === 'hi' ? 'लाइसेंस और ओपन सोर्स' : 'LICENCES & OPEN SOURCE'}</Text>
             <Text style={s.panelSub}>{lang === 'hi' ? 'नक्षत्र GNU AGPL संस्करण 3 के अंतर्गत उपलब्ध है। संबंधित स्रोत कोड और तीसरे पक्ष के लाइसेंस यहाँ देखें।' : 'Nakshatra is released under GNU AGPL version 3. Review the corresponding source code and third-party licence notices.'}</Text>
-            <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL('https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview')}>
+            <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL(`https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview/tree/${SOURCE_COMMIT}`)}>
               <Text style={s.profileLinkTitle}>{lang === 'hi' ? 'स्रोत कोड देखें' : 'View corresponding source code ↗'}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="link" style={s.profileLink} onPress={() => Linking.openURL('https://github.com/hetanyarathorebusiness-bit/nakshatra-app-preview/blob/main/LICENSE')}>
