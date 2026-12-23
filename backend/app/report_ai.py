@@ -283,7 +283,7 @@ async def generate_report_pages(data):
         page_no=offset+2
         planet=PLANETS[offset % len(PLANETS)]
         topic=TOPICS[offset % len(TOPICS)]
-        angle=ANGLES[(offset // len(PLANETS)) % len(ANGLES)]
+        angle=ANGLES[offset % len(ANGLES)]
         variant=(offset // (len(PLANETS)*len(ANGLES))) % 3
         pname=PLANETS_HI[planet] if hindi else planet
         title=(f"{topic[1]} — {ANGLE_HI[ANGLES.index(angle)]} ({_hi_digits(page_no-1)})" if hindi else f"{topic[2]} — {angle[0]} ({page_no-1})")
