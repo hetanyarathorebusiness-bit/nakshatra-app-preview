@@ -146,7 +146,7 @@ jobs:
           const hindiFollowup = await hindiFollowupResponse.json();
           if (!hindiFollowupResponse.ok || !hindiFollowup.answer ||
               !hindiFollowup.answer.includes('हमारी पिछली बातचीत') ||
-              /\b[A-Za-z]{3,}\b/.test(hindiFollowup.answer)) {
+              /[A-Za-z]/.test(hindiFollowup.answer)) {
             throw new Error('Hindi Rishi follow-up did not remain in Hindi.');
           }
           console.log('English and Hindi Rishi follow-up smoke tests passed.');
