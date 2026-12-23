@@ -1,4 +1,4 @@
-import asyncio
+import asyncio\nimport re
 
 from app.report_ai import generate_report_pages
 
@@ -52,11 +52,11 @@ def test_free_report_engine_writes_hindi_in_devanagari():
     ))
     # Strict Hindi mode must never leak English words into report pages.
     mixed_script = [
-        (page["page"], page["title"], page["content"])
+        (page["page"], re.findall(r"[A-Za-z]+", page["title"] + " " + page["content"]))
         for page in pages
-        if any(char.isascii() and char.isalpha() for char in page["title"] + " " + page["content"])
+        if re.search(r"[A-Za-z]", page["title"] + " " + page["content"])
     ]
-    assert not mixed_script, mixed_script[:3]
+    assert not mixed_script, mixed_script[:10]
 
 
 from app.rishi import _offline_answer
