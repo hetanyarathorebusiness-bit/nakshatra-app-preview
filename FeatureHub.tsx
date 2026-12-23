@@ -44,6 +44,23 @@ const HI: Record<string,string> = {
 'Traditional exception indicated':'पारंपरिक अपवाद का संकेत',
 'Flagged':'संकेत मिला',
 'Not flagged':'संकेत नहीं मिला'
+,'LAGNA':'लग्न'
+,'MOON SIGN':'चंद्र राशि'
+,'JANMA NAKSHATRA':'जन्म नक्षत्र'
+,'PERSON 1 MOON':'पहले व्यक्ति की चंद्र राशि'
+,'PERSON 2 MOON':'दूसरे व्यक्ति की चंद्र राशि'
+,'PERSON 1 MANGLIK SCREEN':'पहले व्यक्ति की मंगल स्थिति'
+,'PERSON 2 MANGLIK SCREEN':'दूसरे व्यक्ति की मंगल स्थिति'
+,'TITHI':'तिथि'
+,'NAKSHATRA':'नक्षत्र'
+,'YOGA':'योग'
+,'KARANA':'करण'
+,'RAHU KAAL':'राहुकाल'
+,'YAMAGANDA':'यमगण्ड'
+,'GULIKA KAAL':'गुलिक काल'
+,'ABHIJIT MUHURTA':'अभिजित मुहूर्त'
+,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त'
+,'Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण की दिशात्मक गणना के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।'
 
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
