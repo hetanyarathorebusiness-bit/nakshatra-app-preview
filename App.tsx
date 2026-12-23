@@ -158,7 +158,7 @@ const features = (t: typeof copy.en, lang: Lang) => [
   ['✺', t.remedies, lang === 'hi' ? 'पारंपरिक उपाय और मार्गदर्शन' : 'Traditional guidance and remedies']
 ];
 
-export default function App() {
+function AppScreen() {
   const [lang, setLang] = useState<Lang>('en');
   const [tab, setTab] = useState<Tab>('home');
   const scrollRef = useRef<ScrollView | null>(null);
@@ -567,3 +567,33 @@ const s = StyleSheet.create({
   profileLinkTitle: { color: C.ink, fontSize: 13, fontWeight: '800' },
   profileLinkSub: { color: C.muted, fontSize: 10, marginTop: 5 }
 });
+
+
+class AppStartupBoundary extends React.Component<{ children: React.ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('[Nakshatra startup/render error]', error);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: '#FFF5E8', padding: 24, justifyContent: 'center' }}>
+          <NativeText style={{ color: '#57182B', fontSize: 22, fontWeight: '800', marginBottom: 12 }}>Nakshatra couldn't start</NativeText>
+          <NativeText selectable style={{ color: '#57182B', fontSize: 13, lineHeight: 20 }}>{this.state.error}</NativeText>
+          <NativeText style={{ color: '#806D68', fontSize: 11, marginTop: 18 }}>Please share this error with the Nakshatra team.</NativeText>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return <AppStartupBoundary><AppScreen /></AppStartupBoundary>;
+}
