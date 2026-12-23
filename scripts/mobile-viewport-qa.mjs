@@ -195,6 +195,10 @@ try {
       }
       if (!(await page.getByText("दूसरे व्यक्ति का नाम", { exact: true }).count())) failures.push(size.name + " Hindi second-person name label missing");
       if (await page.getByText("Second person’s name", { exact: true }).count()) failures.push(size.name + " English compatibility label leaked into Hindi mode");
+      const hindiRoleGuidance = "वर्ण और गण की दिशात्मक गणना के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।";
+      const englishRoleGuidance = "Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.";
+      if (!(await page.getByText(hindiRoleGuidance, { exact: true }).count())) failures.push(size.name + " Hindi compatibility role guidance missing");
+      if (await page.getByText(englishRoleGuidance, { exact: true }).count()) failures.push(size.name + " English compatibility role guidance leaked into Hindi mode");
       const secondName = page.getByPlaceholder("पूरा नाम");
       const secondDate = page.getByPlaceholder("दिन/महीना/वर्ष");
       const secondTime = page.getByPlaceholder("22:21");
