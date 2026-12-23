@@ -166,3 +166,10 @@ def test_hindi_kundli_pdfs_are_full_length_and_localised(monkeypatch):
         assert "मेष" in full_text
         assert "Aries" not in full_text
         assert "Sun" not in full_text
+        for phrase in (
+            "आत्मबोध, आत्मविश्वास", "भावनात्मक लय", "पहल, प्रयास",
+            "सीखना, विश्लेषण", "अध्ययन, सिद्धांत", "संबंध, सौंदर्यबोध",
+            "प्रतिबद्धता, सीमाएँ", "महत्त्वाकांक्षा, नए अनुभव",
+            "अनासक्ति, सरलीकरण",
+        ):
+            assert phrase in narrative_text, phrase
