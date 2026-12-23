@@ -13,7 +13,7 @@ permissions:
 concurrency:
   group: pages
   # Keep an active preview build running; newer pushes may replace pending builds but must not cancel active QA.
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -252,6 +252,7 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nakshatra-api-kj7c.onrender.com' }}
         run: npx expo export --platform web
       - name: Run mobile viewport QA
+        timeout-minutes: 20
         run: |
           npx playwright install --with-deps chromium
           mkdir -p /tmp/nakshatra-qa-site/nakshatra-app-preview
