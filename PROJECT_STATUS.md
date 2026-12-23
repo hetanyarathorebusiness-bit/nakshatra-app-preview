@@ -397,3 +397,28 @@ This successful frontend run supersedes the earlier pending/failing status recor
 - The live deployment now includes backend report source commit `64e469e91b5d35354d28579ecb17f75cb7206ad0` and the latest API, Rishi and calculation code. The successful backend CI/PDF artifact run `51275690651` (82 tests, 1 warning; four bilingual 50/200-page PDF artifacts) is associated with this report source.
 - Live health check is confirmed by Render logs; a direct external API request/POST to generate a new live PDF could not be made through the available app actions in this session. Do not claim a fresh live PDF POST was tested. The API health response in code indicates `ai_ready=false` because `OPENAI_API_KEY` is not configured; Rishi remains deterministic/rule-based. The service environment key names currently include `CORS_ORIGINS`, `NAKSHATRA_SIGNING_SECRET`, and `OPENAI_MODEL` (no secret values recorded).
 - Render auto-deploy should not be trusted as a post-push guarantee while this service uses a public Git URL. Keep manually deploying after backend changes and verify the resulting commit/status until the repository is connected through a supported Git provider integration.
+
+
+## Report quality and deployment checkpoint — 2026-12-23 (08:06 UTC)
+
+### Report narrative improvement
+- Reworked `backend/app/report_ai.py` in commit `23f21d431d31f566a439fa7a05c61b5d4ad2b218` to add planet-specific traditional significations for all nine chart bodies in English and Hindi, while retaining each page's calculated sign, house, Nakshatra, Navamsa and motion status. Replaced several repeated generic paragraphs with planet-specific practical checks and reflection prompts.
+- Added English regression coverage in commit `b9759ca78b8dc4a66a86c72514a1abccdcc52528` and Hindi coverage in `65c7ae8ac53d7c7bcc9332f2ceff267bd2bab4f1`, asserting that all nine planet-specific themes appear in generated reports.
+- Backend workflow `51282122002` passed **82 tests, 1 warning** on commit `b9759ca78b8dc4a66a86c72514a1abccdcc52528`. The latest test-only workflow `51282738405` also passed **82 tests, 1 warning** on `65c7ae8ac53d7c7bcc9332f2ceff267bd2bab4f1`.
+- Fresh artifact `17640444526` contains English/Hindi 50-page and 200-page PDFs. All four were downloaded and inspected: exact page counts, minimum 399 extracted characters per page, 199 distinct body-page text blocks in each 200-page report, all nine English and Hindi planet-theme checks present, and no Latin-script English words in Hindi body text. Selected cover, interior, mid-report and final pages were rendered and visually checked; no obvious clipping or blank pages. The pages are still deterministic, chart-personalised template interpretations, not 200 pages of expert-authored or generative-AI prose; practitioner/editorial certification remains outstanding.
+- Latest backend source deployment: Render deploy `dep-dclo18ec6qcc73e0klcg` is **live** on commit `b9759ca78b8dc4a66a86c72514a1abccdcc52528` (report source change included). Build succeeded; new instance started, and Render health checks returned HTTP 200. The later `65c7ae8` commit changes tests only, not backend runtime code.
+- Render continues to require manual deployment because the service is connected through a public Git URL. Do not assume pushes auto-deploy.
+
+### Frontend / live API verification
+- Preview workflow `51282101765` on `23f21d431d31f566a439fa7a05c61b5d4ad2b218` passed type-check, live Rishi, chart, Panchang, horoscope, compatibility/remedies smoke tests and web export, but its mobile viewport QA step remained in progress at checkpoint time. It was started before the new Render deploy, so its API smoke tests are not proof of the new report source being live.
+- Preview workflow `51282121984` on `b9759ca78b8dc4a66a86c72514a1abccdcc52528` was queued then cancelled by a newer push. Preview workflow `51282737961` for `65c7ae8` is queued/pending at checkpoint time. Wait for a successful run after Render deploy to verify live PDF POSTs against the updated backend and publish the current frontend bundle.
+- Last independently confirmed live Pages preview: https://hetanyarathorebusiness-bit.github.io/nakshatra-app-preview/
+
+### Remaining hard gates — not resolved by these changes
+1. Rishi still uses the deterministic rule engine because `OPENAI_API_KEY` is absent from Render. The report generator itself is deterministic; enabling model-generated report content requires an explicit model/API implementation, a valid credential, cost/usage limits and end-to-end tests. Do not describe current reports as AI-authored.
+2. Swiss Ephemeris licensing remains a product/legal choice: comply with AGPL obligations or obtain the Professional License. Do not silently choose on the user's behalf.
+3. Physical Android QA remains outstanding: keyboard/IME behavior, native APK installation and native PDF open/share/download cannot be certified by browser viewport emulation.
+4. Calculation validation remains provisional: existing 82-test suite and selected independent fixtures do not replace comprehensive multi-epoch, multi-body and regional Panchang comparisons or qualified practitioner review.
+5. Authentication, durable user profiles and production payment enforcement remain separate launch gates.
+
+Continue the three quality missions in order. Do not begin palm reading or Nakshatra Shop until the quality missions and final release audit are genuinely complete.
