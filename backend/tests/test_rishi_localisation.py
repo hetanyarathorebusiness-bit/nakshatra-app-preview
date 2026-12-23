@@ -1,3 +1,7 @@
+import asyncio
+from types import SimpleNamespace
+
+from app import rishi
 from app.rishi import _offline_answer
 
 
@@ -123,3 +127,36 @@ def test_english_rishi_follow_up_stays_in_english():
     assert result["ai_generated"] is False
     assert "Following up on our earlier conversation" in result["answer"]
     assert not any(0x0900 <= ord(char) <= 0x097F for char in result["answer"])
+
+
+def test_hindi_rishi_falls_back_if_model_emits_even_one_english_word(monkeypatch):
+    chart = {
+        "lagna_details": {"sign": "Taurus"},
+        "planets": {
+            "Moon": {"sign": "Virgo", "nakshatra": "Hasta", "whole_sign_house": 5},
+            "Sun": {"sign": "Leo", "whole_sign_house": 4},
+        },
+        "vimshottari_dasha": {"mahadasha_at_birth": "Venus", "mahadashas": []},
+    }
+
+    class FakeCompletions:
+        async def create(self, **kwargs):
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content="आपका career अच्छा रहेगा।"))],
+                model="fake-model",
+            )
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(rishi, "AsyncOpenAI", FakeClient)
+    result = asyncio.run(rishi.answer_with_rishi({
+        "question": "मेरा करियर कैसा रहेगा?",
+        "chart": chart,
+        "language": "hi",
+        "history": [],
+    }))
+    assert result["language_fallback"] == "rule_based_hindi_after_strict_language_check"
+    assert not any(char.isascii() and char.isalpha() for char in result["answer"])
