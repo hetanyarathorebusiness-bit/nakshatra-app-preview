@@ -12,7 +12,7 @@ const HI: Record<string,string> = {
 'City / place':'शहर / स्थान','Date (YYYY-MM-DD)':'तिथि (वर्ष-महीना-दिन)','Uses the selected city\'s timezone and Hindu sunrise convention.':'चुने गए शहर के स्थानीय समय और हिंदू सूर्योदय पद्धति का उपयोग होता है।','Person 1 as groom':'पहला व्यक्ति वर के रूप में','Person 1 as bride':'पहला व्यक्ति वधू के रूप में','Person 1 as ':'पहला व्यक्ति ',
 'Calculations and traditional interpretations are shown separately. Results are not guaranteed predictions.':'गणनाएँ और पारंपरिक व्याख्याएँ अलग-अलग दिखाई जाती हैं। परिणाम निश्चित भविष्यवाणी नहीं हैं.',
 'Person 1: ':'पहला व्यक्ति: ',
-'Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण की पारंपरिक गणना के लिए भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।',
+'Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण की दिशात्मक गणना के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।',
 'Second person’s name':'दूसरे व्यक्ति का नाम',
 'Full name':'पूरा नाम',
 'Date of birth':'जन्म तिथि',
@@ -60,7 +60,6 @@ const HI: Record<string,string> = {
 ,'GULIKA KAAL':'गुलिक काल'
 ,'ABHIJIT MUHURTA':'अभिजित मुहूर्त'
 ,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त'
-,'Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.':'वर्ण और गण की दिशात्मक गणना के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।'
 
 };
 const translateHi = (input: string) => { if (!input) return input; if (HI[input]) return HI[input]; let out=input; const keys=Object.keys(HI).sort((a,b)=>b.length-a.length); for (const k of keys) out=out.split(k).join(HI[k]); return out; };
