@@ -137,8 +137,8 @@ def _offline_answer(data):
             ad_name=pname(active_ad.get("lord")) if active_ad else ("उपलब्ध नहीं" if hindi else "not supplied")
             lines.append((f"जन्म के समय महादशा: {pname(dasha.get('mahadasha_at_birth','उपलब्ध नहीं'))}।" + (f" उपलब्ध समय-सारणी के अनुसार वर्तमान महादशा {md_name} और अंतर्दशा {ad_name} है।" if active_md else " वर्तमान महादशा की पुष्टि के लिए पूरी समय-सारणी उपलब्ध नहीं है।")) if hindi else (f"Mahadasha at birth: {dasha.get('mahadasha_at_birth','not supplied')}." + (f" The supplied timeline places you in {md_name} Mahadasha and {ad_name} Antardasha." if active_md else " The current running Mahadasha cannot be confirmed from the supplied timeline.")))
         if followup and previous_answer:
-            lines.append("Following up on our earlier conversation, it may help to read the previously discussed theme alongside its relevant house and any planets placed there; this is a reflective interpretation, not a definite prediction.")
-        lines.append("Treat this as a traditional astrological interpretation, not certainty. Tell me the specific situation or decision you are facing, and I’ll narrow the reading to it.")
+            lines.append("हमारी पिछली बातचीत के विषय को उससे जुड़े भाव और वहाँ स्थित ग्रहों के साथ समझना उपयोगी होगा। यह पारंपरिक संकेतों पर आधारित विचार है, निश्चित भविष्यवाणी नहीं।")
+        lines.append("इसे निश्चित भविष्यवाणी नहीं, पारंपरिक ज्योतिषीय व्याख्या मानें। अपनी मौजूदा परिस्थिति या निर्णय के बारे में बताइए, ताकि मैं विश्लेषण को उसी तक सीमित रख सकूँ।")
     return {"answer":_localize_astrology_terms("\n\n".join(lines),language),"model":"nakshatra-conversational-rule-engine","grounded_in_chart":True,"ai_generated":False,"conversation_aware":True}
 
 async def answer_with_rishi(data):
@@ -154,10 +154,11 @@ async def answer_with_rishi(data):
     result=await client.chat.completions.create(model=os.getenv("OPENAI_MODEL","gpt-5.4-mini"),messages=messages,temperature=0.25)
     answer=_localize_astrology_terms(result.choices[0].message.content,data["language"])
     if data["language"] == "hi":
-        latin_words = re.findall(r"\b[A-Za-z]{3,}\b", answer)
-        all_words = re.findall(r"\b[\w\u0900-\u097f]+\b", answer)
-        if latin_words and len(latin_words) / max(1, len(all_words)) > 0.18:
+        # Hindi mode is strict: even one accidental Latin-script word triggers
+        # a fully Hindi deterministic response. Never expose mixed-language
+        # model output to the user.
+        if re.search(r"[A-Za-z]", answer or ""):
             fallback = _offline_answer(data)
-            fallback["language_fallback"] = "rule_based_hindi_after_language_check"
+            fallback["language_fallback"] = "rule_based_hindi_after_strict_language_check"
             return fallback
     return {"answer":answer,"model":result.model,"grounded_in_chart":True,"ai_generated":True,"conversation_aware":True}
