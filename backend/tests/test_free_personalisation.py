@@ -1,4 +1,5 @@
-import asyncio\nimport re
+import asyncio
+import re
 
 from app.report_ai import generate_report_pages
 
