@@ -433,3 +433,11 @@ Continue the three quality missions in order. Do not begin palm reading or Naksh
 - Documented the choice and its implications in `README.md` (commit `f07343c32a3f974a47b67e146453cbb7d3499d1e`) and `backend/CALCULATION_ENGINE.md` (commit `0c47b2f563a41e73db4fa43648146fb85a679621`).
 - Official Astrodienst guidance says the AGPL route applies to the whole software project or a compatible licence, and the choice must precede distribution/public service activation. The no-fee route is not compatible with keeping covered application/backend code closed source.
 - **Not yet a completed legal-compliance certification:** still audit all dependencies/assets and copyright authority; add visible AGPL legal notices in the interactive app; provide a clear corresponding-source offer/link for network users and verify the deployed source matches the running service; review the separate prototype repository if it is incorporated into or distributed as part of this product. Do not claim full AGPL compliance until those checks pass.
+
+
+## In-app licence notice and prototype repository alignment — 2026-12-23
+
+- Added a Licences & Open Source section to the Profile screen in `App.tsx`, with links to the corresponding source repository, AGPL-3.0 licence text and third-party notices. Hindi and English copy are included. Commit: `f7621a094cf0aaa1f6a02da301991622f8a0812f`.
+- The separate `project-nakshatra` prototype repository also now declares AGPL-3.0-only: added root `LICENSE`, updated README licensing statement and npm package metadata. Commits: `a51c5df9be6ddf54d89d645932e7c66175fc3e5e`, `b1abd865949722d6add943dd5afb7ee52ef642f3`, `0cadb3f2fc932df09b60b30318a11cd5e3d91c57`.
+- Remaining: dependency and asset compatibility audit; ensure the source link offers the exact corresponding source for the currently deployed service/build; check source-availability obligations for each distributed/hosted variant. A legal review is still needed before claiming complete compliance.
+- Latest preview CI run for the UI licence-link change: run `51284861076` (run #460), pending at time of this update.
