@@ -59,8 +59,7 @@ const HI: Record<string,string> = {
 ,'YAMAGANDA':'यमगण्ड'
 ,'GULIKA KAAL':'गुलिक काल'
 ,'ABHIJIT MUHURTA':'अभिजित मुहूर्त'
-,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त'
-
+,'BRAHMA MUHURTA':'ब्रह्म मुहूर्त',
 'Varna':'वर्ण','Vashya':'वश्य','Tara':'तारा','Yoni':'योनि','Graha Maitri':'ग्रह मैत्री','Gana':'गण','Bhakoot':'भकूट','Nadi':'नाड़ी',
 'Sun':'सूर्य','Moon':'चंद्र','Mars':'मंगल','Mercury':'बुध','Jupiter':'गुरु','Venus':'शुक्र','Saturn':'शनि','Rahu':'राहु','Ketu':'केतु',
 };
