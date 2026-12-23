@@ -144,7 +144,7 @@ export default function FeatureHub({ featureName, chartData, submitted, apiBaseU
       <TextInput value={panchangDate} onChangeText={setPanchangDate} placeholder={lang==='hi'?'वर्ष-महीना-दिन':'2026-12-22'} style={{fontSize:14,color:'#57182B',paddingVertical:10}}/>
       <Text style={{fontSize:10,color:'#806D68'}}>{lang==='hi'?'चुने गए शहर के स्थानीय समय और हिंदू सूर्योदय पद्धति का उपयोग होता है।':"Uses the selected city's timezone and Hindu sunrise convention."}</Text>
     </> : isMatch ? <>
-      <Text style={{fontSize:12,color:'#806D68'}}>Person 1: {submitted?.name || 'Your saved chart'}. Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.</Text>
+      <Text style={{fontSize:12,color:'#806D68'}}>{lang === 'hi' ? `पहला व्यक्ति: ${submitted?.name || 'आपकी सहेजी गई कुंडली'}। वर्ण और गण की दिशात्मक गणना के लिए पारंपरिक भूमिका चुनें, फिर दूसरे व्यक्ति का विवरण भरें।` : `Person 1: ${submitted?.name || 'Your saved chart'}. Choose the traditional role used for directional Varna/Gana scoring, then enter person 2.`}</Text>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:10}}>
         {(['groom','bride'] as const).map(role=><TouchableOpacity key={role} onPress={()=>setPersonARole(role)} style={{padding:10,minHeight:44,justifyContent:'center',borderRadius:9,borderWidth:1,borderColor:personARole===role?'#A64B25':'#EBD8C5',backgroundColor:personARole===role?'#F8E7D2':'transparent'}}><Text style={{color:'#57182B',fontWeight:'700'}}>{lang === 'hi' ? translateHi(`Person 1 as ${role}`) : `Person 1 as ${role}`}</Text></TouchableOpacity>)}
       </View>
