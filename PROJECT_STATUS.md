@@ -344,3 +344,34 @@ Do not begin final release audit item 5 or Nakshatra Shop. Continue these three 
 ### Deployment and scope guard
 - No new frontend deployment has been verified from this continuation yet. The previously verified Pages preview remains the last known deployed version until workflow `51173733377` succeeds.
 - Keep the three missions in order. Do not begin the final release audit or Nakshatra Shop. Palm reading remains after these missions.
+
+
+## Autonomous execution checkpoint — 2026-12-23 (13:10 IST)
+
+### Repository and CI findings
+- The active preview application remains `nakshatra-app-preview`; the private `project-nakshatra` repository is a separate Expo prototype and is not the currently deployed GitHub Pages application.
+- Private prototype CI initially failed TypeScript checks in `api/calculate.ts` (Astronomy Engine body inferred as unknown) and `api/payment/verify.ts` (Buffer/ArrayBufferView mismatch). Fixed in commits `54e5de05dd94ab61e20d9a7bbf16ebbbb8431a6d` and `208ed284c3f2f47f9c02dd334334a56571bcba5e`.
+- The next private prototype build failed because `web.output: static` invoked Expo static rendering and attempted to resolve `expo-router/node/render.js`, although this app is a single-screen Expo app without expo-router. Changed output to `single` in commit `0c6df5efcc9335c05065ca63e6e880f977b9db80`. GitHub Actions run `51278553502` then passed both TypeScript typecheck and web export; the build artifact was uploaded. This validates the private prototype build only, not the live preview app.
+- Preview backend workflow `51275690651` on backend report commit `64e469e91b5d35354d28579ecb17f75cb7206ad0` passed **82 tests, 1 warning** and generated four fresh PDF review samples (English/Hindi, 50/200 pages), artifact `17638636804`.
+- Preview workflow `51277597282` on commit `84315c75210f146df775facfb31f4a606b9fe06e` failed at TypeScript parsing: `FeatureHub.tsx(64,1): TS1005 ',' expected`. Root cause: missing comma between the Hindi dictionary entries `BRAHMA MUHURTA` and `Varna`. Fixed in commit `d111f3a346cbdfd79ba9274ac6402546ed9fdcbe`. A follow-up workflow for this fix has not yet been observed; do not claim preview typecheck, viewport QA or Pages publication passed on this commit.
+
+### Mission 1 — localisation and PDFs
+- Latest generated PDFs were downloaded from artifact `17638636804`, not merely inspected from source. All four files have exact requested page counts and A4 size; every page contains extractable text. Selected covers, page 2, page 100 and final pages were rendered to images and visually inspected. Devanagari is legible; no obvious clipping or blank pages were observed in inspected samples.
+- The latest report source includes eight editorial lenses and rotates topic/planet/lens combinations. Text analysis found 199 distinct body pages in each 200-page report, but a number of general explanatory/caution sentences still repeat across many pages. The reports are deterministic chart-personalised template interpretations, not AI-authored or practitioner-reviewed 200-page readings. This remains an editorial/commercial-quality limitation.
+- Hindi cover intentionally preserves the supplied person name and place name in Latin script; these are user-entered proper nouns. Hindi headings, date digits and report prose render in Devanagari.
+- The preview UI's latest dictionary syntax fix is committed but still awaits a successful follow-up frontend workflow.
+
+### Mission 2 — calculation and Rishi
+- Backend regression workflow `51275690651`: **82 passed, 1 warning**. Current documented independent checks include selected Mars/Jupiter/Venus ephemeris fixtures, ascendant geometry, true Lahiri reference epoch, timezone/DST, Dasha boundaries, chart invariants and Ashtakoota exception regressions.
+- These checks are not complete independent validation of every planet, date range, D9, regional Panchang boundary or Jyotish technique. The documented Brahma Muhurta discrepancy remains unresolved; practitioner review remains outstanding.
+- Render service `nakshatra-api-kj7c` is live on commit `490fa0370063a3d8882a86187791489cfaa43ddc`. Latest backend source commit `64e469e91b5d35354d28579ecb17f75cb7206ad0` is newer and has not been verified deployed. Render configuration reports auto-deploy enabled, but no newer deploy event is present in the observed deployment history; investigate before manually triggering anything.
+- Render environment variable names include `CORS_ORIGINS`, `NAKSHATRA_SIGNING_SECRET` and `OPENAI_MODEL`; `OPENAI_API_KEY` is absent. Live Rishi is therefore deterministic/rule-based, not generative AI. Recent service logs show successful `GET /health` and PDF POST 200 responses, plus PDF POST 429 responses from the configured temporary rate limit.
+- Swiss Ephemeris licensing is a commercial release gate. The calculation notes explicitly require choosing and complying with AGPL or the Professional License; no root LICENSE file was found in the repository.
+
+### Mission 3 — Android-first QA
+- Earlier browser viewport QA passed at 320×640, 360×800 and 412×915, covering core screens, language switching, forms, Rishi and report controls. This was browser emulation only, not a physical Android device.
+- The latest preview frontend workflow failed before mobile QA because of the FeatureHub syntax error. The syntax fix is committed but not yet re-tested. Physical-device keyboard, APK installation and native PDF open/share/download tests remain outstanding.
+
+### Current release status
+- Not launch-ready. The three missions remain open pending follow-up frontend CI/deployment, current backend deployment verification, remaining calculation/localisation review, physical-device testing where available, Swiss Ephemeris licensing decision, and product gates including authentication, persistent profiles and production payments.
+- Do not begin palm scanner or Nakshatra Shop until the three missions and final launch-readiness checks are genuinely complete.
