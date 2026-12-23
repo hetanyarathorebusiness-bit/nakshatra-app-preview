@@ -103,8 +103,9 @@ jobs:
           });
           const hindiReading = await hindiResponse.json();
           if (!hindiResponse.ok) throw new Error('Hindi Rishi failed: ' + JSON.stringify(hindiReading));
-          if (!hindiReading.answer || !hindiReading.grounded_in_chart || !/[ऀ-ॿ]/.test(hindiReading.answer)) {
-            throw new Error('Rishi did not return a chart-grounded Hindi answer.');
+          if (!hindiReading.answer || !hindiReading.grounded_in_chart ||
+              !/[ऀ-ॿ]/.test(hindiReading.answer) || /[A-Za-z]/.test(hindiReading.answer)) {
+            throw new Error('Rishi did not return a fully Hindi, chart-grounded answer.');
           }
           console.log('Rishi Hindi smoke test passed. Answer length:', hindiReading.answer.length);
 
