@@ -59,11 +59,15 @@ These are implementation-invariant tests, not independent astronomical reference
 
 
 
-## Swiss Ephemeris licensing gate
+## Swiss Ephemeris licensing decision
 
-Swiss Ephemeris is distributed under a dual-licensing model. Its official documentation says a developer using it must choose either the AGPL or the Swiss Ephemeris Professional License before distributing software containing it or activating a public service that uses it. The public Nakshatra repositories currently do not contain a visible LICENSE/COPYING declaration documenting the selected route. This is a release/compliance gate: confirm the applicable licence and fulfil its obligations before commercial launch or further public distribution. Do not assume that installing the Python binding alone resolves the underlying Swiss Ephemeris licensing choice.
+**Selected route: GNU Affero General Public License version 3 (AGPL-3.0-only).** The repository now includes the AGPL-3.0 license text and a third-party notice identifying Swiss Ephemeris and its upstream authors. The project README and npm package metadata also declare AGPL-3.0-only.
 
-Official documentation: https://www.astro.com/swisseph/swisseph.htm (sections 1.1 and 2.1.3).
+Astrodienst's official licensing guidance states that the AGPL route requires the whole software project to be under AGPL or a compatible license, and that the choice must be made before distribution or activation of a public service. This means the Nakshatra application, backend, integration code and relevant build/deployment source must remain available under AGPL-compatible terms. The AGPL route has no Professional License purchase fee, but it is not a route for keeping the covered application closed-source. Review the complete licence obligations, especially source availability for network users, before further distribution and commercial operation.
+
+This is a project licensing implementation checkpoint, not a legal opinion. Confirm copyright ownership/authority for all first-party code and audit every dependency and bundled asset for compatibility. Preserve the upstream Swiss Ephemeris copyright and licence notices. Do not use Astrodienst's or the authors' names to imply endorsement.
+
+Official documentation: https://www.astro.com/swisseph/swisseph.htm (licensing section).
 
 
 ### Ashtakoota reference and exception scope
